@@ -1,0 +1,98 @@
+<%@ Master Language="C#" MasterPageFile="~/Layouts/Authenticated.master" AutoEventWireup="true" CodeBehind="Customer.master.cs" Inherits="banking_frontend.Layouts.Customer" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="AuthHead" runat="server">
+    <asp:ContentPlaceHolder ID="CustomerHead" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="SidebarContent" runat="server">
+    <!-- Customer Sidebar Navigation -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Auth/Dashboard.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="<%= IsApplicationPending ? "#" : ResolveUrl("~/Pages/Customer/Accounts.aspx") %>" class="sidebar-link" <%= IsApplicationPending ? "style='opacity: 0.4; pointer-events: none; cursor: not-allowed;'" : "" %>>
+                    <i class="fa-solid fa-wallet"></i> Accounts
+                </a>
+            </li>
+            <li>
+                <a href="<%= (IsFdActive || IsApplicationPending) ? "#" : ResolveUrl("~/Pages/Customer/Transfer.aspx") %>" class="sidebar-link" <%= (IsFdActive || IsApplicationPending) ? "style='opacity: 0.4; pointer-events: none; cursor: not-allowed;'" : "" %>>
+                    <i class="fa-solid fa-money-bill-transfer"></i> Transfers
+                    <% if (IsFdActive || IsApplicationPending) { %>
+                        <i class="fa-solid fa-lock" style="font-size: 0.7rem; margin-left: auto; color: var(--accent-danger);"></i>
+                    <% } %>
+                </a>
+            </li>
+            <li>
+                <a href="<%= (IsFdActive || IsApplicationPending) ? "#" : ResolveUrl("~/Pages/Customer/Beneficiaries.aspx") %>" class="sidebar-link" <%= (IsFdActive || IsApplicationPending) ? "style='opacity: 0.4; pointer-events: none; cursor: not-allowed;'" : "" %>>
+                    <i class="fa-solid fa-user-group"></i> Beneficiaries
+                    <% if (IsFdActive || IsApplicationPending) { %>
+                        <i class="fa-solid fa-lock" style="font-size: 0.7rem; margin-left: auto; color: var(--accent-danger);"></i>
+                    <% } %>
+                </a>
+            </li>
+            <li>
+                <a href="<%= (IsFdActive || IsApplicationPending) ? "#" : ResolveUrl("~/Pages/Customer/Cards.aspx") %>" class="sidebar-link" <%= (IsFdActive || IsApplicationPending) ? "style='opacity: 0.4; pointer-events: none; cursor: not-allowed;'" : "" %>>
+                    <i class="fa-regular fa-credit-card"></i> Credit/Debit Cards
+                    <% if (IsFdActive || IsApplicationPending) { %>
+                        <i class="fa-solid fa-lock" style="font-size: 0.7rem; margin-left: auto; color: var(--accent-danger);"></i>
+                    <% } %>
+                </a>
+            </li>
+            <li>
+                <a href="<%= IsApplicationPending ? "#" : ResolveUrl("~/Pages/Customer/Loans.aspx") %>" class="sidebar-link" <%= IsApplicationPending ? "style='opacity: 0.4; pointer-events: none; cursor: not-allowed;'" : "" %>>
+                    <i class="fa-solid fa-hand-holding-dollar"></i> Active Loans
+                    <% if (IsApplicationPending) { %>
+                        <i class="fa-solid fa-lock" style="font-size: 0.7rem; margin-left: auto; color: var(--accent-danger);"></i>
+                    <% } %>
+                </a>
+            </li>
+            <li>
+                <a href="<%= IsApplicationPending ? "#" : ResolveUrl("~/Pages/Customer/FixedDeposits.aspx") %>" class="sidebar-link" <%= IsApplicationPending ? "style='opacity: 0.4; pointer-events: none; cursor: not-allowed;'" : "" %>>
+                    <i class="fa-solid fa-piggy-bank"></i> Fixed Deposits
+                    <% if (IsApplicationPending) { %>
+                        <i class="fa-solid fa-lock" style="font-size: 0.7rem; margin-left: auto; color: var(--accent-danger);"></i>
+                    <% } %>
+                </a>
+            </li>
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Auth/Profile.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>Apex Customer Portal</span>
+        </div>
+    </aside>
+</asp:Content>
+
+<asp:Content ID="Content3" ContentPlaceHolderID="AuthContent" runat="server">
+    <asp:ContentPlaceHolder ID="CustomerContent" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>
+
+<asp:Content ID="Content4" ContentPlaceHolderID="AuthScripts" runat="server">
+    <script type="text/javascript">
+        // Highlight active sidebar navigation link
+        document.addEventListener("DOMContentLoaded", function () {
+            var currentPath = window.location.pathname.toLowerCase();
+            var sidebarLinks = document.querySelectorAll(".sidebar-link");
+            sidebarLinks.forEach(function (link) {
+                var hrefAttr = link.getAttribute("href");
+                if (hrefAttr) {
+                    var cleanHref = hrefAttr.split('/').pop().toLowerCase();
+                    if (currentPath.indexOf(cleanHref) !== -1) {
+                        link.classList.add("active");
+                    }
+                }
+            });
+        });
+    </script>
+    <asp:ContentPlaceHolder ID="CustomerScripts" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>

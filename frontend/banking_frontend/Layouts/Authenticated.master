@@ -1,0 +1,86 @@
+<%@ Master Language="C#" MasterPageFile="~/Layouts/Site.Master" AutoEventWireup="true" CodeBehind="Authenticated.master.cs" Inherits="banking_frontend.Layouts.Authenticated" %>
+<%@ Register Src="~/Controls/Customer/NotificationBell.ascx" TagPrefix="uc" TagName="NotificationBell" %>
+<%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <asp:ContentPlaceHolder ID="AuthHead" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <!-- Top Header -->
+    <header class="top-header">
+        <div class="brand-section">
+            <div class="brand-icon-wrapper">
+                <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <span class="brand-title">APEX TRUST</span>
+        </div>
+
+        <div class="header-right">
+            <!-- Active Account Selector (Visible to Customer only) -->
+            <asp:PlaceHolder ID="phAccountSelector" runat="server" Visible="false">
+                <div class="account-selector-wrapper" style="display: flex; align-items: center; gap: 0.5rem; margin-right: 0.25rem;">
+                    <i class="fa-solid fa-wallet" style="color: var(--accent-primary); font-size: 0.9rem;"></i>
+                    <uc:DropDown ID="ddlActiveAccount" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlActiveAccount_SelectedIndexChanged" />
+                </div>
+            </asp:PlaceHolder>
+
+            <!-- Session Timer Badge -->
+            <div class="session-timer-badge" title="Session time remaining">
+                <i class="fa-regular fa-clock"></i>
+                <span id="sessionTimer"><%= GetFormattedTokenRemainingTime() %></span>
+            </div>
+
+            <!-- Notification Bell User Control -->
+            <uc:NotificationBell runat="server" ID="HeaderBell" />
+
+            <!-- Profile Menu Dropdown -->
+            <div class="profile-dropdown-container">
+                <button type="button" id="profileBtn" class="profile-btn">
+                    <div class="profile-avatar">
+                        <asp:Literal ID="litUserInitials" runat="server">US</asp:Literal>
+                    </div>
+                    <span class="d-none d-md-inline" style="font-weight: 500; font-size: 0.95rem;">
+                        <asp:Literal ID="litUserName" runat="server">User</asp:Literal>
+                    </span>
+                    <i class="fa-solid fa-angle-down" style="font-size: 0.8rem; opacity: 0.7;"></i>
+                </button>
+                <div id="profileMenu" class="profile-menu">
+                    <a id="lnkUserProfile" href="~/Pages/Auth/Profile.aspx" runat="server" class="profile-menu-item">
+                        <i class="fa-regular fa-user"></i> My Profile
+                    </a>
+                    <asp:LinkButton ID="lnkLogout" runat="server" OnClick="lnkLogout_Click" CssClass="profile-menu-item logout">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                    </asp:LinkButton>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar Navigation Placeholder (implemented by child Customer/Admin masters) -->
+        <asp:ContentPlaceHolder ID="SidebarContent" runat="server">
+        </asp:ContentPlaceHolder>
+
+        <!-- Main Body Wrapper -->
+        <main class="content-wrapper">
+            <asp:ContentPlaceHolder ID="AuthContent" runat="server">
+            </asp:ContentPlaceHolder>
+        </main>
+    </div>
+    <script type="text/javascript">
+        window.appRootPath = '<%= ResolveUrl("~/") %>';
+        // Sync token remaining time with client-side sessionStorage
+        (function() {
+            var remainingSecs = <%= GetTokenRemainingSeconds() %>;
+            sessionStorage.setItem('token_remaining_seconds', remainingSecs);
+            sessionStorage.setItem('token_timer_set_at', Date.now());
+        })();
+    </script>
+</asp:Content>
+
+<asp:Content ID="Content3" ContentPlaceHolderID="FooterScripts" runat="server">
+    <asp:ContentPlaceHolder ID="AuthScripts" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>

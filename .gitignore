@@ -1,0 +1,75 @@
+# ==========================================
+# UNIFIED .GITIGNORE FOR BANKING APP
+# Covers both backend (ASP.NET Core) & frontend (ASP.NET Web Forms)
+# ==========================================
+
+# 1. Build and Output Folders
+**/bin/
+**/obj/
+**/x64/
+**/x86/
+**/Release/
+**/Debug/
+[Dd]ebug/
+[Rr]elease/
+
+# 2. Visual Studio & IDE User Settings
+.vs/
+**/*.user
+**/*.suo
+**/*.userosscache
+**/*.sln.docstates
+**/*.suo.metadata
+.lock
+*.cache
+*.swp
+
+# 3. NuGet and Package Management
+**/packages/
+**/node_modules/
+project.lock.json
+*.nuget.props
+*.nuget.targets
+
+# 4. Local Settings & Secrets
+**/appsettings.Development.json
+**/appsettings.Local.json
+secrets.json
+.env
+.env.*
+*.local
+
+# 5. Compiled Libraries and Publish Output
+*.dll
+*.pdb
+*.exe
+*.msi
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.log
+_PublishedWebsites/
+
+# 6. Temporary Files & Diagnostics
+ipch/
+*.aps
+*.ncb
+*.opendb
+*.sdf
+*.tlog
+*.log
+*.trx
+TestResults/
+*.db
+*.sqlite
+*.tmp
+*.temp
+*.bak
+*.mdf
+*.ldf
+
+# 7. Agent Scratch Folders
+**/scratch/
+**/test_runner/

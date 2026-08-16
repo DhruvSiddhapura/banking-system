@@ -1,0 +1,68 @@
+<%@ Master Language="C#" MasterPageFile="~/Layouts/Authenticated.master" AutoEventWireup="true" CodeBehind="Admin.master.cs" Inherits="banking_frontend.Layouts.Admin" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="AuthHead" runat="server">
+    <asp:ContentPlaceHolder ID="AdminHead" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="SidebarContent" runat="server">
+    <!-- Admin Sidebar Navigation -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Admin/AdminDashboard.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-chart-pie"></i> System Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Admin/ActionAndDetailsCenter.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-toolbox"></i> Administration Center
+                </a>
+            </li>
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Admin/CustomerRequests.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-envelope-open-text"></i> Customer Requests
+                </a>
+            </li>
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Admin/AuditLogs.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-clock-rotate-left"></i> System Audit Logs
+                </a>
+            </li>
+            <li>
+                <a href="<%= ResolveUrl("~/Pages/Admin/Profile.aspx") %>" class="sidebar-link">
+                    <i class="fa-solid fa-user-gear"></i> My Profile
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>Apex Administration</span>
+        </div>
+    </aside>
+</asp:Content>
+
+<asp:Content ID="Content3" ContentPlaceHolderID="AuthContent" runat="server">
+    <asp:ContentPlaceHolder ID="AdminContent" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>
+
+<asp:Content ID="Content4" ContentPlaceHolderID="AuthScripts" runat="server">
+    <script type="text/javascript">
+        // Highlight active sidebar navigation link
+        document.addEventListener("DOMContentLoaded", function () {
+            var currentPath = window.location.pathname.toLowerCase();
+            var sidebarLinks = document.querySelectorAll(".sidebar-link");
+            sidebarLinks.forEach(function (link) {
+                var hrefAttr = link.getAttribute("href");
+                if (hrefAttr) {
+                    var cleanHref = hrefAttr.split('/').pop().toLowerCase();
+                    if (currentPath.indexOf(cleanHref) !== -1) {
+                        link.classList.add("active");
+                    }
+                }
+            });
+        });
+    </script>
+    <asp:ContentPlaceHolder ID="AdminScripts" runat="server">
+    </asp:ContentPlaceHolder>
+</asp:Content>
