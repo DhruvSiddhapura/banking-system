@@ -1,3 +1,13 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Claims;
+using asp.Helpers;
+using asp.Controllers.Guest;
+using asp.Controllers.Customer;
+using asp.Controllers.Admin;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add basic support
@@ -15,6 +25,34 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Configure JWT Authentication
+var secret = builder.Configuration["Jwt:Secret"] ?? "e490424a72a90981cf3969bf413edbce95e6aec243960d7de999c98a915134ac08f917f452fada8c1e32648c947e757da7b3a581a4db565f4118cf07023fa6b3";
+var issuer = builder.Configuration["Jwt:Issuer"] ?? "BankingSystem";
+var audience = builder.Configuration["Jwt:Audience"] ?? "BankingSystemClients";
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = issuer,
+        ValidAudience = audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
+    };
+});
+
+// Initialize the static registries (ServiceManager first, then ControllerManager)
+ServiceManager.Initialize(builder.Configuration);
+ControllerManager.Initialize();
+
 var app = builder.Build();
 
 app.UseRouting();
@@ -22,8 +60,81 @@ app.UseRouting();
 // Enable CORS
 app.UseCors("AllowAll");
 
+// Authentication & Authorization middlewares
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/", () => "Banking System Backend Running");
+
+app.MapGet("/api/admin/statistics", async () => 
+    (await ControllerManager.Admin.GetStatistics()).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/dashboard", async () => 
+    (await ControllerManager.Admin.GetDashboard()).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/requests", async () => 
+    (await ControllerManager.Admin.GetRequests()).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/requests/{id}/approve", async (string id) => 
+    (await ControllerManager.Admin.Approve(id)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/requests/{id}/reject", async (string id, AdminController.RejectRequest req) => 
+    (await ControllerManager.Admin.Reject(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/requests/kyc/{id}/approve", async (int id) => 
+    (await ControllerManager.Admin.ApproveKyc(id)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/requests/kyc/{id}/reject", async (int id, AdminController.RejectAppRequest req) => 
+    (await ControllerManager.Admin.RejectKyc(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/requests/account/{id}/approve", async (int id) => 
+    (await ControllerManager.Admin.ApproveAccount(id)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/requests/account/{id}/reject", async (int id, AdminController.RejectAppRequest req) => 
+    (await ControllerManager.Admin.RejectAccount(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/summary/{entity}", async (string entity) => 
+    (await ControllerManager.Admin.GetEntitySummary(entity)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/accounts", async (string? status, string? type, string? search) => 
+    (await ControllerManager.Admin.ListAccounts(status, type, search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/cards", async (string? status, string? search) => 
+    (await ControllerManager.Admin.ListCards(status, search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/loans", async (string? status, string? search) => 
+    (await ControllerManager.Admin.ListLoans(status, search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/fds", async (string? status, string? search) => 
+    (await ControllerManager.Admin.ListFDs(status, search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/transactions", async (string? type, string? status, string? search) => 
+    (await ControllerManager.Admin.ListTransactions(type, status, search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/users", async (string? role, string? search) => 
+    (await ControllerManager.Admin.ListUsers(role, search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/admin/beneficiaries", async (string? search) => 
+    (await ControllerManager.Admin.ListBeneficiaries(search)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/admin/loans/{id}/close", async (int id) => 
+    (await ControllerManager.Admin.CloseLoan(id)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
 
 app.Run();

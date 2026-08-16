@@ -1,0 +1,22 @@
+using asp.Services.Admin;
+
+namespace asp.Helpers;
+
+public static class ServiceManager
+{
+    private static DbConnection? _db;
+    private static JwtHelper? _jwt;
+
+    public static DbConnection Db => _db!;
+    public static AdminService Admin { get; private set; } = null!;
+
+    public static void Initialize(IConfiguration configuration)
+    {
+        if (_db != null) return;
+
+        _db = new DbConnection(configuration);
+        _jwt = new JwtHelper(configuration);
+
+        Admin = new AdminService(_db);
+    }
+}

@@ -1,0 +1,13 @@
+using asp.Controllers.Admin;
+
+namespace asp.Helpers;
+
+public static class ControllerManager
+{
+    public static AdminController Admin { get; private set; } = null!;
+
+    public static void Initialize()
+    {
+        Admin = new AdminController();
+    }
+}
