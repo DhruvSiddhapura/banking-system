@@ -1,0 +1,237 @@
+.auth-title {
+    font-size: 1.8rem;
+    margin-bottom: 0.25rem;
+    text-align: center;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--text-primary) 30%, var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.auth-subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    line-height: 1.4;
+}
+.input-group-custom {
+    position: relative;
+    margin-bottom: 1.25rem;
+}
+.input-group-custom i.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    pointer-events: none;
+    transition: color 0.2s;
+    z-index: 10;
+}
+.input-group-custom i.toggle-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color 0.2s;
+    z-index: 10;
+}
+.input-group-custom i.toggle-eye:hover {
+    color: var(--text-primary);
+}
+.form-control-custom {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 14px 12px 42px !important;
+    background-color: var(--bg-tertiary) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 10px !important;
+    color: var(--text-primary) !important;
+    font-size: 0.95rem !important;
+    outline: none !important;
+    transition: all 0.2s ease-in-out !important;
+}
+.form-control-custom:focus {
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.15) !important;
+    background-color: rgba(31, 41, 55, 0.7) !important;
+}
+.form-control-custom:focus + i.input-icon {
+    color: var(--accent-primary);
+}
+
+/* Dropdown custom styling matching controls */
+select.form-control-custom {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml;utf8,<svg fill='%2394a3b8' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    cursor: pointer;
+}
+
+.btn-auth-submit {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    transition: all 0.2s ease-in-out;
+    margin-top: 1rem;
+}
+.btn-auth-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+}
+.btn-auth-submit:disabled {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* Step Button Grids */
+.step-buttons-grid {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.btn-step-secondary {
+    flex: 0.8;
+    padding: 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-step-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.auth-footer-link {
+    text-align: center;
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+.alert-custom {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.alert-custom-danger {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+/* Multi-Step Panels & Transition Timings */
+.register-step {
+    display: none;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.register-step.active {
+    display: block;
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Progress Steps Bar */
+.progress-steps-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.25rem;
+    position: relative;
+    padding: 0 1rem;
+}
+.progress-steps-bar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    right: 1rem;
+    height: 2px;
+    background-color: var(--glass-border);
+    z-index: 1;
+    transform: translateY(-50%);
+}
+.progress-step-node {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--bg-tertiary);
+    border: 2px solid var(--glass-border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
+.progress-step-node.active {
+    border-color: var(--accent-primary);
+    background-color: var(--accent-primary);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+}
+.progress-step-node.completed {
+    border-color: var(--accent-success);
+    background-color: var(--accent-success);
+    color: #fff;
+}
+
+/* Password Requirements checklist styling */
+.password-requirements {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.8rem;
+}
+.password-requirements-title {
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+.requirement-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+    transition: color 0.2s;
+}
+.requirement-item.valid {
+    color: var(--accent-success);
+}
+.requirement-item.invalid {
+    color: var(--accent-danger);
+}
+.requirement-item i {
+    font-size: 0.75rem;
+}
