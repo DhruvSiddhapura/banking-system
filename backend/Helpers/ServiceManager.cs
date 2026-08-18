@@ -6,9 +6,10 @@ public static class ServiceManager
 {
     private static DbConnection? _db;
     private static JwtHelper? _jwt;
-
     public static DbConnection Db => _db!;
+
     public static AdminService Admin { get; private set; } = null!;
+    public static AccountService Account { get; private set; } = null!;
 
     public static void Initialize(IConfiguration configuration)
     {
@@ -18,5 +19,6 @@ public static class ServiceManager
         _jwt = new JwtHelper(configuration);
 
         Admin = new AdminService(_db);
+        Account = new AccountService(_db);
     }
 }

@@ -65,6 +65,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 
+
+// ----------------------------------------
+// ADMIN APIs
+// ----------------------------------------
+
 app.MapGet("/api/admin/statistics", async () => 
     (await ControllerManager.Admin.GetStatistics()).ToResult())
    .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
@@ -136,5 +141,53 @@ app.MapGet("/api/admin/beneficiaries", async (string? search) =>
 app.MapPost("/api/admin/loans/{id}/close", async (int id) => 
     (await ControllerManager.Admin.CloseLoan(id)).ToResult())
    .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+
+
+// ----------------------------------------
+// ACCOUNTS - ACCOUNTS APIs
+// ----------------------------------------
+
+app.MapPost("/api/accounts/open", async (AccountController.OpenAccountRequest req) => 
+    (await ControllerManager.Account.Open(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/accounts/request-open", async (AccountController.RequestOpenRequest req) => 
+    (await ControllerManager.Account.RequestOpen(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/accounts/customer/{customerId}", async (int customerId) => 
+    (await ControllerManager.Account.ListForCustomer(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/accounts/{id}", async (int id) => 
+    (await ControllerManager.Account.GetDetails(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/accounts/search", async (string accountNumber) => 
+    (await ControllerManager.Account.Search(accountNumber)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/accounts/{id}/balance", async (int id) => 
+    (await ControllerManager.Account.GetBalance(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/accounts/{id}/status", async (int id, AccountController.StatusRequest req) => 
+    (await ControllerManager.Account.SetStatus(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPut("/api/accounts/{id}/minimum-balance", async (int id, AccountController.MinimumBalanceRequest req) => 
+    (await ControllerManager.Account.SetMinimumBalance(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/accounts/{id}/validate", async (int customerId, int id) => 
+    (await ControllerManager.Account.ValidateOwnership(customerId, id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/accounts/{id}/calculate-interest", async (int id) => 
+    (await ControllerManager.Account.CalculateInterest(id)).ToResult())
+   .RequireAuthorization();
+
+
 
 app.Run();
