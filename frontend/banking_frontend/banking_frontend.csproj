@@ -137,7 +137,6 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
-    <Content Include="Content\Customer\Accounts.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Controls\Shared\DropDown.ascx" />
     <Content Include="Controls\Shared\PageLoader.ascx" />
@@ -318,8 +317,6 @@
     <Content Include="Pages\Auth\Home.aspx" />
     <Content Include="Pages\Auth\Login.aspx" />
     <Content Include="Pages\Auth\Register.aspx" />
-    <Content Include="Pages\Customer\Accounts.aspx" />
-    <Content Include="Scripts\app.js" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -600,13 +597,6 @@
     </Compile>
     <Compile Include="Pages\Auth\Register.aspx.designer.cs">
       <DependentUpon>Register.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\Customer\Accounts.aspx.cs">
-      <DependentUpon>Accounts.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Pages\Customer\Accounts.aspx.designer.cs">
-      <DependentUpon>Accounts.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Helpers\ApiClient.cs" />
