@@ -227,6 +227,37 @@ app.MapPost("/api/accounts/{id}/calculate-interest", async (int id) =>
     (await ControllerManager.Account.CalculateInterest(id)).ToResult())
    .RequireAuthorization();
 
+// ----------------------------------------
+// BENEFICIARIES APIs
+// ----------------------------------------
+
+
+app.MapPost("/api/beneficiaries", async (BeneficiaryController.AddBeneficiaryRequest req) => 
+    (await ControllerManager.Beneficiary.Add(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapDelete("/api/beneficiaries/{id}", async (int id, int customerId) => 
+    (await ControllerManager.Beneficiary.Remove(id, customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/beneficiaries/customer/{customerId}", async (int customerId) => 
+    (await ControllerManager.Beneficiary.ListForCustomer(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/beneficiaries/{id}/nickname", async (int id, BeneficiaryController.NicknameRequest req) => 
+    (await ControllerManager.Beneficiary.UpdateNickname(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/beneficiaries/{id}/status", async (int id, BeneficiaryController.StatusRequest req) => 
+    (await ControllerManager.Beneficiary.UpdateStatus(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/branches/ifsc/{ifscCode}", async (string ifscCode) => 
+    {
+        var result = await ServiceManager.Beneficiary.GetBranchByIFSCAsync(ifscCode);
+        return result != null ? Results.Ok(result) : Results.NotFound("Branch not found for the given IFSC code.");
+    })
+    .RequireAuthorization();
 
 
 app.Run();
