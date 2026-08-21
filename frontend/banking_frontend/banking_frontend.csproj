@@ -118,9 +118,11 @@
     <Content Include="bin\System.Web.Optimization.xml" />
     <Content Include="bin\WebGrease.dll" />
     <Content Include="Content\Admin\AdminDashboard.css" />
+    <Content Include="Content\Auth\ForgotPassword.css" />
     <Content Include="Content\Auth\Home.css" />
     <Content Include="Content\Auth\Login.css" />
     <Content Include="Content\Auth\Register.css" />
+    <Content Include="Content\Auth\ResetPassword.css" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -137,6 +139,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\Customer\Accounts.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Controls\Shared\DropDown.ascx" />
     <Content Include="Controls\Shared\PageLoader.ascx" />
@@ -314,9 +317,12 @@
     <Content Include="packages\WebGrease.1.6.0\lib\WebGrease.dll" />
     <Content Include="packages\WebGrease.1.6.0\tools\WG.EXE" />
     <Content Include="Pages\Admin\AdminDashboard.aspx" />
+    <Content Include="Pages\Auth\ForgotPassword.aspx" />
     <Content Include="Pages\Auth\Home.aspx" />
     <Content Include="Pages\Auth\Login.aspx" />
     <Content Include="Pages\Auth\Register.aspx" />
+    <Content Include="Pages\Auth\ResetPassword.aspx" />
+    <Content Include="Pages\Customer\Accounts.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -577,6 +583,13 @@
     <Compile Include="Pages\Admin\AdminDashboard.aspx.designer.cs">
       <DependentUpon>AdminDashboard.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Pages\Auth\ForgotPassword.aspx.cs">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Auth\ForgotPassword.aspx.designer.cs">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Pages\Auth\Home.aspx.cs">
       <DependentUpon>Home.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -597,6 +610,20 @@
     </Compile>
     <Compile Include="Pages\Auth\Register.aspx.designer.cs">
       <DependentUpon>Register.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Auth\ResetPassword.aspx.cs">
+      <DependentUpon>ResetPassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Auth\ResetPassword.aspx.designer.cs">
+      <DependentUpon>ResetPassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Customer\Accounts.aspx.cs">
+      <DependentUpon>Accounts.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Customer\Accounts.aspx.designer.cs">
+      <DependentUpon>Accounts.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Helpers\ApiClient.cs" />
