@@ -8,6 +8,8 @@ public static class ControllerManager
     public static AccountController Account { get; private set; } = null!;
     public static AuthController Auth { get; private set; } = null!;
     public static BeneficiaryController Beneficiary { get; private set; } = null!;
+    public static CustomerController Customer { get; private set; } = null!;
+    public static NotificationController Notification { get; private set; } = null!;
 
 
     public static void Initialize()
@@ -16,5 +18,7 @@ public static class ControllerManager
         Account = new AccountController();
         Auth = new AuthController();
         Beneficiary = new BeneficiaryController();
+        Customer = new CustomerController();
+        Notification = new NotificationController();
     }
 }
