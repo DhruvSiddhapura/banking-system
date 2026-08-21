@@ -53,6 +53,7 @@ public class AccountController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+
     public record MinimumBalanceRequest(decimal Amount);
     public async Task<IActionResult> SetMinimumBalance(int id, MinimumBalanceRequest req)
     {
