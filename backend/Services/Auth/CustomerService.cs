@@ -2,7 +2,7 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using asp.Helpers;
 
-namespace asp.Services.Guest;
+namespace asp.Services.Auth;
 
 public record CustomerResult(bool Success, string Message, int? CustomerId = null);
 

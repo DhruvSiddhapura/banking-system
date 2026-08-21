@@ -355,4 +355,21 @@ app.MapDelete("/api/notifications", async (ClaimsPrincipal user) =>
     (await ControllerManager.Notification.ClearAll(user)).ToResult())
    .RequireAuthorization();
 
+
+// ----------------------------------------
+// PROFILE APIs
+// ----------------------------------------
+
+app.MapGet("/api/profiles/me", async (ClaimsPrincipal user) => 
+    (await ControllerManager.Profile.GetMyProfile(user)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/profiles/me", async (ClaimsPrincipal user, ProfileController.UpdateProfileRequest req) => 
+    (await ControllerManager.Profile.UpdateMyProfile(user, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/profiles/me/photo", async (ClaimsPrincipal user, ProfileController.PhotoRequest req) => 
+    (await ControllerManager.Profile.UploadPhoto(user, req)).ToResult())
+   .RequireAuthorization();
+
 app.Run();

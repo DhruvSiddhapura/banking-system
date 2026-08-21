@@ -10,6 +10,8 @@ public static class ControllerManager
     public static BeneficiaryController Beneficiary { get; private set; } = null!;
     public static CustomerController Customer { get; private set; } = null!;
     public static NotificationController Notification { get; private set; } = null!;
+    public static ProfileController Profile { get; private set; } = null!;
+
 
 
     public static void Initialize()
@@ -20,5 +22,6 @@ public static class ControllerManager
         Beneficiary = new BeneficiaryController();
         Customer = new CustomerController();
         Notification = new NotificationController();
+        Profile = new ProfileController();
     }
 }

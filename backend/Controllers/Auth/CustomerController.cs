@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using asp.Services.Guest;
+using asp.Services.Auth;
 using asp.Helpers;
 
-namespace asp.Controllers.Guest;
+namespace asp.Controllers.Auth;
 
 public class CustomerController : ControllerBase
 {

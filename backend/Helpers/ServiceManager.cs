@@ -14,6 +14,8 @@ public static class ServiceManager
     public static BeneficiaryService Beneficiary { get; private set; } = null!;
     public static CustomerService Customer { get; private set; } = null!;
     public static NotificationService Notification { get; private set; } = null!;
+    public static ProfileService Profile { get; private set; } = null!;
+
 
 
     public static void Initialize(IConfiguration configuration)
@@ -29,5 +31,6 @@ public static class ServiceManager
         Beneficiary = new BeneficiaryService(_db);
         Customer = new CustomerService(_db);
         Notification = new NotificationService(_db);
+        Profile = new ProfileService(_db);
     }
 }
