@@ -117,7 +117,10 @@
     <Content Include="bin\System.Web.Optimization.dll" />
     <Content Include="bin\System.Web.Optimization.xml" />
     <Content Include="bin\WebGrease.dll" />
+    <Content Include="Content\Admin\ActionAndDetailsCenter.css" />
     <Content Include="Content\Admin\AdminDashboard.css" />
+    <Content Include="Content\Admin\Profile.css" />
+    <Content Include="Content\Auth\Dashboard.css" />
     <Content Include="Content\Auth\ForgotPassword.css" />
     <Content Include="Content\Auth\Home.css" />
     <Content Include="Content\Auth\Login.css" />
@@ -317,7 +320,10 @@
     <Content Include="packages\Newtonsoft.Json.13.0.3\packageIcon.png" />
     <Content Include="packages\WebGrease.1.6.0\lib\WebGrease.dll" />
     <Content Include="packages\WebGrease.1.6.0\tools\WG.EXE" />
+    <Content Include="Pages\Admin\ActionAndDetailsCenter.aspx" />
     <Content Include="Pages\Admin\AdminDashboard.aspx" />
+    <Content Include="Pages\Admin\Profile.aspx" />
+    <Content Include="Pages\Auth\Dashboard.aspx" />
     <Content Include="Pages\Auth\ForgotPassword.aspx" />
     <Content Include="Pages\Auth\Home.aspx" />
     <Content Include="Pages\Auth\Login.aspx" />
@@ -579,12 +585,33 @@
       <DependentUpon>Site.Master</DependentUpon>
     </Compile>
     <Compile Include="obj\Debug\.NETFramework,Version=v4.7.2.AssemblyAttributes.cs" />
+    <Compile Include="Pages\Admin\ActionAndDetailsCenter.aspx.cs">
+      <DependentUpon>ActionAndDetailsCenter.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Admin\ActionAndDetailsCenter.aspx.designer.cs">
+      <DependentUpon>ActionAndDetailsCenter.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Pages\Admin\AdminDashboard.aspx.cs">
       <DependentUpon>AdminDashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Pages\Admin\AdminDashboard.aspx.designer.cs">
       <DependentUpon>AdminDashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Admin\Profile.aspx.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Admin\Profile.aspx.designer.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Auth\Dashboard.aspx.cs">
+      <DependentUpon>Dashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Auth\Dashboard.aspx.designer.cs">
+      <DependentUpon>Dashboard.aspx</DependentUpon>
     </Compile>
     <Compile Include="Pages\Auth\ForgotPassword.aspx.cs">
       <DependentUpon>ForgotPassword.aspx</DependentUpon>

@@ -12,6 +12,12 @@ public static class ServiceManager
     public static AccountService Account { get; private set; } = null!;
     public static AuthService Auth { get; private set; } = null!;
     public static BeneficiaryService Beneficiary { get; private set; } = null!;
+    public static CustomerService Customer { get; private set; } = null!;
+    public static NotificationService Notification { get; private set; } = null!;
+    public static ProfileService Profile { get; private set; } = null!;
+    public static StatementService Statement { get; private set; } = null!;
+    public static TransactionService Transaction { get; private set; } = null!;
+
 
 
     public static void Initialize(IConfiguration configuration)
@@ -25,5 +31,10 @@ public static class ServiceManager
         Account = new AccountService(_db);
         Auth = new AuthService(_db, _jwt);
         Beneficiary = new BeneficiaryService(_db);
+        Customer = new CustomerService(_db);
+        Notification = new NotificationService(_db);
+        Profile = new ProfileService(_db);
+        Statement = new StatementService(_db);
+        Transaction = new TransactionService(_db);
     }
 }

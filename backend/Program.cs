@@ -260,4 +260,163 @@ app.MapGet("/api/branches/ifsc/{ifscCode}", async (string ifscCode) =>
     .RequireAuthorization();
 
 
+
+// ----------------------------------------
+// CUSTOMERS APIs
+// ----------------------------------------
+
+app.MapPost("/api/customers", async (CustomerController.CreateCustomerRequest req) => 
+    (await ControllerManager.Customer.Create(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/customers/{id}", async (int id, CustomerController.UpdateCustomerRequest req) => 
+    (await ControllerManager.Customer.Update(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/customers/{id}", async (int id) => 
+    (await ControllerManager.Customer.GetDetails(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/customers/search", async (string query) => 
+    (await ControllerManager.Customer.Search(query)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/customers", async () => 
+    (await ControllerManager.Customer.ListAll()).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/customers/{id}/address", async (int id, CustomerController.AddressRequest req) => 
+    (await ControllerManager.Customer.AddAddress(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/customers/{id}/nominees", async (int id, CustomerController.NomineeRequest req) => 
+    (await ControllerManager.Customer.AddNominee(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/customers/{id}/status", async (int id, CustomerController.StatusRequest req) => 
+    (await ControllerManager.Customer.SetStatus(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/customers/{id}/photo", async (int id, CustomerController.PhotoRequest req) => 
+    (await ControllerManager.Customer.UploadPhoto(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/customers/{id}/addresses", async (int id) => 
+    (await ControllerManager.Customer.GetAddresses(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/customers/{id}/nominees", async (int id) => 
+    (await ControllerManager.Customer.GetNominees(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/customers/{id}/nominee/{nomineeId}/primary", async (int id, int nomineeId) => 
+    (await ControllerManager.Customer.SetPrimaryNominee(id, nomineeId)).ToResult())
+   .RequireAuthorization();
+
+app.MapDelete("/api/customers/{id}/nominee/{nomineeId}", async (int id, int nomineeId) => 
+    (await ControllerManager.Customer.DeleteNominee(id, nomineeId)).ToResult())
+   .RequireAuthorization();
+
+app.MapDelete("/api/customers/{id}/address/{addressId}", async (int id, int addressId) => 
+    (await ControllerManager.Customer.DeleteAddress(id, addressId)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/customers/{id}/application", async (int id) => 
+    (await ControllerManager.Customer.GetApplication(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/customers/{id}/application/resubmit", async (int id, CustomerController.ResubmitAppRequest req) => 
+    (await ControllerManager.Customer.ResubmitApplication(id, req)).ToResult())
+   .RequireAuthorization();
+
+
+
+// ----------------------------------------
+// NOTIFICATIONS APIs
+// ----------------------------------------
+
+app.MapGet("/api/notifications", async (ClaimsPrincipal user) => 
+    (await ControllerManager.Notification.GetNotifications(user)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/notifications/{id}/read", async (long id, ClaimsPrincipal user) => 
+    (await ControllerManager.Notification.MarkAsRead(id, user)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/notifications/read-all", async (ClaimsPrincipal user) => 
+    (await ControllerManager.Notification.MarkAllAsRead(user)).ToResult())
+   .RequireAuthorization();
+
+app.MapDelete("/api/notifications/{id}", async (long id, ClaimsPrincipal user) => 
+    (await ControllerManager.Notification.Delete(id, user)).ToResult())
+   .RequireAuthorization();
+
+app.MapDelete("/api/notifications", async (ClaimsPrincipal user) => 
+    (await ControllerManager.Notification.ClearAll(user)).ToResult())
+   .RequireAuthorization();
+
+
+// ----------------------------------------
+// PROFILE APIs
+// ----------------------------------------
+
+app.MapGet("/api/profiles/me", async (ClaimsPrincipal user) => 
+    (await ControllerManager.Profile.GetMyProfile(user)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/profiles/me", async (ClaimsPrincipal user, ProfileController.UpdateProfileRequest req) => 
+    (await ControllerManager.Profile.UpdateMyProfile(user, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/profiles/me/photo", async (ClaimsPrincipal user, ProfileController.PhotoRequest req) => 
+    (await ControllerManager.Profile.UploadPhoto(user, req)).ToResult())
+   .RequireAuthorization();
+
+
+// ----------------------------------------
+// STATEMENTS APIs
+// ----------------------------------------
+
+app.MapPost("/api/statements/request", async (ClaimsPrincipal user, StatementController.StatementRequestModel req) => 
+    (await ControllerManager.Statement.RequestStatement(user, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/statements/history", async (ClaimsPrincipal user) => 
+    (await ControllerManager.Statement.GetHistory(user)).ToResult())
+   .RequireAuthorization();
+
+
+// ----------------------------------------
+// TRANSACTIONS APIs
+// ----------------------------------------
+
+app.MapPost("/api/transactions/deposit", async (TransactionController.DepositRequest req) => 
+    (await ControllerManager.Transaction.Deposit(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/transactions/withdraw", async (TransactionController.WithdrawRequest req) => 
+    (await ControllerManager.Transaction.Withdraw(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/transactions/transfer", async (TransactionController.TransferRequest req) => 
+    (await ControllerManager.Transaction.Transfer(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/transactions/{id}", async (int id) => 
+    (await ControllerManager.Transaction.GetDetails(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/transactions/history", async (int accountId, string? type, DateTime? fromDate, DateTime? toDate) => 
+    (await ControllerManager.Transaction.GetHistory(accountId, type, fromDate, toDate)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/transactions/statement/mini/{accountId}", async (int accountId) => 
+    (await ControllerManager.Transaction.GetMiniStatement(accountId)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/transactions/{id}/reverse", async (long id) => 
+    (await ControllerManager.Transaction.Reverse(id)).ToResult())
+   .RequireAuthorization();
+
+
 app.Run();
