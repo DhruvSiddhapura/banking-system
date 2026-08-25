@@ -181,7 +181,9 @@ app.MapPost("/api/admin/loans/{id}/close", async (int id) =>
     (await ControllerManager.Admin.CloseLoan(id)).ToResult())
    .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
 
-
+app.MapGet("/api/audit/stats", async ()) =>
+    (await ControllerManager.Audit.GetLogs(int? userId, string? module, DateTime? fromDate, DateTime? toDate, string? search, string? action, string? performedBy, string? status))
+    .RequireAuthorization(new AuthorizeAttribute {Roles = "Admin" });
 
 // ----------------------------------------
 // ACCOUNTS - ACCOUNTS APIs

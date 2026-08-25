@@ -13,7 +13,7 @@ public static class ControllerManager
     public static ProfileController Profile { get; private set; } = null!;
     public static StatementController Statement { get; private set; } = null!;
     public static TransactionController Transaction { get; private set; } = null!;
-
+    public static AuditController Audit { get; private set; } = null!;
 
     public static void Initialize()
     {
@@ -26,5 +26,6 @@ public static class ControllerManager
         Profile = new ProfileController();
         Statement = new StatementController();
         Transaction = new TransactionController();
+        Audit = new AuditController();
     }
 }
