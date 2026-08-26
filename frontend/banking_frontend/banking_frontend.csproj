@@ -119,6 +119,7 @@
     <Content Include="bin\WebGrease.dll" />
     <Content Include="Content\Admin\ActionAndDetailsCenter.css" />
     <Content Include="Content\Admin\AdminDashboard.css" />
+    <Content Include="Content\Admin\AuditLogs.css" />
     <Content Include="Content\Admin\Profile.css" />
     <Content Include="Content\Auth\Dashboard.css" />
     <Content Include="Content\Auth\ForgotPassword.css" />
@@ -324,6 +325,7 @@
     <Content Include="packages\WebGrease.1.6.0\tools\WG.EXE" />
     <Content Include="Pages\Admin\ActionAndDetailsCenter.aspx" />
     <Content Include="Pages\Admin\AdminDashboard.aspx" />
+    <Content Include="Pages\Admin\AuditLogs.aspx" />
     <Content Include="Pages\Admin\Profile.aspx" />
     <Content Include="Pages\Auth\Dashboard.aspx" />
     <Content Include="Pages\Auth\ForgotPassword.aspx" />
@@ -602,6 +604,13 @@
     </Compile>
     <Compile Include="Pages\Admin\AdminDashboard.aspx.designer.cs">
       <DependentUpon>AdminDashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Admin\AuditLogs.aspx.cs">
+      <DependentUpon>AuditLogs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Admin\AuditLogs.aspx.designer.cs">
+      <DependentUpon>AuditLogs.aspx</DependentUpon>
     </Compile>
     <Compile Include="Pages\Admin\Profile.aspx.cs">
       <DependentUpon>Profile.aspx</DependentUpon>
