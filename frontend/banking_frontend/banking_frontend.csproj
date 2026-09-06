@@ -146,6 +146,7 @@
     <Content Include="Content\Customer\AccountDetails.css" />
     <Content Include="Content\Customer\Accounts.css" />
     <Content Include="Content\Customer\Beneficiaries.css" />
+    <Content Include="Content\Customer\Cards.css" />
     <Content Include="Content\Customer\Transfer.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Controls\Shared\DropDown.ascx" />
@@ -336,6 +337,7 @@
     <Content Include="Pages\Customer\AccountDetails.aspx" />
     <Content Include="Pages\Customer\Accounts.aspx" />
     <Content Include="Pages\Customer\Beneficiaries.aspx" />
+    <Content Include="Pages\Customer\Cards.aspx" />
     <Content Include="Pages\Customer\Transfer.aspx" />
     <Content Include="Scripts\app.js" />
     <Content Include="Scripts\bootstrap.bundle.js" />
@@ -681,6 +683,13 @@
     </Compile>
     <Compile Include="Pages\Customer\Beneficiaries.aspx.designer.cs">
       <DependentUpon>Beneficiaries.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Customer\Cards.aspx.cs">
+      <DependentUpon>Cards.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Customer\Cards.aspx.designer.cs">
+      <DependentUpon>Cards.aspx</DependentUpon>
     </Compile>
     <Compile Include="Pages\Customer\Transfer.aspx.cs">
       <DependentUpon>Transfer.aspx</DependentUpon>

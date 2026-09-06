@@ -421,4 +421,69 @@ app.MapPost("/api/transactions/{id}/reverse", async (long id) =>
    .RequireAuthorization();
 
 
+// ----------------------------------------
+// CARDS APIs
+// ----------------------------------------
+
+app.MapPost("/api/cards/issue", async (CardController.IssueCardRequest req) => 
+    (await ControllerManager.Card.Issue(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/cards/{id}/status", async (int id, CardController.StatusRequest req) => 
+    (await ControllerManager.Card.UpdateStatus(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/cards/{id}/pin", async (int id, CardController.PinRequest req) => 
+    (await ControllerManager.Card.ChangePin(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/cards/{id}", async (int id) => 
+    (await ControllerManager.Card.GetDetails(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/cards/account/{accountId}", async (int accountId) => 
+    (await ControllerManager.Card.ListForAccount(accountId)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/{id}/pay-bill", async (int id, CardController.PayBillRequest req) => 
+    (await ControllerManager.Card.PayBill(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/simulate-purchase", async (CardController.SimulatePurchaseRequest req) => 
+    (await ControllerManager.Card.SimulatePurchase(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/transfer", async (CardController.CardTransferRequest req) => 
+    (await ControllerManager.Card.CardTransfer(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/facility/apply", async (CardController.ApplyFacilityRequest req) => 
+    (await ControllerManager.Card.ApplyCreditFacility(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/cards/facility/active/{customerId}", async (int customerId) => 
+    (await ControllerManager.Card.GetCreditFacility(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/facility/{id}/late-penalty", async (int id) => 
+    (await ControllerManager.Card.ApplyLatePenalty(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/credit-card/apply", async (int customerId) => 
+    (await ControllerManager.Card.ApplyCreditCard(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/cards/credit-card/pending/{customerId}", async (int customerId) => 
+    (await ControllerManager.Card.GetPendingCreditCardApplication(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/cards/customer/{customerId}", async (int customerId) => 
+    (await ControllerManager.Card.ListForCustomer(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/{id}/reveal", async (int id, CardController.RevealCardRequest req) => 
+    (await ControllerManager.Card.RevealCard(id, req)).ToResult())
+   .RequireAuthorization();
+
+
 app.Run();

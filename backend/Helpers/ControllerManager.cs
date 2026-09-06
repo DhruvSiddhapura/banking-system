@@ -14,6 +14,7 @@ public static class ControllerManager
     public static StatementController Statement { get; private set; } = null!;
     public static TransactionController Transaction { get; private set; } = null!;
     public static AuditController Audit { get; private set; } = null!;
+    public static CardController Card { get; private set; } = null!;
 
     public static void Initialize()
     {
@@ -27,5 +28,6 @@ public static class ControllerManager
         Statement = new StatementController();
         Transaction = new TransactionController();
         Audit = new AuditController();
+        Card = new CardController();
     }
 }
