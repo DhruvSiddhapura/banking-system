@@ -125,6 +125,7 @@
     <Content Include="Content\Auth\ForgotPassword.css" />
     <Content Include="Content\Auth\Home.css" />
     <Content Include="Content\Auth\Login.css" />
+    <Content Include="Content\Auth\Profile.css" />
     <Content Include="Content\Auth\Register.css" />
     <Content Include="Content\Auth\ResetPassword.css" />
     <Content Include="Content\bootstrap-grid.css" />
@@ -332,6 +333,7 @@
     <Content Include="Pages\Auth\ForgotPassword.aspx" />
     <Content Include="Pages\Auth\Home.aspx" />
     <Content Include="Pages\Auth\Login.aspx" />
+    <Content Include="Pages\Auth\Profile.aspx" />
     <Content Include="Pages\Auth\Register.aspx" />
     <Content Include="Pages\Auth\ResetPassword.aspx" />
     <Content Include="Pages\Customer\AccountDetails.aspx" />
@@ -648,6 +650,13 @@
     </Compile>
     <Compile Include="Pages\Auth\Login.aspx.designer.cs">
       <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Auth\Profile.aspx.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Auth\Profile.aspx.designer.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
     </Compile>
     <Compile Include="Pages\Auth\Register.aspx.cs">
       <DependentUpon>Register.aspx</DependentUpon>

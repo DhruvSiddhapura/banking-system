@@ -1,0 +1,348 @@
+﻿<%@ Page Title="Profile & Settings" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="banking_frontend.Auth.Profile" %>
+<%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Auth/Profile.css") %>" />
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="CustomerContent" runat="server">
+    <!-- Feedback Alerts -->
+    <asp:Panel ID="pnlSuccess" runat="server" Visible="false" CssClass="alert-custom alert-custom-success" style="margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><asp:Literal ID="litSuccessMsg" runat="server"></asp:Literal></span>
+    </asp:Panel>
+    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert-custom alert-custom-danger" style="margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span><asp:Literal ID="litErrorMsg" runat="server"></asp:Literal></span>
+    </asp:Panel>
+
+    <!-- 1. Profile Overview Summary Card -->
+    <div class="profile-overview-card">
+        <div class="metric-glow" style="top:-40px; left:-40px; width:150px; height:150px; background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%); pointer-events: none;"></div>
+        <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div class="profile-avatar-large">
+                <asp:Literal ID="litOverAvatar" runat="server">JD</asp:Literal>
+            </div>
+            <div>
+                <h1 style="font-size: 1.6rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;"><asp:Literal ID="litOverName" runat="server">John Doe</asp:Literal></h1>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 8px;">Customer ID: <strong style="font-family: monospace;"><asp:Literal ID="litOverId" runat="server">10001</asp:Literal></strong> &bull; Member since: <asp:Literal ID="litOverSince" runat="server">Jan 2026</asp:Literal></p>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <span class="account-type-badge badge-fd" style="font-size: 0.65rem; padding: 2px 8px;"><asp:Literal ID="litOverType" runat="server">Individual</asp:Literal></span>
+                    <span class="account-type-badge badge-savings" style="font-size: 0.65rem; padding: 2px 8px;"><asp:Literal ID="litOverStatus" runat="server">Active Account</asp:Literal></span>
+                    <span class="account-type-badge badge-fd" style="font-size: 0.65rem; padding: 2px 8px; background: rgba(16, 185, 129, 0.08); border-color: rgba(16,185,129,0.15); color: var(--accent-success);"><i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i>KYC: <asp:Literal ID="litOverKYC" runat="server">Verified</asp:Literal></span>
+                </div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="#" class="btn-verify-custom" style="font-size: 0.85rem; height: auto; padding: 8px 16px; text-decoration:none;" onclick="alert('Profile updates are disabled on the frontend. Please contact support.'); return false;"><i class="fa-solid fa-user-pen"></i> Edit Profile</a>
+        </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="profile-workspace-grid">
+        <!-- LEFT COLUMN: Info Profiles -->
+        <div>
+            <div class="profile-box-section">
+                <h3 class="profile-box-title"><i class="fa-solid fa-address-card" style="color: var(--accent-primary);"></i> Personal Profile Details</h3>
+                <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.6rem 0.25rem 1.25rem; border-radius: 2px;" />
+                <div class="profile-row">
+                    <span class="profile-label">Full Customer Name</span>
+                    <span class="profile-value"><asp:Literal ID="litPersName" runat="server">John Doe</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Date of Birth</span>
+                    <span class="profile-value"><asp:Literal ID="litPersDOB" runat="server">01 Jan 1990</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Gender Classification</span>
+                    <span class="profile-value"><asp:Literal ID="litPersGender" runat="server">Not Specified</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Customer Reference ID</span>
+                    <span class="profile-value" style="font-family: monospace;"><asp:Literal ID="litPersId" runat="server">N/A</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Government ID Type</span>
+                    <span class="profile-value">PAN / SSN (Masked)</span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Government ID Number</span>
+                    <span class="profile-value" style="font-family: monospace;"><asp:Literal ID="litPersPAN" runat="server">xxxxxx000D</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Nationality</span>
+                    <span class="profile-value"><asp:Literal ID="litPersNationality" runat="server">United States</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Registered Occupation</span>
+                    <span class="profile-value"><asp:Literal ID="litPersOccupation" runat="server">Professional</asp:Literal></span>
+                </div>
+            </div>
+
+            <!-- 3. KYC Verification Details -->
+            <div class="profile-box-section">
+                <h3 class="profile-box-title"><i class="fa-solid fa-shield-halved" style="color: var(--accent-primary);"></i> KYC Verification Status</h3>
+                <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.6rem 0.25rem 1.25rem; border-radius: 2px;" />
+                
+                <asp:Panel ID="pnlPendingKycAlert" runat="server" Visible="false" CssClass="alert-custom alert-custom-danger" style="margin-bottom: 1.25rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <div>
+                        <strong style="display:block; font-size:0.85rem;">KYC Status Pending</strong>
+                        <span style="font-size:0.75rem;">Your identity audit check is pending review. Actions are locked.</span>
+                    </div>
+                </asp:Panel>
+
+                <asp:Panel ID="pnlVerifiedKycDetails" runat="server">
+                    <div class="profile-row">
+                        <span class="profile-label">Verification Status</span>
+                        <span class="profile-value" style="color: var(--accent-success);"><i class="fa-solid fa-circle-check"></i> <asp:Literal ID="litKycStatus" runat="server">Verified</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Audit Approval Date</span>
+                        <span class="profile-value"><asp:Literal ID="litKycDate" runat="server">N/A</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Verification Method</span>
+                        <span class="profile-value"><asp:Literal ID="litKycMethod" runat="server">Electronic ID check</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Category Tier</span>
+                        <span class="profile-value"><asp:Literal ID="litKycCategory" runat="server">Individual</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Compliance Level</span>
+                        <span class="profile-value"><asp:Literal ID="litKycLevel" runat="server">Level 2</asp:Literal></span>
+                    </div>
+                </asp:Panel>
+            </div>
+
+            <!-- 7. Security Settings -->
+            <div class="profile-box-section">
+                <h3 class="profile-box-title"><i class="fa-solid fa-key" style="color: var(--accent-primary);"></i> Login Security Credentials</h3>
+                <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.6rem 0.25rem 1.25rem; border-radius: 2px;" />
+                <div class="form-group-custom" style="margin-bottom: 0.75rem;">
+                    <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Current Login Password</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <asp:TextBox ID="txtOldPassword" runat="server" TextMode="Password" class="form-control-custom" placeholder="xxxxxxxx"></asp:TextBox>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-bottom:1.25rem;">
+                    <div class="form-group-custom" style="margin-bottom: 0;">
+                        <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">New Password</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-key input-icon"></i>
+                            <asp:TextBox ID="txtNewPassword" runat="server" TextMode="Password" class="form-control-custom" placeholder="xxxxxxxx"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="form-group-custom" style="margin-bottom: 0;">
+                        <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Confirm Password</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-key input-icon"></i>
+                            <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" class="form-control-custom" placeholder="xxxxxxxx"></asp:TextBox>
+                        </div>
+                    </div>
+                </div>
+                <asp:Button ID="btnUpdatePassword" runat="server" Text="Update Security Password" CssClass="btn-auth-submit" style="padding:10px;" OnClick="btnUpdatePassword_Click" />
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Sub-list workspaces & Security settings -->
+        <div>
+            <!-- 5. Residential Address Details -->
+            <div class="profile-box-section">
+                <h3 class="profile-box-title"><i class="fa-solid fa-map-location-dot" style="color: var(--accent-primary);"></i> Residential Address Details</h3>
+                <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.6rem 0.25rem 1.25rem; border-radius: 2px;" />
+                
+                <!-- Read-Only View Panel -->
+                <asp:Panel ID="pnlAddressView" runat="server">
+                    <div class="profile-row">
+                        <span class="profile-label">Address Line 1</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrLine1" runat="server">N/A</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Address Line 2</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrLine2" runat="server">N/A</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">City</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrCity" runat="server">N/A</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">State</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrState" runat="server">N/A</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Zip / Postal Code</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrPostal" runat="server">N/A</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Country</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrCountry" runat="server">United States</asp:Literal></span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Address Classification</span>
+                        <span class="profile-value"><asp:Literal ID="litAddrType" runat="server">Permanent</asp:Literal></span>
+                    </div>
+                    <div style="margin-top: 1.5rem; text-align: right;">
+                        <asp:LinkButton ID="btnEditAddress" runat="server" CssClass="btn-verify-custom" style="font-size:0.8rem; text-decoration:none; display:inline-block; border-color:var(--accent-primary); color:var(--accent-primary); width:auto; padding: 6px 14px;" OnClick="btnEditAddress_Click">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit Address Details
+                        </asp:LinkButton>
+                    </div>
+                </asp:Panel>
+            </div>
+
+
+            <!-- 4. Contact Information -->
+            <div class="profile-box-section">
+                <h3 class="profile-box-title"><i class="fa-solid fa-envelope-open-text" style="color: var(--accent-primary);"></i> Contact Credentials</h3>
+                <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.6rem 0.25rem 1.25rem; border-radius: 2px;" />
+                <div class="profile-row">
+                    <span class="profile-label">Primary Registered Email</span>
+                    <span class="profile-value"><asp:Literal ID="litContEmail" runat="server">N/A</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Primary Registered Phone</span>
+                    <span class="profile-value"><asp:Literal ID="litContPhone" runat="server">N/A</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Alternate Contact Line</span>
+                    <span class="profile-value"><asp:Literal ID="litContAltPhone" runat="server">N/A</asp:Literal></span>
+                </div>
+                <div class="profile-row">
+                    <span class="profile-label">Recovery Backup Email</span>
+                    <span class="profile-value"><asp:Literal ID="litContRecovery" runat="server">N/A</asp:Literal></span>
+                </div>
+                <div style="margin-top: 1rem; text-align: right;">
+                    <a href="#" style="font-size:0.8rem; color:var(--accent-primary); font-weight:600; text-decoration:none;" onclick="alert('Credential changes require phone OTP verification. Stubs only.'); return false;">Change Phone or Email &rarr;</a>
+                </div>
+            </div>
+
+            <!-- 8. Portal Preferences -->
+            <div class="profile-box-section">
+                <h3 class="profile-box-title"><i class="fa-solid fa-palette" style="color: var(--accent-primary);"></i> Portal Preferences</h3>
+                <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.6rem 0.25rem 1.25rem; border-radius: 2px;" />
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Choose your preferred display theme for the portal interface.</p>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" onclick="setPortalTheme('dark')" class="theme-select-btn dark-theme-btn">
+                        <i class="fa-solid fa-moon"></i> Dark Theme
+                    </button>
+                    <button type="button" onclick="setPortalTheme('light')" class="theme-select-btn light-theme-btn">
+                        <i class="fa-solid fa-sun"></i> Light Theme
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. Activity Information (Footer Ledger Card) -->
+    <div style="margin-top: 1rem; background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 1.5rem; border-radius: 16px; font-size: 0.8rem; color: var(--text-secondary); box-shadow:var(--shadow-sm);">
+        <h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-circle-info" style="color: var(--accent-primary);"></i> Audit Activity Footprint Log</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; text-align: center;">
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.72rem; display: block; text-transform: uppercase;">Profile Created</span>
+                <strong style="color:var(--text-primary);"><asp:Literal ID="litActSince" runat="server">N/A</asp:Literal></strong>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.72rem; display: block; text-transform: uppercase;">Last Sign-in</span>
+                <strong style="color:var(--text-primary);"><asp:Literal ID="litActLastLogin" runat="server">N/A</asp:Literal></strong>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.72rem; display: block; text-transform: uppercase;">Last Credentials Change</span>
+                <strong style="color:var(--text-primary);"><asp:Literal ID="litActLastPassChange" runat="server">N/A</asp:Literal></strong>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.72rem; display: block; text-transform: uppercase;">Last Profile Update</span>
+                <strong style="color:var(--text-primary);"><asp:Literal ID="litActLastUpdate" runat="server">N/A</asp:Literal></strong>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.72rem; display: block; text-transform: uppercase;">Recent Failed Logins</span>
+                <strong style="color:var(--accent-success);"><asp:Literal ID="litActRecentFailed" runat="server">0 Attempts</asp:Literal></strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Address Editing Modal Dialogue Box -->
+    <asp:Panel ID="pnlAddressModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
+            <!-- Close Button -->
+            <asp:LinkButton ID="btnCloseAddressModal" runat="server" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; text-decoration: none;" OnClick="btnCancelAddress_Click">
+                <i class="fa-solid fa-xmark"></i>
+            </asp:LinkButton>
+
+            <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-map-location-dot" style="color: var(--accent-primary);"></i>
+                <span>Update Residential Address</span>
+            </h3>
+            <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.5rem 0 1.25rem; border-radius: 2px;" />
+
+            <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
+                <div class="form-group-custom" style="margin-bottom:0;">
+                    <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Address Line 1</label>
+                    <asp:TextBox ID="txtAddrLine1" runat="server" CssClass="form-control-custom" placeholder="e.g. 100 Main St, Apt 4B"></asp:TextBox>
+                </div>
+                <div class="form-group-custom" style="margin-bottom:0;">
+                    <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Address Line 2 (Optional)</label>
+                    <asp:TextBox ID="txtAddrLine2" runat="server" CssClass="form-control-custom" placeholder="e.g. Building B"></asp:TextBox>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group-custom" style="margin-bottom:0;">
+                        <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">City</label>
+                        <asp:TextBox ID="txtAddrCity" runat="server" CssClass="form-control-custom" placeholder="e.g. New York"></asp:TextBox>
+                    </div>
+                    <div class="form-group-custom" style="margin-bottom:0;">
+                        <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">State</label>
+                        <asp:TextBox ID="txtAddrState" runat="server" CssClass="form-control-custom" placeholder="e.g. NY"></asp:TextBox>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group-custom" style="margin-bottom:0;">
+                        <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Zip / Postal Code</label>
+                        <asp:TextBox ID="txtAddrPostal" runat="server" CssClass="form-control-custom" placeholder="e.g. 10001"></asp:TextBox>
+                    </div>
+                    <div class="form-group-custom" style="margin-bottom:0;">
+                        <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Address Classification</label>
+                        <uc:DropDown ID="ddlAddrType" runat="server" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
+                <asp:Button ID="btnCancelAddress" runat="server" Text="Cancel" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto;" OnClick="btnCancelAddress_Click" />
+                <asp:Button ID="btnSaveAddress" runat="server" Text="Save Changes" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" OnClick="btnSaveAddress_Click" />
+            </div>
+    </asp:Panel>
+</asp:Content>
+
+<asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
+    <script type="text/javascript">
+        function setPortalTheme(theme) {
+            localStorage.setItem("theme", theme);
+            document.documentElement.setAttribute("data-theme", theme);
+
+            // Toggle active classes
+            document.querySelectorAll(".theme-select-btn").forEach(function (btn) {
+                btn.classList.remove("active");
+            });
+            if (theme === 'dark') {
+                var darkBtn = document.querySelector(".dark-theme-btn");
+                if (darkBtn) darkBtn.classList.add("active");
+            } else {
+                var lightBtn = document.querySelector(".light-theme-btn");
+                if (lightBtn) lightBtn.classList.add("active");
+            }
+        }
+
+        // Match active theme state on render
+        document.addEventListener("DOMContentLoaded", function () {
+            var theme = localStorage.getItem("theme") || "dark";
+            if (theme === 'dark') {
+                var darkBtn = document.querySelector(".dark-theme-btn");
+                if (darkBtn) darkBtn.classList.add("active");
+            } else {
+                var lightBtn = document.querySelector(".light-theme-btn");
+                if (lightBtn) lightBtn.classList.add("active");
+            }
+        });
+    </script>
+</asp:Content>
