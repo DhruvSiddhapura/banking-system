@@ -19,6 +19,7 @@ public static class ServiceManager
     public static TransactionService Transaction { get; private set; } = null!;
     public static AuditService Audit { get; private set; } = null!;
     public static CardService Card { get; private set; } = null!;
+    public static LoanService Loan { get; private set; } = null!;
 
     public static void Initialize(IConfiguration configuration)
     {
@@ -38,5 +39,6 @@ public static class ServiceManager
         Transaction = new TransactionService(_db);
         Audit = new AuditService(_db);
         Card = new CardService(_db);
+        Loan = new LoanService(_db);
     }
 }

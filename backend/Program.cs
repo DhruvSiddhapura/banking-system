@@ -486,4 +486,36 @@ app.MapPost("/api/cards/{id}/reveal", async (int id, CardController.RevealCardRe
    .RequireAuthorization();
 
 
+// ----------------------------------------
+// LOANS APIs
+// ----------------------------------------
+
+app.MapPost("/api/loans/apply", async (LoanController.ApplyLoanRequest req) => 
+    (await ControllerManager.Loan.Apply(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/loans/{id}/approve", async (int id) => 
+    (await ControllerManager.Loan.Approve(id)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/loans/{id}/reject", async (int id, LoanController.RejectRequest req) => 
+    (await ControllerManager.Loan.Reject(id, req)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapPost("/api/loans/{id}/pay-emi", async (int id, LoanController.PayEmiRequest req) => 
+    (await ControllerManager.Loan.PayEmi(id, req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/loans/{id}", async (int id) => 
+    (await ControllerManager.Loan.GetDetails(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/loans/history/customer/{customerId}", async (int customerId) => 
+    (await ControllerManager.Loan.GetHistory(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/loans/{id}/schedule", async (int id) => 
+    (await ControllerManager.Loan.GetSchedule(id)).ToResult())
+   .RequireAuthorization();
+
 app.Run();
