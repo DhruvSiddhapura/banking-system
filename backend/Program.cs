@@ -518,4 +518,30 @@ app.MapGet("/api/loans/{id}/schedule", async (int id) =>
     (await ControllerManager.Loan.GetSchedule(id)).ToResult())
    .RequireAuthorization();
 
+
+// ----------------------------------------
+// FIXED DEPOSITS APIs
+// ----------------------------------------
+
+app.MapPost("/api/fds/create", async (FDController.CreateFDRequest req) => 
+    (await ControllerManager.FD.Create(req)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/fds/{id}", async (int id) => 
+    (await ControllerManager.FD.GetDetails(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/fds/{id}/close", async (int id) => 
+    (await ControllerManager.FD.Close(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapGet("/api/fds/customer/{customerId}", async (int customerId) => 
+    (await ControllerManager.FD.ListForCustomer(customerId)).ToResult())
+   .RequireAuthorization();
+
+app.MapPut("/api/fds/{id}/toggle-renewal", async (int id) => 
+    (await ControllerManager.FD.ToggleAutoRenewal(id)).ToResult())
+   .RequireAuthorization();
+
+
 app.Run();
