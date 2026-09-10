@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -273,6 +273,9 @@ namespace banking_frontend.Customer
 
         protected void btnRenameAccount_Click(object sender, EventArgs e)
         {
+            Page.Validate("RenameAccGroup");
+            if (!Page.IsValid) return;
+
             string activeId = Session["ActiveAccountId"]?.ToString();
             if (!string.IsNullOrEmpty(activeId))
             {
@@ -369,6 +372,9 @@ namespace banking_frontend.Customer
 
         protected void btnOpenNewAccount_Click(object sender, EventArgs e)
         {
+            Page.Validate("OpenAccGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -421,6 +427,9 @@ namespace banking_frontend.Customer
 
         protected void btnExecuteDeposit_Click(object sender, EventArgs e)
         {
+            Page.Validate("QuickOpGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -471,6 +480,9 @@ namespace banking_frontend.Customer
 
         protected void btnExecuteWithdraw_Click(object sender, EventArgs e)
         {
+            Page.Validate("QuickOpGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -663,6 +675,9 @@ namespace banking_frontend.Customer
 
         protected void btnSubmitNominee_Click(object sender, EventArgs e)
         {
+            Page.Validate("NomineeGroup");
+            if (!Page.IsValid) return;
+
             string name = txtNomineeName.Text.Trim();
             string relation = ddlNomRelation.SelectedValue;
             bool isPrimary = chkPrimaryNominee.Checked;

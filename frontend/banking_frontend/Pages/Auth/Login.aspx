@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Sign In" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="banking_frontend.Auth.Login" %>
+<%@ Page Title="Sign In" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="banking_frontend.Auth.Login" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="GuestHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Auth/Login.css") %>" />
@@ -21,15 +21,31 @@
     </asp:Panel>
 
     <!-- Login Fields -->
-    <div class="input-group-custom">
-        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control-custom" placeholder="Username or Email" Required="true" autocomplete="username"></asp:TextBox>
-        <i class="fa-solid fa-user input-icon"></i>
+    <div class="form-group-custom">
+        <div class="input-group-custom">
+            <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control-custom" placeholder="Username or Email" autocomplete="username"></asp:TextBox>
+            <i class="fa-solid fa-user input-icon"></i>
+        </div>
+        <asp:RequiredFieldValidator ID="rfvUsername" runat="server" 
+            ControlToValidate="txtUsername" 
+            ErrorMessage="Username or Email is required." 
+            CssClass="error-message" 
+            Display="Dynamic"
+            EnableClientScript="false"></asp:RequiredFieldValidator>
     </div>
 
-    <div class="input-group-custom">
-        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Security Password" Required="true" autocomplete="current-password"></asp:TextBox>
-        <i class="fa-solid fa-lock input-icon"></i>
-        <i class="fa-solid fa-eye-slash toggle-eye" id="togglePasswordBtn"></i>
+    <div class="form-group-custom">
+        <div class="input-group-custom">
+            <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Security Password" autocomplete="current-password"></asp:TextBox>
+            <i class="fa-solid fa-lock input-icon"></i>
+            <i class="fa-solid fa-eye-slash toggle-eye" id="togglePasswordBtn"></i>
+        </div>
+        <asp:RequiredFieldValidator ID="rfvPassword" runat="server" 
+            ControlToValidate="txtPassword" 
+            ErrorMessage="Password is required." 
+            CssClass="error-message" 
+            Display="Dynamic"
+            EnableClientScript="false"></asp:RequiredFieldValidator>
     </div>
 
     <div class="auth-options">
@@ -39,7 +55,7 @@
         <a href="ForgotPassword.aspx">Forgot password?</a>
     </div>
 
-    <asp:Button ID="btnLogin" runat="server" Text="Sign In Securely" CssClass="btn-auth-submit" OnClick="btnLogin_Click" />
+    <asp:Button ID="btnLogin" runat="server" Text="Sign In Securely" CssClass="btn-auth-submit" OnClick="btnLogin_Click" formnovalidate="formnovalidate" />
 
     <div class="auth-footer-link">
         <span>Don't have an account?</span>

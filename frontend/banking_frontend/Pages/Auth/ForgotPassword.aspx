@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Forgot Password" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="ForgotPassword.aspx.cs" Inherits="banking_frontend.Auth.ForgotPassword" %>
+<%@ Page Title="Forgot Password" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="ForgotPassword.aspx.cs" Inherits="banking_frontend.Auth.ForgotPassword" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="GuestHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Auth/ForgotPassword.css") %>" />
@@ -17,12 +17,27 @@
         </asp:Panel>
 
         <!-- Form Fields -->
-        <div class="input-group-custom">
-            <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="form-control-custom" placeholder="Enter your email address" Required="true" autocomplete="email"></asp:TextBox>
-            <i class="fa-solid fa-envelope input-icon"></i>
+        <div class="form-group-custom">
+            <div class="input-group-custom">
+                <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control-custom" placeholder="Enter your email address" autocomplete="email"></asp:TextBox>
+                <i class="fa-solid fa-envelope input-icon"></i>
+            </div>
+            <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
+                ControlToValidate="txtEmail" 
+                ErrorMessage="Email address is required." 
+                CssClass="error-message" 
+                Display="Dynamic" 
+                EnableClientScript="false"></asp:RequiredFieldValidator>
+            <asp:RegularExpressionValidator ID="revEmail" runat="server" 
+                ControlToValidate="txtEmail" 
+                ValidationExpression="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" 
+                ErrorMessage="Invalid email format." 
+                CssClass="error-message" 
+                Display="Dynamic" 
+                EnableClientScript="false"></asp:RegularExpressionValidator>
         </div>
 
-        <asp:Button ID="btnSendRequest" runat="server" Text="Send Recovery Instructions" CssClass="btn-auth-submit" OnClick="btnSendRequest_Click" />
+        <asp:Button ID="btnSendRequest" runat="server" Text="Send Recovery Instructions" CssClass="btn-auth-submit" OnClick="btnSendRequest_Click" formnovalidate="formnovalidate" />
     </asp:Panel>
 
     <!-- Success Confirmation Panel -->

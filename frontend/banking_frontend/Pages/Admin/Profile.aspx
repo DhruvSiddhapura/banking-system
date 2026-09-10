@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Admin Profile" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="banking_frontend.Admin.AdminProfile" %>
+<%@ Page Title="Admin Profile" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="banking_frontend.Admin.AdminProfile" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Admin/Profile.css") %>" />
@@ -111,25 +111,31 @@
                         <div class="form-group-custom">
                             <label class="label-custom">First Name</label>
                             <asp:TextBox ID="txtFirstName" runat="server" CssClass="form-control-custom"></asp:TextBox>
+                            <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" ControlToValidate="txtFirstName" ErrorMessage="First name is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminProfileGroup" />
                         </div>
                         <div class="form-group-custom">
                             <label class="label-custom">Last Name</label>
                             <asp:TextBox ID="txtLastName" runat="server" CssClass="form-control-custom"></asp:TextBox>
+                            <asp:RequiredFieldValidator ID="rfvLastName" runat="server" ControlToValidate="txtLastName" ErrorMessage="Last name is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminProfileGroup" />
                         </div>
                     </div>
 
                     <div class="form-group-custom">
                         <label class="label-custom">Email Address</label>
-                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control-custom" TextMode="Email"></asp:TextBox>
+                        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control-custom"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" ErrorMessage="Email is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminProfileGroup" />
+                        <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail" ValidationExpression="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" ErrorMessage="Invalid email address format." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminProfileGroup" />
                     </div>
 
                     <div class="form-group-custom">
                         <label class="label-custom">Phone Number</label>
                         <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control-custom"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvPhone" runat="server" ControlToValidate="txtPhone" ErrorMessage="Phone number is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminProfileGroup" />
+                        <asp:RegularExpressionValidator ID="revPhone" runat="server" ControlToValidate="txtPhone" ValidationExpression="^[0-9+\-\s]{7,15}$" ErrorMessage="Invalid phone number." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminProfileGroup" />
                     </div>
 
                     <div class="actions-btn-group" style="margin-top:0.5rem;">
-                        <asp:LinkButton ID="btnSavePersonal" runat="server" CssClass="btn-action btn-action-primary" OnClick="btnSavePersonal_Click">
+                        <asp:LinkButton ID="btnSavePersonal" runat="server" CssClass="btn-action btn-action-primary" ValidationGroup="AdminProfileGroup" formnovalidate="formnovalidate" OnClick="btnSavePersonal_Click">
                             <i class="fa-solid fa-floppy-disk"></i> Save Changes
                         </asp:LinkButton>
                         <asp:LinkButton ID="btnCancelPersonal" runat="server" CssClass="btn-action btn-action-secondary" OnClick="btnCancelPersonal_Click">
@@ -147,21 +153,26 @@
                 <div class="form-group-custom">
                     <label class="label-custom">Current Password</label>
                     <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control-custom" TextMode="Password" placeholder="Confirm current credentials..."></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvCurrentPassword" runat="server" ControlToValidate="txtCurrentPassword" ErrorMessage="Current password is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminPasswordGroup" />
                 </div>
 
                 <div class="form-row">
                     <div class="form-group-custom">
                         <label class="label-custom">New Password</label>
                         <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control-custom" TextMode="Password" placeholder="Minimum 8 characters..."></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" ControlToValidate="txtNewPassword" ErrorMessage="New password is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminPasswordGroup" />
+                        <asp:RegularExpressionValidator ID="revNewPassword" runat="server" ControlToValidate="txtNewPassword" ValidationExpression="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$" ErrorMessage="Password must be at least 8 chars with uppercase, lowercase, number & special char." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminPasswordGroup" />
                     </div>
                     <div class="form-group-custom">
                         <label class="label-custom">Confirm New Password</label>
                         <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="form-control-custom" TextMode="Password" placeholder="Verify matches..."></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" ControlToValidate="txtConfirmPassword" ErrorMessage="Please confirm new password." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminPasswordGroup" />
+                        <asp:CompareValidator ID="cvConfirmPassword" runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtNewPassword" ErrorMessage="Passwords do not match." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="AdminPasswordGroup" />
                     </div>
                 </div>
 
                 <div class="actions-btn-group" style="margin-top:0.25rem;">
-                    <asp:LinkButton ID="btnChangePassword" runat="server" CssClass="btn-action btn-action-danger" OnClick="btnChangePassword_Click">
+                    <asp:LinkButton ID="btnChangePassword" runat="server" CssClass="btn-action btn-action-danger" ValidationGroup="AdminPasswordGroup" formnovalidate="formnovalidate" OnClick="btnChangePassword_Click">
                         <i class="fa-solid fa-lock"></i> Update Password
                     </asp:LinkButton>
                 </div>

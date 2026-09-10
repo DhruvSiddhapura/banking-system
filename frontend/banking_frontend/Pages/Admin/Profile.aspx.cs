@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -135,6 +135,9 @@ namespace banking_frontend.Admin
 
         protected void btnSavePersonal_Click(object sender, EventArgs e)
         {
+            Page.Validate("AdminProfileGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -205,6 +208,9 @@ namespace banking_frontend.Admin
 
         protected void btnChangePassword_Click(object sender, EventArgs e)
         {
+            Page.Validate("AdminPasswordGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 

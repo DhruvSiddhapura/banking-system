@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Request Center" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="CustomerRequests.aspx.cs" Inherits="banking_frontend.Admin.CustomerRequests" %>
+<%@ Page Title="Request Center" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="CustomerRequests.aspx.cs" Inherits="banking_frontend.Admin.CustomerRequests" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
@@ -284,8 +284,8 @@
                         <!-- Standard Decision Row (Non-KYC requests) -->
                         <asp:Panel ID="pnlStandardDecision" runat="server">
                             <div class="decision-buttons-row">
-                                <asp:Button ID="btnApprove" runat="server" Text="Approve Request" CssClass="btn-decision btn-decision-approve" OnClick="btnApprove_Click" />
-                                <asp:Button ID="btnReject" runat="server" Text="Reject Request" CssClass="btn-decision btn-decision-reject" OnClick="btnReject_Click" />
+                                <asp:Button ID="btnApprove" runat="server" Text="Approve Request" CssClass="btn-decision btn-decision-approve" formnovalidate="formnovalidate" OnClick="btnApprove_Click" />
+                                <asp:Button ID="btnReject" runat="server" Text="Reject Request" CssClass="btn-decision btn-decision-reject" formnovalidate="formnovalidate" OnClick="btnReject_Click" />
                             </div>
                         </asp:Panel>
 
@@ -295,8 +295,8 @@
                                 <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem;"><i class="fa-solid fa-user-shield" style="color: var(--accent-primary); margin-right: 6px;"></i> Stage 1: KYC Decision</h4>
                                 <asp:PlaceHolder ID="phKycActionPending" runat="server">
                                     <div class="decision-buttons-row" style="margin-top: 0.5rem; margin-bottom: 1rem;">
-                                        <asp:Button ID="btnApproveKyc" runat="server" Text="Approve KYC" CssClass="btn-decision btn-decision-approve" OnClick="btnApproveKyc_Click" />
-                                        <asp:Button ID="btnRejectKyc" runat="server" Text="Reject KYC" CssClass="btn-decision btn-decision-reject" OnClick="btnRejectKyc_Click" />
+                                        <asp:Button ID="btnApproveKyc" runat="server" Text="Approve KYC" CssClass="btn-decision btn-decision-approve" formnovalidate="formnovalidate" OnClick="btnApproveKyc_Click" />
+                                        <asp:Button ID="btnRejectKyc" runat="server" Text="Reject KYC" CssClass="btn-decision btn-decision-reject" formnovalidate="formnovalidate" OnClick="btnRejectKyc_Click" />
                                     </div>
                                 </asp:PlaceHolder>
                                 <asp:PlaceHolder ID="phKycActionCompleted" runat="server" Visible="false">
@@ -316,8 +316,8 @@
                                 </asp:PlaceHolder>
                                 <asp:PlaceHolder ID="phAccountActionEligible" runat="server" Visible="false">
                                     <div class="decision-buttons-row" style="margin-top: 0.5rem;">
-                                        <asp:Button ID="btnApproveAccount" runat="server" Text="Approve Account" CssClass="btn-decision btn-decision-approve" OnClick="btnApproveAccount_Click" />
-                                        <asp:Button ID="btnRejectAccount" runat="server" Text="Reject Account" CssClass="btn-decision btn-decision-reject" OnClick="btnRejectAccount_Click" />
+                                        <asp:Button ID="btnApproveAccount" runat="server" Text="Approve Account" CssClass="btn-decision btn-decision-approve" formnovalidate="formnovalidate" OnClick="btnApproveAccount_Click" />
+                                        <asp:Button ID="btnRejectAccount" runat="server" Text="Reject Account" CssClass="btn-decision btn-decision-reject" formnovalidate="formnovalidate" OnClick="btnRejectAccount_Click" />
                                     </div>
                                 </asp:PlaceHolder>
                                 <asp:PlaceHolder ID="phAccountActionCompleted" runat="server" Visible="false">

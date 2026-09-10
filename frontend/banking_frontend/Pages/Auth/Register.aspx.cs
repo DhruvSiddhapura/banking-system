@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -19,6 +19,8 @@ namespace banking_frontend.Auth
 
         protected void btnRegister_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
+
             pnlError.Visible = false;
 
             // Step 1 parameters
@@ -201,6 +203,8 @@ namespace banking_frontend.Auth
 
         protected void btnVerifyOtp_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
+
             pnlError.Visible = false;
             pnlSuccess.Visible = false;
 

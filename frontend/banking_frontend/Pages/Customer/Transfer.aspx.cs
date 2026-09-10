@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -122,6 +122,8 @@ namespace banking_frontend.Customer
 
         protected void btnExecuteTransfer_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -243,6 +245,8 @@ namespace banking_frontend.Customer
 
         protected void btnExecuteCardTransfer_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 

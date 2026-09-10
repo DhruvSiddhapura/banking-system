@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -366,94 +366,6 @@ namespace banking_frontend.Auth
                 {
                     ShowErrorMessage("Failed to load Account details: " + accResponse.Message);
                 }
-            }
-        }
-
-        protected void btnQuickTransfer_Click(object sender, EventArgs e)
-        {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-
-            string activeId = Session["ActiveAccountId"]?.ToString();
-            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_"))
-            {
-                ShowErrorMessage("Fund transfers are prohibited on Fixed Deposit profiles.");
-                return;
-            }
-
-            int fromAccountId = Convert.ToInt32(activeId);
-            string toAccNum = txtQuickToAccount.Text.Trim();
-            string amountStr = txtQuickAmount.Text.Trim();
-            string remarks = txtQuickRemarks.Text.Trim();
-
-            if (string.IsNullOrEmpty(toAccNum) || string.IsNullOrEmpty(amountStr))
-            {
-                ShowErrorMessage("Recipient Account Number and Amount are required.");
-                return;
-            }
-
-            if (!decimal.TryParse(amountStr, out decimal amount) || amount <= 0)
-            {
-                ShowErrorMessage("Please enter a valid transfer amount greater than \u20B90.");
-                return;
-            }
-
-            string token = Session["Token"].ToString();
-
-            // 1. Limit safeguards based on account type
-            var fromAccResponse = ApiClient.GetAsync<AccountDto>($"accounts/{fromAccountId}", token).GetAwaiter().GetResult();
-            if (fromAccResponse.Success && fromAccResponse.Data != null)
-            {
-                var acc = fromAccResponse.Data;
-                decimal limit = acc.AccountType == "Savings" ? 50000m : 500000m;
-                if (amount > limit)
-                {
-                    ShowErrorMessage($"Transfer amount exceeds limit. The maximum single limit for {acc.AccountType} profiles is \u20B9{limit:N2}.");
-                    return;
-                }
-            }
-
-            // 2. Lookup recipient AccountId by AccountNumber
-            var searchResponse = ApiClient.GetAsync<AccountDto>($"accounts/search?accountNumber={toAccNum}", token).GetAwaiter().GetResult();
-            if (!searchResponse.Success || searchResponse.Data == null)
-            {
-                ShowErrorMessage("Recipient account was not found. Please verify the account number.");
-                return;
-            }
-
-            int toAccountId = searchResponse.Data.AccountId;
-
-            if (fromAccountId == toAccountId)
-            {
-                ShowErrorMessage("Cannot transfer funds to the same source account.");
-                return;
-            }
-
-            // 3. Dispatch Transfer API request
-            var payload = new
-            {
-                FromAccountId = fromAccountId,
-                ToAccountId = toAccountId,
-                Amount = amount,
-                Remarks = string.IsNullOrEmpty(remarks) ? "P2P Quick Transfer" : remarks
-            };
-
-            var transferResponse = ApiClient.PostAsync<object, object>("transactions/transfer", payload, token).GetAwaiter().GetResult();
-
-            if (transferResponse.Success)
-            {
-                ShowSuccessMessage($"Successfully transferred \u20B9{amount:N2} to Account: {toAccNum}.");
-                txtQuickToAccount.Text = "";
-                txtQuickAmount.Text = "";
-                txtQuickRemarks.Text = "";
-                LoadDashboardDetails();
-
-                // Trigger sidebar/header refresh (balance change)
-                Response.Redirect(Request.RawUrl);
-            }
-            else
-            {
-                ShowErrorMessage(transferResponse.Message ?? "P2P transfer request rejected by server.");
             }
         }
 

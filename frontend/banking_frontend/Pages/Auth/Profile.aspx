@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Profile & Settings" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="banking_frontend.Auth.Profile" %>
+<%@ Page Title="Profile & Settings" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Profile.aspx.cs" Inherits="banking_frontend.Auth.Profile" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
@@ -126,6 +126,13 @@
                         <i class="fa-solid fa-lock input-icon"></i>
                         <asp:TextBox ID="txtOldPassword" runat="server" TextMode="Password" class="form-control-custom" placeholder="xxxxxxxx"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvOldPassword" runat="server" 
+                        ControlToValidate="txtOldPassword" 
+                        ValidationGroup="PasswordGroup"
+                        ErrorMessage="Current password is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-bottom:1.25rem;">
                     <div class="form-group-custom" style="margin-bottom: 0;">
@@ -134,6 +141,21 @@
                             <i class="fa-solid fa-key input-icon"></i>
                             <asp:TextBox ID="txtNewPassword" runat="server" TextMode="Password" class="form-control-custom" placeholder="xxxxxxxx"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" 
+                            ControlToValidate="txtNewPassword" 
+                            ValidationGroup="PasswordGroup"
+                            ErrorMessage="New password is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
+                        <asp:RegularExpressionValidator ID="revNewPassword" runat="server"
+                            ControlToValidate="txtNewPassword"
+                            ValidationGroup="PasswordGroup"
+                            ValidationExpression="^(?=.*[A-Z])(?=.*\d).{8,}$"
+                            ErrorMessage="Password must be at least 8 characters with 1 uppercase letter and 1 digit."
+                            CssClass="error-message"
+                            Display="Dynamic"
+                            EnableClientScript="false"></asp:RegularExpressionValidator>
                     </div>
                     <div class="form-group-custom" style="margin-bottom: 0;">
                         <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Confirm Password</label>
@@ -141,9 +163,26 @@
                             <i class="fa-solid fa-key input-icon"></i>
                             <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" class="form-control-custom" placeholder="xxxxxxxx"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" 
+                            ControlToValidate="txtConfirmPassword" 
+                            ValidationGroup="PasswordGroup"
+                            ErrorMessage="Confirm password is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
+                        <asp:CompareValidator ID="cvConfirmPassword" runat="server"
+                            ControlToValidate="txtConfirmPassword"
+                            ControlToCompare="txtNewPassword"
+                            ValidationGroup="PasswordGroup"
+                            Operator="Equal"
+                            Type="String"
+                            ErrorMessage="Passwords do not match."
+                            CssClass="error-message"
+                            Display="Dynamic"
+                            EnableClientScript="false"></asp:CompareValidator>
                     </div>
                 </div>
-                <asp:Button ID="btnUpdatePassword" runat="server" Text="Update Security Password" CssClass="btn-auth-submit" style="padding:10px;" OnClick="btnUpdatePassword_Click" />
+                <asp:Button ID="btnUpdatePassword" runat="server" Text="Update Security Password" CssClass="btn-auth-submit" style="padding:10px;" OnClick="btnUpdatePassword_Click" ValidationGroup="PasswordGroup" formnovalidate="formnovalidate" />
             </div>
         </div>
 
@@ -280,6 +319,13 @@
                 <div class="form-group-custom" style="margin-bottom:0;">
                     <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Address Line 1</label>
                     <asp:TextBox ID="txtAddrLine1" runat="server" CssClass="form-control-custom" placeholder="e.g. 100 Main St, Apt 4B"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvAddrLine1" runat="server" 
+                        ControlToValidate="txtAddrLine1" 
+                        ValidationGroup="AddressGroup"
+                        ErrorMessage="Address Line 1 is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
                 <div class="form-group-custom" style="margin-bottom:0;">
                     <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Address Line 2 (Optional)</label>
@@ -289,16 +335,45 @@
                     <div class="form-group-custom" style="margin-bottom:0;">
                         <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">City</label>
                         <asp:TextBox ID="txtAddrCity" runat="server" CssClass="form-control-custom" placeholder="e.g. New York"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvAddrCity" runat="server" 
+                            ControlToValidate="txtAddrCity" 
+                            ValidationGroup="AddressGroup"
+                            ErrorMessage="City is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
                     <div class="form-group-custom" style="margin-bottom:0;">
                         <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">State</label>
                         <asp:TextBox ID="txtAddrState" runat="server" CssClass="form-control-custom" placeholder="e.g. NY"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvAddrState" runat="server" 
+                            ControlToValidate="txtAddrState" 
+                            ValidationGroup="AddressGroup"
+                            ErrorMessage="State is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
                     <div class="form-group-custom" style="margin-bottom:0;">
                         <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Zip / Postal Code</label>
                         <asp:TextBox ID="txtAddrPostal" runat="server" CssClass="form-control-custom" placeholder="e.g. 10001"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="rfvAddrPostal" runat="server" 
+                            ControlToValidate="txtAddrPostal" 
+                            ValidationGroup="AddressGroup"
+                            ErrorMessage="Postal Code is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
+                        <asp:RegularExpressionValidator ID="revAddrPostal" runat="server" 
+                            ControlToValidate="txtAddrPostal" 
+                            ValidationGroup="AddressGroup"
+                            ValidationExpression="^[a-zA-Z0-9\s\-]{3,10}$" 
+                            ErrorMessage="Invalid postal code format." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RegularExpressionValidator>
                     </div>
                     <div class="form-group-custom" style="margin-bottom:0;">
                         <label style="font-size:0.75rem; color:var(--text-secondary); display:block; margin-bottom:0.4rem; font-weight:500;">Address Classification</label>
@@ -308,8 +383,8 @@
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                <asp:Button ID="btnCancelAddress" runat="server" Text="Cancel" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto;" OnClick="btnCancelAddress_Click" />
-                <asp:Button ID="btnSaveAddress" runat="server" Text="Save Changes" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" OnClick="btnSaveAddress_Click" />
+                <asp:Button ID="btnCancelAddress" runat="server" Text="Cancel" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto;" OnClick="btnCancelAddress_Click" CausesValidation="false" />
+                <asp:Button ID="btnSaveAddress" runat="server" Text="Save Changes" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" OnClick="btnSaveAddress_Click" ValidationGroup="AddressGroup" formnovalidate="formnovalidate" />
             </div>
     </asp:Panel>
 </asp:Content>

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Account Details Ledger" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="AccountDetails.aspx.cs" Inherits="banking_frontend.Customer.AccountDetails" %>
+<%@ Page Title="Account Details Ledger" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="AccountDetails.aspx.cs" Inherits="banking_frontend.Customer.AccountDetails" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
@@ -78,10 +78,12 @@
                         <div class="form-group-custom" style="margin-bottom:0;">
                             <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Min Amount (&#8377;)</label>
                             <asp:TextBox ID="txtMinAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 100" style="padding: 8px 10px !important; font-size: 0.82rem !important;"></asp:TextBox>
+                            <asp:RegularExpressionValidator ID="revMinAmount" runat="server" ControlToValidate="txtMinAmount" ValidationExpression="^\d+(\.\d{1,2})?$" ErrorMessage="Enter a valid amount." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="LedgerFilterGroup" />
                         </div>
                         <div class="form-group-custom" style="margin-bottom:0;">
                             <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Max Amount (&#8377;)</label>
                             <asp:TextBox ID="txtMaxAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 5000" style="padding: 8px 10px !important; font-size: 0.82rem !important;"></asp:TextBox>
+                            <asp:RegularExpressionValidator ID="revMaxAmount" runat="server" ControlToValidate="txtMaxAmount" ValidationExpression="^\d+(\.\d{1,2})?$" ErrorMessage="Enter a valid amount." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="LedgerFilterGroup" />
                         </div>
                     </div>
 
@@ -93,7 +95,7 @@
 
                 <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
                     <asp:Button ID="btnClearFilters" runat="server" Text="Clear Filters" CssClass="btn-secondary-custom" style="padding:8px 16px; font-size:0.85rem;" OnClick="btnClearFilters_Click" />
-                    <asp:Button ID="btnApplyFilters" runat="server" Text="Apply Filter Query" CssClass="btn-auth-submit" style="padding:8px 24px; font-size:0.85rem; width:auto; margin-top:0;" OnClick="btnApplyFilters_Click" />
+                    <asp:Button ID="btnApplyFilters" runat="server" Text="Apply Filter Query" CssClass="btn-auth-submit" style="padding:8px 24px; font-size:0.85rem; width:auto; margin-top:0;" ValidationGroup="LedgerFilterGroup" formnovalidate="formnovalidate" OnClick="btnApplyFilters_Click" />
                 </div>
             </div>
 

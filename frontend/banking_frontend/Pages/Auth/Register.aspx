@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Create Account" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="banking_frontend.Auth.Register" %>
+<%@ Page Title="Create Account" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="banking_frontend.Auth.Register" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="GuestHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Auth/Register.css") %>" />
@@ -31,26 +31,81 @@
             <h2 class="auth-title">Login Account</h2>
             <p class="auth-subtitle">Configure your secure online credentials to get started.</p>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control-custom" placeholder="Choose Username" Required="true" autocomplete="off"></asp:TextBox>
-                <i class="fa-solid fa-user input-icon"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control-custom" placeholder="Choose Username" autocomplete="off"></asp:TextBox>
+                    <i class="fa-solid fa-user input-icon"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvUsername" runat="server" 
+                    ControlToValidate="txtUsername" 
+                    ErrorMessage="Username is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
             </div>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="form-control-custom" placeholder="Email Address" Required="true" autocomplete="off"></asp:TextBox>
-                <i class="fa-solid fa-envelope input-icon"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control-custom" placeholder="Email Address" autocomplete="off"></asp:TextBox>
+                    <i class="fa-solid fa-envelope input-icon"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
+                    ControlToValidate="txtEmail" 
+                    ErrorMessage="Email address is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                <asp:RegularExpressionValidator ID="revEmail" runat="server" 
+                    ControlToValidate="txtEmail" 
+                    ValidationExpression="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" 
+                    ErrorMessage="Invalid email format." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RegularExpressionValidator>
             </div>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Security Password" Required="true" autocomplete="off"></asp:TextBox>
-                <i class="fa-solid fa-lock input-icon"></i>
-                <i class="fa-solid fa-eye-slash toggle-eye" id="togglePasswordBtn"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Security Password" autocomplete="off"></asp:TextBox>
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <i class="fa-solid fa-eye-slash toggle-eye" id="togglePasswordBtn"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvPassword" runat="server" 
+                    ControlToValidate="txtPassword" 
+                    ErrorMessage="Password is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                <asp:RegularExpressionValidator ID="revPassword" runat="server"
+                    ControlToValidate="txtPassword"
+                    ValidationExpression="^(?=.*[A-Z])(?=.*\d).{8,}$"
+                    ErrorMessage="Password must be at least 8 characters with 1 uppercase letter and 1 digit."
+                    CssClass="error-message"
+                    Display="Dynamic"
+                    EnableClientScript="false"></asp:RegularExpressionValidator>
             </div>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Confirm Security Password" Required="true" autocomplete="off"></asp:TextBox>
-                <i class="fa-solid fa-lock input-icon"></i>
-                <i class="fa-solid fa-eye-slash toggle-eye" id="toggleConfirmPasswordBtn"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Confirm Security Password" autocomplete="off"></asp:TextBox>
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <i class="fa-solid fa-eye-slash toggle-eye" id="toggleConfirmPasswordBtn"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" 
+                    ControlToValidate="txtConfirmPassword" 
+                    ErrorMessage="Confirm password is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                <asp:CompareValidator ID="cvConfirmPassword" runat="server"
+                    ControlToValidate="txtConfirmPassword"
+                    ControlToCompare="txtPassword"
+                    Operator="Equal"
+                    Type="String"
+                    ErrorMessage="Passwords do not match."
+                    CssClass="error-message"
+                    Display="Dynamic"
+                    EnableClientScript="false"></asp:CompareValidator>
             </div>
 
             <!-- Password validation metrics checklist panel -->
@@ -71,34 +126,82 @@
             <p class="auth-subtitle">Verify your identity and home contact information.</p>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
-                <div class="input-group-custom" style="margin-bottom: 0;">
-                    <asp:TextBox ID="txtFirstName" runat="server" CssClass="form-control-custom" placeholder="First Name" Required="true" autocomplete="given-name"></asp:TextBox>
-                    <i class="fa-solid fa-signature input-icon"></i>
+                <div class="form-group-custom" style="margin-bottom: 0;">
+                    <div class="input-group-custom" style="margin-bottom: 0;">
+                        <asp:TextBox ID="txtFirstName" runat="server" CssClass="form-control-custom" placeholder="First Name" autocomplete="given-name"></asp:TextBox>
+                        <i class="fa-solid fa-signature input-icon"></i>
+                    </div>
+                    <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" 
+                        ControlToValidate="txtFirstName" 
+                        ErrorMessage="First Name is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
-                <div class="input-group-custom" style="margin-bottom: 0;">
-                    <asp:TextBox ID="txtLastName" runat="server" CssClass="form-control-custom" placeholder="Last Name" Required="true" autocomplete="family-name"></asp:TextBox>
-                    <i class="fa-solid fa-signature input-icon"></i>
+                <div class="form-group-custom" style="margin-bottom: 0;">
+                    <div class="input-group-custom" style="margin-bottom: 0;">
+                        <asp:TextBox ID="txtLastName" runat="server" CssClass="form-control-custom" placeholder="Last Name" autocomplete="family-name"></asp:TextBox>
+                        <i class="fa-solid fa-signature input-icon"></i>
+                    </div>
+                    <asp:RequiredFieldValidator ID="rfvLastName" runat="server" 
+                        ControlToValidate="txtLastName" 
+                        ErrorMessage="Last Name is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
             </div>
 
-            <div class="input-group-custom">
-                <asp:DropDownList ID="ddlGender" runat="server" CssClass="form-control-custom">
-                    <asp:ListItem Value="" Text="Select Gender" Disabled="true" Selected="true"></asp:ListItem>
-                    <asp:ListItem Value="Male" Text="Male"></asp:ListItem>
-                    <asp:ListItem Value="Female" Text="Female"></asp:ListItem>
-                    <asp:ListItem Value="Other" Text="Other"></asp:ListItem>
-                </asp:DropDownList>
-                <i class="fa-solid fa-venus-mars input-icon"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:DropDownList ID="ddlGender" runat="server" CssClass="form-control-custom">
+                        <asp:ListItem Value="" Text="Select Gender" Disabled="true" Selected="true"></asp:ListItem>
+                        <asp:ListItem Value="Male" Text="Male"></asp:ListItem>
+                        <asp:ListItem Value="Female" Text="Female"></asp:ListItem>
+                        <asp:ListItem Value="Other" Text="Other"></asp:ListItem>
+                    </asp:DropDownList>
+                    <i class="fa-solid fa-venus-mars input-icon"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvGender" runat="server" 
+                    ControlToValidate="ddlGender" 
+                    InitialValue="" 
+                    ErrorMessage="Please select your gender." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
             </div>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtDOB" runat="server" TextMode="Date" CssClass="form-control-custom" Required="true" placeholder="Date of Birth"></asp:TextBox>
-                <i class="fa-solid fa-calendar input-icon"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtDOB" runat="server" TextMode="Date" CssClass="form-control-custom" placeholder="Date of Birth"></asp:TextBox>
+                    <i class="fa-solid fa-calendar input-icon"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvDOB" runat="server" 
+                    ControlToValidate="txtDOB" 
+                    ErrorMessage="Date of birth is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
             </div>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtPhone" runat="server" TextMode="Phone" CssClass="form-control-custom" placeholder="Phone Number (e.g. +11234567890)" Required="true" autocomplete="tel"></asp:TextBox>
-                <i class="fa-solid fa-phone input-icon"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control-custom" placeholder="Phone Number (e.g. 9876543210)" autocomplete="tel"></asp:TextBox>
+                    <i class="fa-solid fa-phone input-icon"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvPhone" runat="server" 
+                    ControlToValidate="txtPhone" 
+                    ErrorMessage="Phone number is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                <asp:RegularExpressionValidator ID="revPhone" runat="server" 
+                    ControlToValidate="txtPhone" 
+                    ValidationExpression="^\+?[0-9\-\s\(\)]{7,15}$" 
+                    ErrorMessage="Invalid phone number format." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RegularExpressionValidator>
             </div>
 
             <div class="input-group-custom">
@@ -113,9 +216,17 @@
             <div style="margin-top: 1.5rem; border-top: 1px dashed var(--glass-border); padding-top: 1.25rem;">
                 <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 1rem; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-house-user" style="color:var(--accent-primary);"></i> Residential Address Details</h4>
                 
-                <div class="input-group-custom">
-                    <asp:TextBox ID="txtAddrLine1" runat="server" CssClass="form-control-custom" placeholder="Address Line 1" Required="true" autocomplete="address-line1"></asp:TextBox>
-                    <i class="fa-solid fa-map-pin input-icon"></i>
+                <div class="form-group-custom">
+                    <div class="input-group-custom">
+                        <asp:TextBox ID="txtAddrLine1" runat="server" CssClass="form-control-custom" placeholder="Address Line 1" autocomplete="address-line1"></asp:TextBox>
+                        <i class="fa-solid fa-map-pin input-icon"></i>
+                    </div>
+                    <asp:RequiredFieldValidator ID="rfvAddrLine1" runat="server" 
+                        ControlToValidate="txtAddrLine1" 
+                        ErrorMessage="Address Line 1 is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
 
                 <div class="input-group-custom">
@@ -124,20 +235,51 @@
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
-                    <div class="input-group-custom" style="margin-bottom: 0;">
-                        <asp:TextBox ID="txtAddrCity" runat="server" CssClass="form-control-custom" placeholder="City" Required="true" autocomplete="address-level2"></asp:TextBox>
-                        <i class="fa-solid fa-city input-icon"></i>
+                    <div class="form-group-custom" style="margin-bottom: 0;">
+                        <div class="input-group-custom" style="margin-bottom: 0;">
+                            <asp:TextBox ID="txtAddrCity" runat="server" CssClass="form-control-custom" placeholder="City" autocomplete="address-level2"></asp:TextBox>
+                            <i class="fa-solid fa-city input-icon"></i>
+                        </div>
+                        <asp:RequiredFieldValidator ID="rfvAddrCity" runat="server" 
+                            ControlToValidate="txtAddrCity" 
+                            ErrorMessage="City is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
-                    <div class="input-group-custom" style="margin-bottom: 0;">
-                        <asp:TextBox ID="txtAddrState" runat="server" CssClass="form-control-custom" placeholder="State/Region" Required="true" autocomplete="address-level1"></asp:TextBox>
-                        <i class="fa-solid fa-globe input-icon"></i>
+                    <div class="form-group-custom" style="margin-bottom: 0;">
+                        <div class="input-group-custom" style="margin-bottom: 0;">
+                            <asp:TextBox ID="txtAddrState" runat="server" CssClass="form-control-custom" placeholder="State/Region" autocomplete="address-level1"></asp:TextBox>
+                            <i class="fa-solid fa-globe input-icon"></i>
+                        </div>
+                        <asp:RequiredFieldValidator ID="rfvAddrState" runat="server" 
+                            ControlToValidate="txtAddrState" 
+                            ErrorMessage="State is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap:0.75rem; margin-bottom:1.5rem;">
-                    <div class="input-group-custom" style="margin-bottom: 0;">
-                        <asp:TextBox ID="txtAddrPostal" runat="server" CssClass="form-control-custom" placeholder="Postal Code" Required="true" autocomplete="postal-code"></asp:TextBox>
-                        <i class="fa-solid fa-envelopes-bulk input-icon"></i>
+                    <div class="form-group-custom" style="margin-bottom: 0;">
+                        <div class="input-group-custom" style="margin-bottom: 0;">
+                            <asp:TextBox ID="txtAddrPostal" runat="server" CssClass="form-control-custom" placeholder="Postal Code" autocomplete="postal-code"></asp:TextBox>
+                            <i class="fa-solid fa-envelopes-bulk input-icon"></i>
+                        </div>
+                        <asp:RequiredFieldValidator ID="rfvAddrPostal" runat="server" 
+                            ControlToValidate="txtAddrPostal" 
+                            ErrorMessage="Postal Code is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
+                        <asp:RegularExpressionValidator ID="revAddrPostal" runat="server" 
+                            ControlToValidate="txtAddrPostal" 
+                            ValidationExpression="^[a-zA-Z0-9\s\-]{3,10}$" 
+                            ErrorMessage="Invalid postal code." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RegularExpressionValidator>
                     </div>
                     <div class="input-group-custom" style="margin-bottom: 0;">
                         <asp:DropDownList ID="ddlAddrType" runat="server" CssClass="form-control-custom">
@@ -169,9 +311,26 @@
                 <i class="fa-solid fa-piggy-bank input-icon"></i>
             </div>
 
-            <div class="input-group-custom">
-                <asp:TextBox ID="txtInitialDeposit" runat="server" TextMode="Number" CssClass="form-control-custom" placeholder="Initial Deposit Amount (Min &#8377;100)" Required="true"></asp:TextBox>
-                <i class="fa-solid fa-sack-dollar input-icon"></i>
+            <div class="form-group-custom">
+                <div class="input-group-custom">
+                    <asp:TextBox ID="txtInitialDeposit" runat="server" CssClass="form-control-custom" placeholder="Initial Deposit Amount (Min &#8377;100)"></asp:TextBox>
+                    <i class="fa-solid fa-sack-dollar input-icon"></i>
+                </div>
+                <asp:RequiredFieldValidator ID="rfvInitialDeposit" runat="server" 
+                    ControlToValidate="txtInitialDeposit" 
+                    ErrorMessage="Initial deposit amount is required." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                <asp:RangeValidator ID="rvInitialDeposit" runat="server" 
+                    ControlToValidate="txtInitialDeposit" 
+                    MinimumValue="100" 
+                    MaximumValue="100000000" 
+                    Type="Double" 
+                    ErrorMessage="Initial deposit must be at least ₹100." 
+                    CssClass="error-message" 
+                    Display="Dynamic" 
+                    EnableClientScript="false"></asp:RangeValidator>
             </div>
 
             <div class="input-group-custom">
@@ -187,14 +346,44 @@
             <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem; border-radius: 12px; margin-bottom: 1.25rem; margin-top: 1.5rem;">
                 <h4 style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem;"><i class="fa-solid fa-address-card" style="color: var(--accent-primary); margin-right: 6px;"></i> KYC Identity Documents</h4>
                 
-                <div class="input-group-custom">
-                    <asp:TextBox ID="txtPAN" runat="server" CssClass="form-control-custom" placeholder="PAN Number * (10 Characters)" Required="true" MaxLength="10"></asp:TextBox>
-                    <i class="fa-solid fa-id-card input-icon"></i>
+                <div class="form-group-custom">
+                    <div class="input-group-custom">
+                        <asp:TextBox ID="txtPAN" runat="server" CssClass="form-control-custom" placeholder="PAN Number * (10 Characters)" MaxLength="10"></asp:TextBox>
+                        <i class="fa-solid fa-id-card input-icon"></i>
+                    </div>
+                    <asp:RequiredFieldValidator ID="rfvPAN" runat="server" 
+                        ControlToValidate="txtPAN" 
+                        ErrorMessage="PAN Number is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                    <asp:RegularExpressionValidator ID="revPAN" runat="server" 
+                        ControlToValidate="txtPAN" 
+                        ValidationExpression="^[a-zA-Z0-9]{10}$" 
+                        ErrorMessage="PAN must be exactly 10 alphanumeric characters." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RegularExpressionValidator>
                 </div>
                 
-                <div class="input-group-custom">
-                    <asp:TextBox ID="txtAadhaar" runat="server" CssClass="form-control-custom" placeholder="Aadhaar Number * (12 Digits)" Required="true" MaxLength="12"></asp:TextBox>
-                    <i class="fa-solid fa-fingerprint input-icon"></i>
+                <div class="form-group-custom">
+                    <div class="input-group-custom">
+                        <asp:TextBox ID="txtAadhaar" runat="server" CssClass="form-control-custom" placeholder="Aadhaar Number * (12 Digits)" MaxLength="12"></asp:TextBox>
+                        <i class="fa-solid fa-fingerprint input-icon"></i>
+                    </div>
+                    <asp:RequiredFieldValidator ID="rfvAadhaar" runat="server" 
+                        ControlToValidate="txtAadhaar" 
+                        ErrorMessage="Aadhaar Number is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                    <asp:RegularExpressionValidator ID="revAadhaar" runat="server" 
+                        ControlToValidate="txtAadhaar" 
+                        ValidationExpression="^\d{12}$" 
+                        ErrorMessage="Aadhaar must be exactly 12 digits." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RegularExpressionValidator>
                 </div>
                 
                 <div class="input-group-custom">
@@ -210,7 +399,7 @@
 
             <div class="step-buttons-grid">
                 <button type="button" class="btn-step-secondary" id="btnStep3Back">Back</button>
-                <asp:Button ID="btnRegister" runat="server" Text="Submit Application" CssClass="btn-auth-submit" style="margin-top: 0;" OnClick="btnRegister_Click" Enabled="false" />
+                <asp:Button ID="btnRegister" runat="server" Text="Submit Application" CssClass="btn-auth-submit" style="margin-top: 0;" OnClick="btnRegister_Click" Enabled="false" formnovalidate="formnovalidate" />
             </div>
         </div>
     </asp:Panel>
@@ -220,13 +409,28 @@
         <h2 class="auth-title">Email Verification</h2>
         <p class="auth-subtitle">We have sent a 6-digit verification code to your email <strong style="color: var(--accent-primary);"><asp:Literal ID="litEmailSent" runat="server"></asp:Literal></strong>. Please enter it below to verify your account registration.</p>
 
-        <div class="input-group-custom" style="margin-bottom: 1.5rem;">
-            <asp:TextBox ID="txtOtpCode" runat="server" CssClass="form-control-custom" placeholder="Enter 6-Digit OTP Code" MaxLength="6" Required="true" style="text-align: center; letter-spacing: 6px; font-weight: 700; font-size: 1.3rem; padding-left: 14px !important;"></asp:TextBox>
-            <i class="fa-solid fa-key input-icon" style="display: none;"></i>
+        <div class="form-group-custom" style="margin-bottom: 1.5rem;">
+            <div class="input-group-custom">
+                <asp:TextBox ID="txtOtpCode" runat="server" CssClass="form-control-custom" placeholder="Enter 6-Digit OTP Code" MaxLength="6" style="text-align: center; letter-spacing: 6px; font-weight: 700; font-size: 1.3rem; padding-left: 14px !important;"></asp:TextBox>
+                <i class="fa-solid fa-key input-icon" style="display: none;"></i>
+            </div>
+            <asp:RequiredFieldValidator ID="rfvOtpCode" runat="server" 
+                ControlToValidate="txtOtpCode" 
+                ErrorMessage="OTP code is required." 
+                CssClass="error-message" 
+                Display="Dynamic" 
+                EnableClientScript="false"></asp:RequiredFieldValidator>
+            <asp:RegularExpressionValidator ID="revOtpCode" runat="server" 
+                ControlToValidate="txtOtpCode" 
+                ValidationExpression="^\d{6}$" 
+                ErrorMessage="OTP must be exactly 6 digits." 
+                CssClass="error-message" 
+                Display="Dynamic" 
+                EnableClientScript="false"></asp:RegularExpressionValidator>
         </div>
 
         <div class="step-buttons-grid">
-            <asp:Button ID="btnVerifyOtp" runat="server" Text="Verify & Submit Application" CssClass="btn-auth-submit" style="margin-top: 0;" OnClick="btnVerifyOtp_Click" />
+            <asp:Button ID="btnVerifyOtp" runat="server" Text="Verify & Submit Application" CssClass="btn-auth-submit" style="margin-top: 0;" OnClick="btnVerifyOtp_Click" formnovalidate="formnovalidate" />
         </div>
     </asp:Panel>
 

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Reset Password" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="ResetPassword.aspx.cs" Inherits="banking_frontend.Auth.ResetPassword" %>
+<%@ Page Title="Reset Password" Language="C#" MasterPageFile="~/Layouts/Guest.master" AutoEventWireup="true" CodeBehind="ResetPassword.aspx.cs" Inherits="banking_frontend.Auth.ResetPassword" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="GuestHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Auth/ResetPassword.css") %>" />
@@ -15,24 +15,64 @@
     </asp:Panel>
 
     <!-- Reset Password Fields -->
-    <div class="input-group-custom">
-        <asp:TextBox ID="txtToken" runat="server" CssClass="form-control-custom" placeholder="Verification Token" Required="true" autocomplete="off"></asp:TextBox>
-        <i class="fa-solid fa-ticket input-icon"></i>
+    <div class="form-group-custom">
+        <div class="input-group-custom">
+            <asp:TextBox ID="txtToken" runat="server" CssClass="form-control-custom" placeholder="Verification Token" autocomplete="off"></asp:TextBox>
+            <i class="fa-solid fa-ticket input-icon"></i>
+        </div>
+        <asp:RequiredFieldValidator ID="rfvToken" runat="server" 
+            ControlToValidate="txtToken" 
+            ErrorMessage="Verification token is required." 
+            CssClass="error-message" 
+            Display="Dynamic" 
+            EnableClientScript="false"></asp:RequiredFieldValidator>
     </div>
 
-    <div class="input-group-custom">
-        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="New Security Password" Required="true" autocomplete="off"></asp:TextBox>
-        <i class="fa-solid fa-lock input-icon"></i>
-        <i class="fa-solid fa-eye-slash toggle-eye" id="togglePasswordBtn"></i>
+    <div class="form-group-custom">
+        <div class="input-group-custom">
+            <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="New Security Password" autocomplete="off"></asp:TextBox>
+            <i class="fa-solid fa-lock input-icon"></i>
+            <i class="fa-solid fa-eye-slash toggle-eye" id="togglePasswordBtn"></i>
+        </div>
+        <asp:RequiredFieldValidator ID="rfvPassword" runat="server" 
+            ControlToValidate="txtPassword" 
+            ErrorMessage="New password is required." 
+            CssClass="error-message" 
+            Display="Dynamic" 
+            EnableClientScript="false"></asp:RequiredFieldValidator>
+        <asp:RegularExpressionValidator ID="revPassword" runat="server"
+            ControlToValidate="txtPassword"
+            ValidationExpression="^(?=.*[A-Z])(?=.*\d).{8,}$"
+            ErrorMessage="Password must be at least 8 characters with 1 uppercase letter and 1 digit."
+            CssClass="error-message"
+            Display="Dynamic"
+            EnableClientScript="false"></asp:RegularExpressionValidator>
     </div>
 
-    <div class="input-group-custom">
-        <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Confirm New Password" Required="true" autocomplete="off"></asp:TextBox>
-        <i class="fa-solid fa-key input-icon"></i>
-        <i class="fa-solid fa-eye-slash toggle-eye" id="toggleConfirmPasswordBtn"></i>
+    <div class="form-group-custom">
+        <div class="input-group-custom">
+            <asp:TextBox ID="txtConfirmPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Confirm New Password" autocomplete="off"></asp:TextBox>
+            <i class="fa-solid fa-key input-icon"></i>
+            <i class="fa-solid fa-eye-slash toggle-eye" id="toggleConfirmPasswordBtn"></i>
+        </div>
+        <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" 
+            ControlToValidate="txtConfirmPassword" 
+            ErrorMessage="Confirm password is required." 
+            CssClass="error-message" 
+            Display="Dynamic" 
+            EnableClientScript="false"></asp:RequiredFieldValidator>
+        <asp:CompareValidator ID="cvConfirmPassword" runat="server"
+            ControlToValidate="txtConfirmPassword"
+            ControlToCompare="txtPassword"
+            Operator="Equal"
+            Type="String"
+            ErrorMessage="Passwords do not match."
+            CssClass="error-message"
+            Display="Dynamic"
+            EnableClientScript="false"></asp:CompareValidator>
     </div>
 
-    <asp:Button ID="btnReset" runat="server" Text="Update Password" CssClass="btn-auth-submit" OnClick="btnReset_Click" />
+    <asp:Button ID="btnReset" runat="server" Text="Update Password" CssClass="btn-auth-submit" OnClick="btnReset_Click" formnovalidate="formnovalidate" />
 
     <div class="auth-footer-link">
         <a href="Login.aspx" style="font-weight: 600;"><i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Back to Sign In</a>

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Recipient Beneficiaries" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Beneficiaries.aspx.cs" Inherits="banking_frontend.Customer.Beneficiaries" %>
+<%@ Page Title="Recipient Beneficiaries" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Beneficiaries.aspx.cs" Inherits="banking_frontend.Customer.Beneficiaries" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Customer/Beneficiaries.css") %>" />
@@ -155,16 +155,23 @@
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-pen-clip input-icon"></i>
                                 <asp:TextBox ID="txtRenameNickname" runat="server" CssClass="form-control-custom" placeholder="e.g. Rahul Personal" style="padding-right: 60px;"></asp:TextBox>
-                                <asp:Button ID="btnRename" runat="server" Text="Save" CssClass="btn-auth-submit" style="position: absolute; right: 0; top: 0; bottom: 0; padding: 0 15px; font-size: 0.8rem; width: auto; min-width: auto; border-radius: 0 8px 8px 0;" OnClick="btnRename_Click" />
+                                <asp:Button ID="btnRename" runat="server" Text="Save" CssClass="btn-auth-submit" style="position: absolute; right: 0; top: 0; bottom: 0; padding: 0 15px; font-size: 0.8rem; width: auto; min-width: auto; border-radius: 0 8px 8px 0;" OnClick="btnRename_Click" ValidationGroup="RenameGroup" formnovalidate="formnovalidate" />
                             </div>
+                            <asp:RequiredFieldValidator ID="rfvRenameNickname" runat="server" 
+                                ControlToValidate="txtRenameNickname" 
+                                ValidationGroup="RenameGroup"
+                                ErrorMessage="Nickname is required." 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:RequiredFieldValidator>
                         </div>
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                        <asp:Button ID="btnTransfer" runat="server" Text="Transfer Money Now" CssClass="btn-auth-submit" style="padding: 10px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" OnClick="btnTransfer_Click" />
+                        <asp:Button ID="btnTransfer" runat="server" Text="Transfer Money Now" CssClass="btn-auth-submit" style="padding: 10px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" OnClick="btnTransfer_Click" CausesValidation="false" />
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.25rem;">
-                            <asp:Button ID="btnToggleStatus" runat="server" Text="Deactivate" CssClass="btn-auth-submit" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--accent-warning); padding: 10px; margin-top: 0;" OnClick="btnToggleStatus_Click" />
-                            <asp:Button ID="btnRemove" runat="server" Text="Remove Payee" CssClass="btn-auth-submit" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-danger); padding: 10px;" OnClick="btnRemove_Click" />
+                            <asp:Button ID="btnToggleStatus" runat="server" Text="Deactivate" CssClass="btn-auth-submit" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--accent-warning); padding: 10px; margin-top: 0;" OnClick="btnToggleStatus_Click" CausesValidation="false" />
+                            <asp:Button ID="btnRemove" runat="server" Text="Remove Payee" CssClass="btn-auth-submit" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-danger); padding: 10px;" OnClick="btnRemove_Click" CausesValidation="false" />
                         </div>
                     </div>
                 </div>
@@ -176,7 +183,7 @@
     <asp:Panel ID="pnlAddBeneficiaryModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
         <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; max-height: 90vh; overflow-y: auto;">
             <!-- Close Button -->
-            <asp:LinkButton ID="btnCloseAddModal" runat="server" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; text-decoration: none;" OnClick="btnCancelAddModal_Click">
+            <asp:LinkButton ID="btnCloseAddModal" runat="server" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; text-decoration: none;" OnClick="btnCancelAddModal_Click" CausesValidation="false">
                 <i class="fa-solid fa-xmark"></i>
             </asp:LinkButton>
 
@@ -205,6 +212,13 @@
                         <i class="fa-solid fa-code input-icon"></i>
                         <asp:TextBox ID="txtAddIFSC" runat="server" CssClass="form-control-custom" placeholder="e.g. BNSY0000001" AutoPostBack="true" OnTextChanged="txtAddIFSC_TextChanged"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvAddIFSC" runat="server" 
+                        ControlToValidate="txtAddIFSC" 
+                        ValidationGroup="AddBeneficiaryGroup"
+                        ErrorMessage="IFSC code is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
 
                 <!-- Dynamic Branch / City Details Display -->
@@ -226,6 +240,13 @@
                         <i class="fa-regular fa-credit-card input-icon"></i>
                         <asp:TextBox ID="txtAddAccountNumber" runat="server" CssClass="form-control-custom" placeholder="e.g. 1000234509"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvAddAccountNumber" runat="server" 
+                        ControlToValidate="txtAddAccountNumber" 
+                        ValidationGroup="AddBeneficiaryGroup"
+                        ErrorMessage="Account number is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
 
                 <!-- Confirm Account Number -->
@@ -235,6 +256,23 @@
                         <i class="fa-regular fa-credit-card input-icon"></i>
                         <asp:TextBox ID="txtAddConfirmAccountNumber" runat="server" CssClass="form-control-custom" placeholder="e.g. 1000234509"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvAddConfirmAccountNumber" runat="server" 
+                        ControlToValidate="txtAddConfirmAccountNumber" 
+                        ValidationGroup="AddBeneficiaryGroup"
+                        ErrorMessage="Confirm account number is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                    <asp:CompareValidator ID="cvAddConfirmAccountNumber" runat="server"
+                        ControlToValidate="txtAddConfirmAccountNumber"
+                        ControlToCompare="txtAddAccountNumber"
+                        ValidationGroup="AddBeneficiaryGroup"
+                        Operator="Equal"
+                        Type="String"
+                        ErrorMessage="Account numbers do not match."
+                        CssClass="error-message"
+                        Display="Dynamic"
+                        EnableClientScript="false"></asp:CompareValidator>
                 </div>
 
                 <!-- Nickname & Payee Full Name (Horizontal layout) -->
@@ -252,14 +290,21 @@
                             <i class="fa-solid fa-user input-icon"></i>
                             <asp:TextBox ID="txtAddFullName" runat="server" CssClass="form-control-custom" placeholder="e.g. Rahul Kumar"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvAddFullName" runat="server" 
+                            ControlToValidate="txtAddFullName" 
+                            ValidationGroup="AddBeneficiaryGroup"
+                            ErrorMessage="Payee full name is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
                 </div>
             </div>
 
             <!-- Verify and Submit Actions -->
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                <asp:Button ID="btnVerifyAccount" runat="server" Text="Verify Account" CssClass="btn-verify-custom" OnClick="btnVerifyAccount_Click" />
-                <asp:Button ID="btnConfirmAdd" runat="server" Text="Add Beneficiary" CssClass="btn-auth-submit" style="padding: 10px; font-weight: 600; height: 42px; width:100%; margin-top:0;" Visible="false" OnClick="btnConfirmAdd_Click" />
+                <asp:Button ID="btnVerifyAccount" runat="server" Text="Verify Account" CssClass="btn-verify-custom" OnClick="btnVerifyAccount_Click" ValidationGroup="AddBeneficiaryGroup" formnovalidate="formnovalidate" />
+                <asp:Button ID="btnConfirmAdd" runat="server" Text="Add Beneficiary" CssClass="btn-auth-submit" style="padding: 10px; font-weight: 600; height: 42px; width:100%; margin-top:0;" Visible="false" OnClick="btnConfirmAdd_Click" ValidationGroup="AddBeneficiaryGroup" formnovalidate="formnovalidate" />
             </div>
 
             <!-- Live verification search details preview card -->

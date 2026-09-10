@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Accounts" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Accounts.aspx.cs" Inherits="banking_frontend.Customer.Accounts" %>
+<%@ Page Title="Accounts" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Accounts.aspx.cs" Inherits="banking_frontend.Customer.Accounts" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
@@ -315,8 +315,10 @@
                             <label style="font-size: 0.95rem; color: var(--text-primary); display: block; margin-bottom: 0.6rem; font-weight: 600;">Amount (&#8377;)</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-dollar-sign input-icon"></i>
-                                <asp:TextBox ID="txtOpAmount" runat="server" TextMode="Number" CssClass="form-control-custom" placeholder="e.g. 500"></asp:TextBox>
+                                <asp:TextBox ID="txtOpAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 500"></asp:TextBox>
                             </div>
+                            <asp:RequiredFieldValidator ID="rfvOpAmount" runat="server" ControlToValidate="txtOpAmount" ErrorMessage="Amount is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="QuickOpGroup" />
+                            <asp:RangeValidator ID="rvOpAmount" runat="server" ControlToValidate="txtOpAmount" MinimumValue="1" MaximumValue="10000000" Type="Double" ErrorMessage="Amount must be between 1 and 10,000,000." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="QuickOpGroup" />
                         </div>
 
                         <div class="form-group-custom" style="margin-bottom: 0;">
@@ -328,8 +330,8 @@
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                            <asp:Button ID="btnExecuteDeposit" runat="server" Text="Deposit Funds" CssClass="btn-auth-submit" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); padding: 10px; margin-top:0;" OnClick="btnExecuteDeposit_Click" />
-                            <asp:Button ID="btnExecuteWithdraw" runat="server" Text="Withdraw Funds" CssClass="btn-auth-submit" style="background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%); padding: 10px; margin-top:0;" OnClick="btnExecuteWithdraw_Click" />
+                            <asp:Button ID="btnExecuteDeposit" runat="server" Text="Deposit Funds" CssClass="btn-auth-submit" style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); padding: 10px; margin-top:0;" ValidationGroup="QuickOpGroup" formnovalidate="formnovalidate" OnClick="btnExecuteDeposit_Click" />
+                            <asp:Button ID="btnExecuteWithdraw" runat="server" Text="Withdraw Funds" CssClass="btn-auth-submit" style="background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%); padding: 10px; margin-top:0;" ValidationGroup="QuickOpGroup" formnovalidate="formnovalidate" OnClick="btnExecuteWithdraw_Click" />
                         </div>
                     </div>
                 </div>
@@ -345,8 +347,9 @@
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-pen-clip input-icon"></i>
                                 <asp:TextBox ID="txtRenameNickname" runat="server" CssClass="form-control-custom" placeholder="e.g. Salary Account" style="padding-right: 60px;"></asp:TextBox>
-                                <asp:Button ID="btnRenameAccount" runat="server" Text="Save" CssClass="btn-auth-submit" style="position: absolute; right: 0; top: 0; bottom: 0; padding: 0 15px; font-size: 0.8rem; width: auto; min-width: auto; border-radius: 0 8px 8px 0;" OnClick="btnRenameAccount_Click" />
+                                <asp:Button ID="btnRenameAccount" runat="server" Text="Save" CssClass="btn-auth-submit" style="position: absolute; right: 0; top: 0; bottom: 0; padding: 0 15px; font-size: 0.8rem; width: auto; min-width: auto; border-radius: 0 8px 8px 0;" ValidationGroup="RenameAccGroup" formnovalidate="formnovalidate" OnClick="btnRenameAccount_Click" />
                             </div>
+                            <asp:RequiredFieldValidator ID="rfvRenameNickname" runat="server" ControlToValidate="txtRenameNickname" ErrorMessage="Nickname is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="RenameAccGroup" />
                         </div>
 
                         <!-- Main Buttons -->
@@ -393,14 +396,16 @@
                     <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Initial Funding Deposit (USD)</label>
                     <div class="input-group-custom">
                         <i class="fa-solid fa-dollar-sign input-icon"></i>
-                        <asp:TextBox ID="txtNewAccDeposit" runat="server" TextMode="Number" CssClass="form-control-custom" placeholder="e.g. 100"></asp:TextBox>
+                        <asp:TextBox ID="txtNewAccDeposit" runat="server" CssClass="form-control-custom" placeholder="e.g. 100"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvNewAccDeposit" runat="server" ControlToValidate="txtNewAccDeposit" ErrorMessage="Initial deposit amount is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="OpenAccGroup" />
+                    <asp:RangeValidator ID="rvNewAccDeposit" runat="server" ControlToValidate="txtNewAccDeposit" MinimumValue="1" MaximumValue="100000000" Type="Double" ErrorMessage="Please enter a valid deposit amount." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="OpenAccGroup" />
                 </div>
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
                 <asp:Button ID="btnCancelOpenAccount" runat="server" Text="Cancel" CssClass="btn-secondary-custom" style="padding: 10px 20px; font-size: 0.85rem;" OnClick="btnCancelOpenAccount_Click" />
-                <asp:Button ID="btnOpenNewAccount" runat="server" Text="Create Account Securely" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" OnClick="btnOpenNewAccount_Click" />
+                <asp:Button ID="btnOpenNewAccount" runat="server" Text="Create Account Securely" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" ValidationGroup="OpenAccGroup" formnovalidate="formnovalidate" OnClick="btnOpenNewAccount_Click" />
             </div>
         </div>
     </asp:Panel>
@@ -413,6 +418,8 @@
             <li><strong>Checking Accounts</strong> support higher transfer volumes and feature zero minimum balances on transaction routing.</li>
             <li>Fixed Deposit portfolios can be opened directly on the Fixed Deposit panel. Need a secondary deposit context? Open a checking or savings account above.</li>
         </ul>
+    </div>
+
     <!-- Nominee Registration Modal Dialogue Box -->
     <asp:Panel ID="pnlNomineeModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
         <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
@@ -431,6 +438,8 @@
                 <div class="form-group-custom" style="margin-bottom: 0;">
                     <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Nominee Legal Name</label>
                     <asp:TextBox ID="txtNomineeName" runat="server" CssClass="form-control-custom" placeholder="e.g. Sarah Connor"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvNomineeName" runat="server" ControlToValidate="txtNomineeName" ErrorMessage="Nominee legal name is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="NomineeGroup" />
+                    <asp:RegularExpressionValidator ID="revNomineeName" runat="server" ControlToValidate="txtNomineeName" ValidationExpression="^[a-zA-Z\s\.\'-]{2,50}$" ErrorMessage="Nominee name must be 2-50 letters." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="NomineeGroup" />
                 </div>
                 <div class="form-group-custom" style="margin-bottom: 0;">
                     <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Relationship</label>
@@ -444,7 +453,7 @@
 
             <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
                 <asp:Button ID="btnCancelNominee" runat="server" Text="Cancel" CssClass="btn-secondary-custom" style="padding: 10px 20px; font-size: 0.85rem;" OnClick="btnCloseNomineeModal_Click" />
-                <asp:Button ID="btnSubmitNominee" runat="server" Text="Register Nominee" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" OnClick="btnSubmitNominee_Click" />
+                <asp:Button ID="btnSubmitNominee" runat="server" Text="Register Nominee" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" ValidationGroup="NomineeGroup" formnovalidate="formnovalidate" OnClick="btnSubmitNominee_Click" />
             </div>
         </div>
     </asp:Panel>

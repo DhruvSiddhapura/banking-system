@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -155,6 +155,9 @@ namespace banking_frontend.Auth
 
         protected void btnSaveAddress_Click(object sender, EventArgs e)
         {
+            Page.Validate("AddressGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -203,6 +206,9 @@ namespace banking_frontend.Auth
 
         protected void btnUpdatePassword_Click(object sender, EventArgs e)
         {
+            Page.Validate("PasswordGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 

@@ -4,7 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Security.Claims;
 using asp.Helpers;
-using asp.Controllers.Guest;
+using asp.Controllers.Auth;
 using asp.Controllers.Customer;
 using asp.Controllers.Admin;
 
@@ -181,9 +181,13 @@ app.MapPost("/api/admin/loans/{id}/close", async (int id) =>
     (await ControllerManager.Admin.CloseLoan(id)).ToResult())
    .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
 
-app.MapGet("/api/audit/stats", async ()) =>
-    (await ControllerManager.Audit.GetLogs(int? userId, string? module, DateTime? fromDate, DateTime? toDate, string? search, string? action, string? performedBy, string? status))
-    .RequireAuthorization(new AuthorizeAttribute {Roles = "Admin" });
+app.MapGet("/api/audit/logs", async (int? userId, string? module, DateTime? fromDate, DateTime? toDate, string? search, string? action, string? performedBy, string? status) => 
+    (await ControllerManager.Audit.GetLogs(userId, module, fromDate, toDate, search, action, performedBy, status)).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+
+app.MapGet("/api/audit/stats", async () => 
+    (await ControllerManager.Audit.GetOverviewStats()).ToResult())
+   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
 
 // ----------------------------------------
 // ACCOUNTS - ACCOUNTS APIs

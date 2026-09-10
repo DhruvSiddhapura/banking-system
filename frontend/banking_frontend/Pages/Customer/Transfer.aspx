@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Transfer Funds" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true"
+<%@ Page Title="Transfer Funds" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true"
     CodeBehind="Transfer.aspx.cs" Inherits="banking_frontend.Customer.Transfer" %>
     <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
@@ -213,11 +213,26 @@
                             <div class="form-row">
                                 <label class="form-label-custom">Transfer Amount (&#8377;)</label>
                                 <div class="input-group-custom" style="margin-bottom: 0.75rem;">
-                                    <i class="fa-solid fa-dollar-sign input-icon"></i>
-                                    <asp:TextBox ID="txtAmount" runat="server" TextMode="Number"
+                                    <i class="fa-solid fa-indian-rupee-sign input-icon"></i>
+                                    <asp:TextBox ID="txtAmount" runat="server"
                                         CssClass="form-control-custom" placeholder="0.00"
                                         onkeyup="updateLiveAmountCalculations();"></asp:TextBox>
                                 </div>
+                                <asp:RequiredFieldValidator ID="rfvAmount" runat="server" 
+                                    ControlToValidate="txtAmount" 
+                                    ErrorMessage="Transfer amount is required." 
+                                    CssClass="error-message" 
+                                    Display="Dynamic" 
+                                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                                <asp:RangeValidator ID="rvAmount" runat="server" 
+                                    ControlToValidate="txtAmount" 
+                                    MinimumValue="1" 
+                                    MaximumValue="10000000" 
+                                    Type="Double" 
+                                    ErrorMessage="Please enter a valid transfer amount of at least ₹1.00." 
+                                    CssClass="error-message" 
+                                    Display="Dynamic" 
+                                    EnableClientScript="false"></asp:RangeValidator>
 
                                 <!-- Live metrics values grid -->
                                 <div
@@ -303,6 +318,12 @@
                                             placeholder="4430 0000 0000 0000" MaxLength="19" ClientIDMode="Static"
                                             onkeyup="formatCardNumber(this);"></asp:TextBox>
                                     </div>
+                                    <asp:RequiredFieldValidator ID="rfvCardNumber" runat="server" 
+                                        ControlToValidate="txtCardNumber" 
+                                        ErrorMessage="Card number is required." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RequiredFieldValidator>
                                 </div>
                                 <div class="form-group-custom" style="margin-bottom: 0;">
                                     <label class="form-label-custom"
@@ -314,6 +335,19 @@
                                             placeholder="MM/YY" MaxLength="5" ClientIDMode="Static"
                                             onkeyup="formatExpiryDate(this);"></asp:TextBox>
                                     </div>
+                                    <asp:RequiredFieldValidator ID="rfvExpiryDate" runat="server" 
+                                        ControlToValidate="txtExpiryDate" 
+                                        ErrorMessage="Expiry date is required." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revExpiryDate" runat="server" 
+                                        ControlToValidate="txtExpiryDate" 
+                                        ValidationExpression="^(0[1-9]|1[0-2])\/?([0-9]{2})$" 
+                                        ErrorMessage="Expiry must be MM/YY." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RegularExpressionValidator>
                                 </div>
                                 <div class="form-group-custom" style="margin-bottom: 0;">
                                     <label class="form-label-custom"
@@ -324,6 +358,19 @@
                                             placeholder="123" MaxLength="3" TextMode="Password" ClientIDMode="Static">
                                         </asp:TextBox>
                                     </div>
+                                    <asp:RequiredFieldValidator ID="rfvCvv" runat="server" 
+                                        ControlToValidate="txtCvv" 
+                                        ErrorMessage="CVV is required." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revCvv" runat="server" 
+                                        ControlToValidate="txtCvv" 
+                                        ValidationExpression="^\d{3}$" 
+                                        ErrorMessage="CVV must be 3 digits." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RegularExpressionValidator>
                                 </div>
                                 <div class="form-group-custom" style="margin-bottom: 0;">
                                     <label class="form-label-custom"
@@ -335,6 +382,19 @@
                                             placeholder="xxxx" MaxLength="4" TextMode="Password" ClientIDMode="Static">
                                         </asp:TextBox>
                                     </div>
+                                    <asp:RequiredFieldValidator ID="rfvCardPin" runat="server" 
+                                        ControlToValidate="txtCardPin" 
+                                        ErrorMessage="PIN is required." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                                    <asp:RegularExpressionValidator ID="revCardPin" runat="server" 
+                                        ControlToValidate="txtCardPin" 
+                                        ValidationExpression="^\d{4}$" 
+                                        ErrorMessage="PIN must be 4 digits." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RegularExpressionValidator>
                                 </div>
                             </div>
                             <h3
@@ -448,10 +508,25 @@
                                         Amount (&#8377;)</label>
                                     <div class="input-group-custom">
                                         <i class="fa-solid fa-indian-rupee-sign input-icon"></i>
-                                        <asp:TextBox ID="txtCardAmount" runat="server" TextMode="Number"
+                                        <asp:TextBox ID="txtCardAmount" runat="server"
                                             CssClass="form-control-custom" placeholder="0.00" ClientIDMode="Static">
                                         </asp:TextBox>
                                     </div>
+                                    <asp:RequiredFieldValidator ID="rfvCardAmount" runat="server" 
+                                        ControlToValidate="txtCardAmount" 
+                                        ErrorMessage="Transfer amount is required." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                                    <asp:RangeValidator ID="rvCardAmount" runat="server" 
+                                        ControlToValidate="txtCardAmount" 
+                                        MinimumValue="1" 
+                                        MaximumValue="10000000" 
+                                        Type="Double" 
+                                        ErrorMessage="Please enter a valid transfer amount of at least ₹1.00." 
+                                        CssClass="error-message" 
+                                        Display="Dynamic" 
+                                        EnableClientScript="false"></asp:RangeValidator>
                                 </div>
                             </div>
 
@@ -478,9 +553,9 @@
 
                         <!-- Actual ASP.NET Submit Buttons (Triggered via modal confirm) -->
                         <asp:Button ID="btnExecuteTransfer" runat="server" OnClick="btnExecuteTransfer_Click"
-                            style="display: none;" />
+                            style="display: none;" formnovalidate="formnovalidate" />
                         <asp:Button ID="btnExecuteCardTransfer" runat="server" OnClick="btnExecuteCardTransfer_Click"
-                            style="display: none;" />
+                            style="display: none;" formnovalidate="formnovalidate" />
                     </div>
 
                     <!-- 8. Transfer Rules Guide panel -->

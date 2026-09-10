@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -20,6 +20,8 @@ namespace banking_frontend.Auth
 
         protected void btnSendRequest_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
+
             pnlError.Visible = false;
             string email = txtEmail.Text.Trim();
 

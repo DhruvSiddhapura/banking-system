@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Card Management" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Cards.aspx.cs" Inherits="banking_frontend.Customer.Cards" %>
+<%@ Page Title="Card Management" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Cards.aspx.cs" Inherits="banking_frontend.Customer.Cards" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
@@ -147,8 +147,15 @@
                             <label style="font-size: 0.72rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight:600; text-transform:uppercase;">Confirm Password to Reveal</label>
                             <div style="display: flex; gap: 0.5rem;">
                                 <asp:TextBox ID="txtRevealPassword" runat="server" TextMode="Password" CssClass="form-control-custom" placeholder="Password" style="flex: 1; padding: 8px; font-size: 0.9rem; margin-bottom: 0;"></asp:TextBox>
-                                <asp:Button ID="btnVerifyReveal" runat="server" Text="Reveal" CssClass="btn-auth-submit" style="padding: 8px 16px; margin: 0; width: auto;" OnClick="btnVerifyReveal_Click" />
+                                <asp:Button ID="btnVerifyReveal" runat="server" Text="Reveal" CssClass="btn-auth-submit" style="padding: 8px 16px; margin: 0; width: auto;" OnClick="btnVerifyReveal_Click" ValidationGroup="RevealGroup" formnovalidate="formnovalidate" />
                             </div>
+                            <asp:RequiredFieldValidator ID="rfvRevealPassword" runat="server" 
+                                ControlToValidate="txtRevealPassword" 
+                                ValidationGroup="RevealGroup"
+                                ErrorMessage="Password is required." 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:RequiredFieldValidator>
                             <asp:Label ID="lblRevealError" runat="server" ForeColor="#ef4444" style="font-size:0.75rem; display:block; margin-top:0.25rem;" Visible="false"></asp:Label>
                         </div>
                         <div id="divRevealedDetails" runat="server" visible="false" style="margin-top: 1rem; padding: 1.25rem; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; text-align: center;">
@@ -168,8 +175,8 @@
                             <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.5rem;">Quickly secure your card in case of loss. Note: Cards blocked by administrators can only be reactivated via unblock request approval.</p>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                            <asp:Button ID="btnToggleBlock" runat="server" Text="Block Card" CssClass="btn-auth-submit" style="padding: 10px;" OnClick="btnToggleBlock_Click" />
-                            <asp:Button ID="btnReplaceCard" runat="server" Text="Replace Card" CssClass="btn-auth-submit" style="padding: 10px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--accent-warning); margin-top: 0;" OnClick="btnReplaceCard_Click" />
+                            <asp:Button ID="btnToggleBlock" runat="server" Text="Block Card" CssClass="btn-auth-submit" style="padding: 10px;" OnClick="btnToggleBlock_Click" CausesValidation="false" />
+                            <asp:Button ID="btnReplaceCard" runat="server" Text="Replace Card" CssClass="btn-auth-submit" style="padding: 10px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--accent-warning); margin-top: 0;" OnClick="btnReplaceCard_Click" CausesValidation="false" />
                         </div>
                     </div>
 
@@ -182,6 +189,21 @@
                                 <i class="fa-solid fa-lock input-icon"></i>
                                 <asp:TextBox ID="txtOldPin" runat="server" TextMode="Password" MaxLength="4" CssClass="form-control-custom" placeholder="xxxx"></asp:TextBox>
                             </div>
+                            <asp:RequiredFieldValidator ID="rfvOldPin" runat="server" 
+                                ControlToValidate="txtOldPin" 
+                                ValidationGroup="PinGroup"
+                                ErrorMessage="Current PIN is required." 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:RequiredFieldValidator>
+                            <asp:RegularExpressionValidator ID="revOldPin" runat="server" 
+                                ControlToValidate="txtOldPin" 
+                                ValidationGroup="PinGroup"
+                                ValidationExpression="^\d{4}$" 
+                                ErrorMessage="Current PIN must be 4 digits." 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:RegularExpressionValidator>
                         </div>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
                             <div class="form-group-custom" style="margin-bottom: 0;">
@@ -190,6 +212,21 @@
                                     <i class="fa-solid fa-key input-icon"></i>
                                     <asp:TextBox ID="txtNewPin" runat="server" TextMode="Password" MaxLength="4" CssClass="form-control-custom" placeholder="xxxx"></asp:TextBox>
                                 </div>
+                                <asp:RequiredFieldValidator ID="rfvNewPin" runat="server" 
+                                    ControlToValidate="txtNewPin" 
+                                    ValidationGroup="PinGroup"
+                                    ErrorMessage="New PIN is required." 
+                                    CssClass="error-message" 
+                                    Display="Dynamic" 
+                                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                                <asp:RegularExpressionValidator ID="revNewPin" runat="server" 
+                                    ControlToValidate="txtNewPin" 
+                                    ValidationGroup="PinGroup"
+                                    ValidationExpression="^\d{4}$" 
+                                    ErrorMessage="New PIN must be 4 digits." 
+                                    CssClass="error-message" 
+                                    Display="Dynamic" 
+                                    EnableClientScript="false"></asp:RegularExpressionValidator>
                             </div>
                             <div class="form-group-custom" style="margin-bottom: 0;">
                                 <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Confirm PIN</label>
@@ -197,9 +234,26 @@
                                     <i class="fa-solid fa-key input-icon"></i>
                                     <asp:TextBox ID="txtConfirmPin" runat="server" TextMode="Password" MaxLength="4" CssClass="form-control-custom" placeholder="xxxx"></asp:TextBox>
                                 </div>
+                                <asp:RequiredFieldValidator ID="rfvConfirmPin" runat="server" 
+                                    ControlToValidate="txtConfirmPin" 
+                                    ValidationGroup="PinGroup"
+                                    ErrorMessage="Confirm PIN is required." 
+                                    CssClass="error-message" 
+                                    Display="Dynamic" 
+                                    EnableClientScript="false"></asp:RequiredFieldValidator>
+                                <asp:CompareValidator ID="cvConfirmPin" runat="server" 
+                                    ControlToValidate="txtConfirmPin" 
+                                    ControlToCompare="txtNewPin" 
+                                    ValidationGroup="PinGroup"
+                                    Operator="Equal" 
+                                    Type="String" 
+                                    ErrorMessage="PINs do not match." 
+                                    CssClass="error-message" 
+                                    Display="Dynamic" 
+                                    EnableClientScript="false"></asp:CompareValidator>
                             </div>
                         </div>
-                        <asp:Button ID="btnUpdatePin" runat="server" Text="Update Card PIN" CssClass="btn-auth-submit" style="padding: 10px;" OnClick="btnUpdatePin_Click" />
+                        <asp:Button ID="btnUpdatePin" runat="server" Text="Update Card PIN" CssClass="btn-auth-submit" style="padding: 10px;" OnClick="btnUpdatePin_Click" ValidationGroup="PinGroup" formnovalidate="formnovalidate" />
                     </div>
                 </div>
 
@@ -225,8 +279,25 @@
                                 <i class="fa-solid fa-indian-rupee-sign input-icon"></i>
                                 <asp:TextBox ID="txtPayBillAmount" runat="server" CssClass="form-control-custom" placeholder="0.00"></asp:TextBox>
                             </div>
+                            <asp:RequiredFieldValidator ID="rfvPayBillAmount" runat="server" 
+                                ControlToValidate="txtPayBillAmount" 
+                                ValidationGroup="PayBillGroup"
+                                ErrorMessage="Payment amount is required." 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:RequiredFieldValidator>
+                            <asp:RangeValidator ID="rvPayBillAmount" runat="server" 
+                                ControlToValidate="txtPayBillAmount" 
+                                ValidationGroup="PayBillGroup"
+                                MinimumValue="1" 
+                                MaximumValue="10000000" 
+                                Type="Double" 
+                                ErrorMessage="Payment amount must be at least ₹1.00." 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:RangeValidator>
                         </div>
-                        <asp:Button ID="btnPayBill" runat="server" Text="Submit Bill Payment" CssClass="btn-auth-submit" style="padding: 10px;" OnClick="btnPayBill_Click" />
+                        <asp:Button ID="btnPayBill" runat="server" Text="Submit Bill Payment" CssClass="btn-auth-submit" style="padding: 10px;" OnClick="btnPayBill_Click" ValidationGroup="PayBillGroup" formnovalidate="formnovalidate" />
                     </asp:Panel>
                 </div>
             </div>
@@ -247,6 +318,13 @@
                         <i class="fa-solid fa-user input-icon"></i>
                         <asp:TextBox ID="txtDebitHolderName" runat="server" CssClass="form-control-custom" placeholder="e.g. John Doe" style="margin-bottom:0;"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvDebitHolderName" runat="server" 
+                        ControlToValidate="txtDebitHolderName" 
+                        ValidationGroup="DebitIssueGroup"
+                        ErrorMessage="Cardholder name is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
                 </div>
                 <div class="form-group-custom" style="margin-bottom: 0;">
                     <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Set 4-Digit PIN</label>
@@ -254,9 +332,24 @@
                         <i class="fa-solid fa-key input-icon"></i>
                         <asp:TextBox ID="txtDebitPin" runat="server" TextMode="Password" MaxLength="4" CssClass="form-control-custom" placeholder="xxxx" style="margin-bottom:0;"></asp:TextBox>
                     </div>
+                    <asp:RequiredFieldValidator ID="rfvDebitPin" runat="server" 
+                        ControlToValidate="txtDebitPin" 
+                        ValidationGroup="DebitIssueGroup"
+                        ErrorMessage="PIN is required." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RequiredFieldValidator>
+                    <asp:RegularExpressionValidator ID="revDebitPin" runat="server" 
+                        ControlToValidate="txtDebitPin" 
+                        ValidationGroup="DebitIssueGroup"
+                        ValidationExpression="^\d{4}$" 
+                        ErrorMessage="PIN must be 4 digits." 
+                        CssClass="error-message" 
+                        Display="Dynamic" 
+                        EnableClientScript="false"></asp:RegularExpressionValidator>
                 </div>
                 <div>
-                    <asp:Button ID="btnIssueDebit" runat="server" Text="Generate Debit Card" CssClass="btn-auth-submit" style="padding: 12px 24px; margin-top: 0; width: auto;" OnClick="btnIssueDebit_Click" />
+                    <asp:Button ID="btnIssueDebit" runat="server" Text="Generate Debit Card" CssClass="btn-auth-submit" style="padding: 12px 24px; margin-top: 0; width: auto;" OnClick="btnIssueDebit_Click" ValidationGroup="DebitIssueGroup" formnovalidate="formnovalidate" />
                 </div>
             </div>
         </asp:Panel>
@@ -271,7 +364,7 @@
                     <span>Apply for Credit Borrowing Capacity</span>
                 </h2>
                 <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">Unlock virtual credit cards with a shared limit by applying for a credit facility. Get evaluated up to $500,000 credit limit based on your profile.</p>
-                <asp:Button ID="btnShowFacilityForm" runat="server" Text="Apply for Credit Facility" CssClass="btn-auth-submit" style="padding: 12px 24px; background: linear-gradient(135deg, #d97706, #b45309); border: none; width: auto; margin-top: 0;" OnClick="btnShowFacilityForm_Click" />
+                <asp:Button ID="btnShowFacilityForm" runat="server" Text="Apply for Credit Facility" CssClass="btn-auth-submit" style="padding: 12px 24px; background: linear-gradient(135deg, #d97706, #b45309); border: none; width: auto; margin-top: 0;" OnClick="btnShowFacilityForm_Click" CausesValidation="false" />
             </asp:Panel>
 
             <!-- Sub-panel 2: Credit Facility Application Form -->
@@ -289,6 +382,23 @@
                             <i class="fa-solid fa-dollar-sign input-icon"></i>
                             <asp:TextBox ID="txtFacilityLimit" runat="server" CssClass="form-control-custom" placeholder="e.g. 50000" style="margin-bottom:0;"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvFacilityLimit" runat="server" 
+                            ControlToValidate="txtFacilityLimit" 
+                            ValidationGroup="FacilityGroup"
+                            ErrorMessage="Requested limit is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
+                        <asp:RangeValidator ID="rvFacilityLimit" runat="server" 
+                            ControlToValidate="txtFacilityLimit" 
+                            ValidationGroup="FacilityGroup"
+                            MinimumValue="100" 
+                            MaximumValue="500000" 
+                            Type="Double" 
+                            ErrorMessage="Limit must be between 100 and 500,000." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RangeValidator>
                     </div>
                     <div class="form-group-custom" style="margin-bottom:0;">
                         <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Employment Status</label>
@@ -308,6 +418,23 @@
                             <i class="fa-solid fa-wallet input-icon"></i>
                             <asp:TextBox ID="txtFacilityIncome" runat="server" CssClass="form-control-custom" placeholder="e.g. 8000" style="margin-bottom:0;"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvFacilityIncome" runat="server" 
+                            ControlToValidate="txtFacilityIncome" 
+                            ValidationGroup="FacilityGroup"
+                            ErrorMessage="Monthly income is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
+                        <asp:RangeValidator ID="rvFacilityIncome" runat="server" 
+                            ControlToValidate="txtFacilityIncome" 
+                            ValidationGroup="FacilityGroup"
+                            MinimumValue="1" 
+                            MaximumValue="100000000" 
+                            Type="Double" 
+                            ErrorMessage="Please enter a valid positive income." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RangeValidator>
                     </div>
                     <div class="form-group-custom" style="margin-bottom:0;">
                         <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Primary Income Source</label>
@@ -315,6 +442,13 @@
                             <i class="fa-solid fa-hand-holding-dollar input-icon"></i>
                             <asp:TextBox ID="txtFacilitySource" runat="server" CssClass="form-control-custom" placeholder="e.g. Salary, Business" style="margin-bottom:0;"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvFacilitySource" runat="server" 
+                            ControlToValidate="txtFacilitySource" 
+                            ValidationGroup="FacilityGroup"
+                            ErrorMessage="Income source is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
                     <div class="form-group-custom" style="grid-column: span 2; margin-bottom:0;">
                         <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem;">Purpose of Credit Borrowing</label>
@@ -322,12 +456,19 @@
                             <i class="fa-solid fa-circle-question input-icon"></i>
                             <asp:TextBox ID="txtFacilityPurpose" runat="server" CssClass="form-control-custom" placeholder="e.g. Personal expenses, Business investment" style="margin-bottom:0;"></asp:TextBox>
                         </div>
+                        <asp:RequiredFieldValidator ID="rfvFacilityPurpose" runat="server" 
+                            ControlToValidate="txtFacilityPurpose" 
+                            ValidationGroup="FacilityGroup"
+                            ErrorMessage="Borrowing purpose is required." 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:RequiredFieldValidator>
                     </div>
                 </div>
                 
                 <div style="display: flex; gap: 1rem;">
-                    <asp:Button ID="btnSubmitFacility" runat="server" Text="Submit Application" CssClass="btn-auth-submit" style="padding: 12px 24px; background: linear-gradient(135deg, #10b981, #059669); border: none; width: auto; margin-top: 0;" OnClick="btnSubmitFacility_Click" />
-                    <asp:Button ID="btnCancelFacility" runat="server" Text="Cancel" CssClass="btn-auth-submit" style="padding: 12px 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: var(--text-secondary); width: auto; margin-top: 0;" OnClick="btnCancelFacility_Click" />
+                    <asp:Button ID="btnSubmitFacility" runat="server" Text="Submit Application" CssClass="btn-auth-submit" style="padding: 12px 24px; background: linear-gradient(135deg, #10b981, #059669); border: none; width: auto; margin-top: 0;" OnClick="btnSubmitFacility_Click" ValidationGroup="FacilityGroup" formnovalidate="formnovalidate" />
+                    <asp:Button ID="btnCancelFacility" runat="server" Text="Cancel" CssClass="btn-auth-submit" style="padding: 12px 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: var(--text-secondary); width: auto; margin-top: 0;" OnClick="btnCancelFacility_Click" CausesValidation="false" />
                 </div>
             </asp:Panel>
 

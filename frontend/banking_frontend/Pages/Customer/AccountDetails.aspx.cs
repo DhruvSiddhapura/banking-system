@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -234,6 +234,9 @@ namespace banking_frontend.Customer
 
         protected void btnApplyFilters_Click(object sender, EventArgs e)
         {
+            Page.Validate("LedgerFilterGroup");
+            if (!Page.IsValid) return;
+
             LoadAccountDetails();
         }
 

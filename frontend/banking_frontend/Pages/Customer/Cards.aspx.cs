@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -347,6 +347,9 @@ namespace banking_frontend.Customer
 
         protected void btnUpdatePin_Click(object sender, EventArgs e)
         {
+            Page.Validate("PinGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -405,6 +408,9 @@ namespace banking_frontend.Customer
 
         protected void btnPayBill_Click(object sender, EventArgs e)
         {
+            Page.Validate("PayBillGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -467,6 +473,9 @@ namespace banking_frontend.Customer
 
         protected void btnIssueDebit_Click(object sender, EventArgs e)
         {
+            Page.Validate("DebitIssueGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -539,6 +548,9 @@ namespace banking_frontend.Customer
 
         protected void btnSubmitFacility_Click(object sender, EventArgs e)
         {
+            Page.Validate("FacilityGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -641,6 +653,9 @@ namespace banking_frontend.Customer
 
         protected void btnVerifyReveal_Click(object sender, EventArgs e)
         {
+            Page.Validate("RevealGroup");
+            if (!Page.IsValid) return;
+
             lblRevealError.Visible = false;
 
             string password = txtRevealPassword.Text;

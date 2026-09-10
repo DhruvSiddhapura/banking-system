@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -200,6 +200,9 @@ namespace banking_frontend.Customer
 
         protected void btnVerifyAccount_Click(object sender, EventArgs e)
         {
+            Page.Validate("AddBeneficiaryGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -295,6 +298,9 @@ namespace banking_frontend.Customer
 
         protected void btnConfirmAdd_Click(object sender, EventArgs e)
         {
+            Page.Validate("AddBeneficiaryGroup");
+            if (!Page.IsValid) return;
+
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
@@ -430,6 +436,9 @@ namespace banking_frontend.Customer
 
         protected void btnRename_Click(object sender, EventArgs e)
         {
+            Page.Validate("RenameGroup");
+            if (!Page.IsValid) return;
+
             string selectedIdStr = Session["SelectedBeneficiaryId"]?.ToString();
             if (string.IsNullOrEmpty(selectedIdStr)) return;
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -29,6 +29,8 @@ namespace banking_frontend.Auth
 
         protected void btnReset_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
+
             pnlError.Visible = false;
 
             string token = txtToken.Text.Trim();
