@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Administration Center" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="ActionAndDetailsCenter.aspx.cs" Inherits="banking_frontend.Admin.ActionAndDetailsCenter" %>
+<%@ Page Title="Administration Center" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="ActionAndDetailsCenter.aspx.cs" Inherits="banking_frontend.Admin.ActionAndDetailsCenter" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
@@ -99,7 +99,7 @@
                     <asp:Repeater ID="rptRecords" runat="server" OnItemCommand="rptRecords_ItemCommand">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnSelectRecord" runat="server" CommandName="SelectRecord" CommandArgument='<%# Eval("Id") %>'
-                                            CssClass='<%# Eval("Id").ToString() == Session["AdminSelectedRecordId"]?.ToString() ? "record-item-btn selected-item" : "record-item-btn" %>'>
+                                            CssClass='<%# Eval("Id").ToString() == Convert.ToString(Session["AdminSelectedRecordId"]) ? "record-item-btn selected-item" : "record-item-btn" %>'>
                                 
                                 <!-- 1. Customer Template Row -->
                                 <asp:PlaceHolder ID="phRowCustomer" runat="server" Visible='<%# SelectedEntity == "Customer" %>'>

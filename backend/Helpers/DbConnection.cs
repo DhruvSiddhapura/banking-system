@@ -18,3 +18,6 @@ public class DbConnection
         return new SqlConnection(connectionString);
     }
 }
+
+
+//"DefaultConnection": "Server=localhost;Database=banking_system;Trusted_Connection=True;TrustServerCertificate=True;"

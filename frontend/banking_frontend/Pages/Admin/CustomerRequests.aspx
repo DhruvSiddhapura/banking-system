@@ -104,7 +104,7 @@
                     <asp:Repeater ID="rptRequests" runat="server" OnItemCommand="rptRequests_ItemCommand">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnSelectRequest" runat="server" CommandName="SelectRequest" CommandArgument='<%# Eval("RequestId") %>'
-                                            CssClass='<%# Eval("RequestId").ToString() == Session["SelectedRequestId"]?.ToString() ? "request-row-card selected-row" : "request-row-card" %>'>
+                                            CssClass='<%# Eval("RequestId").ToString() == Convert.ToString(Session["SelectedRequestId"]) ? "request-row-card selected-row" : "request-row-card" %>'>
                                 <div class="request-row-meta">
                                     <span class='<%# "type-badge badge-type-" + Eval("RequestType").ToString().Split(' ')[0].ToLower() %>'>
                                         <%# Eval("RequestType") %>

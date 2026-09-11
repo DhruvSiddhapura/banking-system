@@ -230,7 +230,7 @@
     <!-- Active session duration ticker script -->
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
-            var loginTimeStr = '<%= Session["LoginTime"]?.ToString() %>';
+            var loginTimeStr = '<%= Convert.ToString(Session["LoginTime"]) %>';
             if (!loginTimeStr) return;
 
             var loginTime = new Date(loginTimeStr);

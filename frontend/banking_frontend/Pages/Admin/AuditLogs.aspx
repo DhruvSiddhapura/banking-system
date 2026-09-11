@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Audit & Monitoring" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="AuditLogs.aspx.cs" Inherits="banking_frontend.Admin.AuditLogs" %>
+<%@ Page Title="Audit & Monitoring" Language="C#" MasterPageFile="~/Layouts/Admin.master" AutoEventWireup="true" CodeBehind="AuditLogs.aspx.cs" Inherits="banking_frontend.Admin.AuditLogs" %>
 <%@ Register Src="~/Controls/Shared/DropDown.ascx" TagPrefix="uc" TagName="DropDown" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
@@ -122,7 +122,7 @@
                     <asp:Repeater ID="rptAuditRecords" runat="server" OnItemCommand="rptAuditRecords_ItemCommand">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnSelectAudit" runat="server" CommandName="SelectAudit" CommandArgument='<%# Eval("AuditLogId") %>'
-                                            CssClass='<%# Eval("AuditLogId").ToString() == Session["AdminSelectedAuditId"]?.ToString() ? "audit-item-btn selected-item" : "audit-item-btn" %>'>
+                                            CssClass='<%# Eval("AuditLogId").ToString() == Convert.ToString(Session["AdminSelectedAuditId"]) ? "audit-item-btn selected-item" : "audit-item-btn" %>'>
                                 <div class="row-flex">
                                     <div class="row-title">
                                         <%# GetCategoryIcon(Eval("Module").ToString()) %> <%# Eval("Action") %>

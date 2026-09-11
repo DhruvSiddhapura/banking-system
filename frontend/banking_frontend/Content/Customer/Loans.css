@@ -1,0 +1,186 @@
+﻿.loans-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.loan-selector-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 1.5rem;
+    color: var(--text-primary);
+    position: relative;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 180px;
+}
+
+    .loan-selector-card.selected-card {
+        border: 4px solid var(--accent-primary);
+        box-shadow: none;
+        transform: translateY(-2px);
+    }
+
+    .loan-selector-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(37, 99, 235, 0.2);
+    }
+
+/* Progress Indicator Styles */
+.progress-indicator-container {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--glass-border);
+}
+
+/* Loan Details workspace cards */
+.loan-details-workspace {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 2.5rem;
+    box-shadow: var(--shadow-md);
+}
+
+.loan-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.loan-section-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 4px solid #1e293b;
+    border-radius: 12px;
+    padding: 1.75rem;
+}
+
+[data-theme="light"] .loan-section-box {
+    border: 4px solid #e2e8f0;
+}
+
+.loan-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    border-bottom: 4px solid rgba(37, 99, 235, 0.25);
+    padding-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .loan-section-title i {
+        font-size: 1.35rem;
+    }
+
+.loan-data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 0.8rem;
+}
+
+    .loan-data-row:last-child {
+        margin-bottom: 0;
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+.loan-data-label {
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+    font-weight: 500;
+}
+
+.loan-data-value {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--text-primary);
+}
+
+.apply-loan-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 2.5rem;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: visible;
+}
+
+.loans-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 1.5rem;
+    max-width: 1000px;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .loans-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Badge Styles for Loans and Statuses */
+.account-type-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+.badge-savings {
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--accent-primary);
+}
+
+.badge-current {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent-warning);
+}
+
+.badge-fd {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-success);
+}
+
+.badge-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--accent-danger);
+}
+
+.btn-auth-submit:disabled {
+    background: linear-gradient(135deg, #64748b, #475569) !important;
+    opacity: 0.6;
+    cursor: not-allowed;
+    border: none;
+}
