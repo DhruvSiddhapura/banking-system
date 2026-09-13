@@ -12,11 +12,17 @@ namespace banking_frontend.Helpers
             // 1. Local scratch logging fallback for easy debugging and visibility
             try
             {
-                string logDir = @"C:\Users\dhruv\.gemini\antigravity-ide\brain\734b63ff-ea56-43ec-a1b1-a8adec533504\scratch";
+                string userDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                string logDir = System.IO.Path.Combine(userDir, @".gemini\antigravity-ide\brain\d5857dc9-3fd4-418f-89ab-5e1d601b4c58\scratch");
                 System.IO.Directory.CreateDirectory(logDir);
                 string logFile = System.IO.Path.Combine(logDir, "verification_emails.log");
                 string logContent = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Sent To: {toEmail}\nSubject: {subject}\nBody: {body}\n----------------------------------------\n";
                 System.IO.File.AppendAllText(logFile, logContent);
+
+                // Also write to old brain path as fallback
+                string oldLogDir = System.IO.Path.Combine(userDir, @".gemini\antigravity-ide\brain\37a0eb94-a0ea-4dc8-9a7a-d80bc19a3ff6\scratch");
+                System.IO.Directory.CreateDirectory(oldLogDir);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(oldLogDir, "verification_emails.log"), logContent);
             }
             catch (Exception ex)
             {
@@ -38,7 +44,9 @@ namespace banking_frontend.Helpers
                 // Write SMTP configuration trace to log (masking the password)
                 try
                 {
-                    string logDir = @"C:\Users\dhruv\.gemini\antigravity-ide\brain\734b63ff-ea56-43ec-a1b1-a8adec533504\scratch";
+                    string userDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                    string logDir = System.IO.Path.Combine(userDir, @".gemini\antigravity-ide\brain\d5857dc9-3fd4-418f-89ab-5e1d601b4c58\scratch");
+                    System.IO.Directory.CreateDirectory(logDir);
                     string logFile = System.IO.Path.Combine(logDir, "verification_emails.log");
                     string logContent = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] TRACE: Attempting SMTP Send.\nHost: {host}\nPort: {port}\nUsername: {username}\nPasswordLength: {password?.Length ?? 0}\nEnableSsl: {enableSsl}\n----------------------------------------\n";
                     System.IO.File.AppendAllText(logFile, logContent);
@@ -70,7 +78,9 @@ namespace banking_frontend.Helpers
                 // Log the detailed SMTP exception to the local verification_emails.log file
                 try
                 {
-                    string logDir = @"C:\Users\dhruv\.gemini\antigravity-ide\brain\734b63ff-ea56-43ec-a1b1-a8adec533504\scratch";
+                    string userDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                    string logDir = System.IO.Path.Combine(userDir, @".gemini\antigravity-ide\brain\d5857dc9-3fd4-418f-89ab-5e1d601b4c58\scratch");
+                    System.IO.Directory.CreateDirectory(logDir);
                     string logFile = System.IO.Path.Combine(logDir, "verification_emails.log");
                     string logContent = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] ERROR: SMTP Sending Failed.\nException: {ex.Message}\nStackTrace: {ex.StackTrace}\nInnerException: {ex.InnerException?.Message}\n----------------------------------------\n";
                     System.IO.File.AppendAllText(logFile, logContent);

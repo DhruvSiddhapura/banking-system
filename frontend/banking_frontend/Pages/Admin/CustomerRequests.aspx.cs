@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -430,10 +430,10 @@ namespace banking_frontend.Admin
             var response = ApiClient.PostAsync<object, object>($"admin/requests/{selectedId}/approve", new { }, token).GetAwaiter().GetResult();
             if (response.Success)
             {
-                pnlSuccess.Visible = true;
-                litSuccessMsg.Text = "Request successfully APPROVED. Database records updated and audit log inserted.";
                 ClearSelection();
                 LoadPendingRequestsList();
+                pnlSuccess.Visible = true;
+                litSuccessMsg.Text = "Request successfully APPROVED. Database records updated and audit log inserted.";
             }
             else
             {
@@ -453,9 +453,26 @@ namespace banking_frontend.Admin
             string remarks = txtDecisionRemarks.Text.Trim();
             if (string.IsNullOrEmpty(remarks))
             {
-                pnlError.Visible = true;
-                litErrorMsg.Text = "Decision rejection remarks/reason must be provided.";
-                return;
+                if (selectedId.StartsWith("LOAN_"))
+                {
+                    remarks = "Loan eligibility and credit criteria not met. Application rejected by administrator.";
+                }
+                else if (selectedId.StartsWith("CARD_") || selectedId.StartsWith("REPLACE_") || selectedId.StartsWith("UNBLOCK_"))
+                {
+                    remarks = "Card facility criteria not met. Request rejected by administrator.";
+                }
+                else if (selectedId.StartsWith("UNFREEZE_") || selectedId.StartsWith("CLOSE_") || selectedId.StartsWith("CLOSURE_"))
+                {
+                    remarks = "Account service criteria not met. Request rejected by administrator.";
+                }
+                else if (selectedId.StartsWith("FACILITY_") || selectedId.StartsWith("FAC_") || selectedId.StartsWith("CCAPP_") || selectedId.StartsWith("CC_"))
+                {
+                    remarks = "Credit facility evaluation criteria not met. Request rejected by administrator.";
+                }
+                else
+                {
+                    remarks = "Application criteria not met. Rejected by administrator.";
+                }
             }
 
             string token = Session["Token"].ToString();
@@ -464,10 +481,10 @@ namespace banking_frontend.Admin
             var response = ApiClient.PostAsync<object, object>($"admin/requests/{selectedId}/reject", payload, token).GetAwaiter().GetResult();
             if (response.Success)
             {
-                pnlSuccess.Visible = true;
-                litSuccessMsg.Text = "Request successfully REJECTED. System state updated.";
                 ClearSelection();
                 LoadPendingRequestsList();
+                pnlSuccess.Visible = true;
+                litSuccessMsg.Text = "Request successfully REJECTED. System state updated.";
             }
             else
             {
@@ -490,9 +507,9 @@ namespace banking_frontend.Admin
             var response = ApiClient.PostAsync<object, object>($"admin/requests/kyc/{appId}/approve", new { }, token).GetAwaiter().GetResult();
             if (response.Success)
             {
+                LoadPendingRequestsList();
                 pnlSuccess.Visible = true;
                 litSuccessMsg.Text = "KYC status successfully approved.";
-                LoadPendingRequestsList();
             }
             else
             {
@@ -513,9 +530,7 @@ namespace banking_frontend.Admin
             string remarks = txtDecisionRemarks.Text.Trim();
             if (string.IsNullOrEmpty(remarks))
             {
-                pnlError.Visible = true;
-                litErrorMsg.Text = "Rejection remarks/reason must be provided in the text area.";
-                return;
+                remarks = "KYC documentation verification failed or incomplete. Rejected by administrator.";
             }
 
             string token = Session["Token"].ToString();
@@ -524,10 +539,10 @@ namespace banking_frontend.Admin
             var response = ApiClient.PostAsync<object, object>($"admin/requests/kyc/{appId}/reject", payload, token).GetAwaiter().GetResult();
             if (response.Success)
             {
-                pnlSuccess.Visible = true;
-                litSuccessMsg.Text = "KYC status successfully rejected.";
                 ClearSelection();
                 LoadPendingRequestsList();
+                pnlSuccess.Visible = true;
+                litSuccessMsg.Text = "KYC status successfully rejected.";
             }
             else
             {
@@ -550,10 +565,10 @@ namespace banking_frontend.Admin
             var response = ApiClient.PostAsync<object, object>($"admin/requests/account/{appId}/approve", new { }, token).GetAwaiter().GetResult();
             if (response.Success)
             {
-                pnlSuccess.Visible = true;
-                litSuccessMsg.Text = "Account opening application successfully approved, active bank account created and initial deposit credited.";
                 ClearSelection();
                 LoadPendingRequestsList();
+                pnlSuccess.Visible = true;
+                litSuccessMsg.Text = "Account opening application successfully approved, active bank account created and initial deposit credited.";
             }
             else
             {
@@ -574,9 +589,7 @@ namespace banking_frontend.Admin
             string remarks = txtDecisionRemarks.Text.Trim();
             if (string.IsNullOrEmpty(remarks))
             {
-                pnlError.Visible = true;
-                litErrorMsg.Text = "Rejection remarks/reason must be provided in the text area.";
-                return;
+                remarks = "Account opening criteria not met. Rejected by administrator.";
             }
 
             string token = Session["Token"].ToString();
@@ -585,10 +598,10 @@ namespace banking_frontend.Admin
             var response = ApiClient.PostAsync<object, object>($"admin/requests/account/{appId}/reject", payload, token).GetAwaiter().GetResult();
             if (response.Success)
             {
-                pnlSuccess.Visible = true;
-                litSuccessMsg.Text = "Account opening application successfully rejected.";
                 ClearSelection();
                 LoadPendingRequestsList();
+                pnlSuccess.Visible = true;
+                litSuccessMsg.Text = "Account opening application successfully rejected.";
             }
             else
             {

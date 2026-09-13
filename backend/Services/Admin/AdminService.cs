@@ -142,25 +142,35 @@ public class AdminService
         decimal todayTxVolume = Convert.ToDecimal(await cmdTxVolume.ExecuteScalarAsync() ?? 0.00m);
 
         // Section 3: Pending Action Center
-        var cmdKyc = new SqlCommand("SELECT COUNT(1) FROM Customers WHERE KYCStatus = 'Pending'", conn);
+        var cmdKyc = new SqlCommand("SELECT COUNT(1) FROM AccountOpeningApplications WHERE OverallStatus = 'UnderReview'", conn);
         int pendingKyc = (int)(await cmdKyc.ExecuteScalarAsync() ?? 0);
 
         var cmdPendingLoans = new SqlCommand("SELECT COUNT(1) FROM Loans WHERE Status = 'Applied'", conn);
         int pendingLoans = (int)(await cmdPendingLoans.ExecuteScalarAsync() ?? 0);
 
-        var cmdPendingCards = new SqlCommand("SELECT COUNT(1) FROM Cards WHERE Status = 'Active' AND CAST(IssuedDate AS DATE) = CAST(SYSUTCDATETIME() AS DATE)", conn);
+        var cmdPendingCards = new SqlCommand(
+            "SELECT COUNT(1) FROM Cards c WHERE c.Status = 'Active' AND c.CardType = 'Debit' AND CAST(c.IssuedDate AS DATE) = CAST(SYSUTCDATETIME() AS DATE) " +
+            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('ApproveCard', 'RejectCard', 'UnblockCard', 'ReplaceCard') AND al.EntityId = CAST(c.CardId AS VARCHAR(50)))", conn);
         int pendingCards = (int)(await cmdPendingCards.ExecuteScalarAsync() ?? 0);
 
-        var cmdCardReplacements = new SqlCommand("SELECT COUNT(1) FROM Cards WHERE Status = 'Replaced'", conn);
+        var cmdCardReplacements = new SqlCommand(
+            "SELECT COUNT(1) FROM Cards c WHERE c.Status = 'Replaced' " +
+            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('ReplaceCard', 'RejectReplacement') AND al.EntityId = CAST(c.CardId AS VARCHAR(50)))", conn);
         int pendingReplacements = (int)(await cmdCardReplacements.ExecuteScalarAsync() ?? 0);
 
-        var cmdCardUnblocks = new SqlCommand("SELECT COUNT(1) FROM Cards WHERE Status = 'Blocked'", conn);
+        var cmdCardUnblocks = new SqlCommand(
+            "SELECT COUNT(1) FROM Cards c WHERE c.Status = 'Blocked' AND (c.BlockedBy IS NULL OR c.BlockedBy = 'User' OR c.BlockedBy = 'AdminRequest') " +
+            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('UnblockCard', 'RejectUnblock') AND al.EntityId = CAST(c.CardId AS VARCHAR(50)))", conn);
         int pendingUnblocks = (int)(await cmdCardUnblocks.ExecuteScalarAsync() ?? 0);
 
-        var cmdAccountUnfreezes = new SqlCommand("SELECT COUNT(1) FROM Accounts WHERE Status = 'Frozen'", conn);
+        var cmdAccountUnfreezes = new SqlCommand(
+            "SELECT COUNT(1) FROM Accounts a WHERE a.Status = 'Frozen' " +
+            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Account' AND al.Action IN ('UnfreezeAccount', 'RejectUnfreeze') AND al.EntityId = CAST(a.AccountId AS VARCHAR(50)))", conn);
         int pendingUnfreezes = (int)(await cmdAccountUnfreezes.ExecuteScalarAsync() ?? 0);
 
-        var cmdAccountClosures = new SqlCommand("SELECT COUNT(1) FROM Accounts WHERE Status = 'Closed'", conn);
+        var cmdAccountClosures = new SqlCommand(
+            "SELECT COUNT(1) FROM Accounts a WHERE a.Status = 'Closed' " +
+            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Account' AND al.Action IN ('CloseAccount', 'RejectClosure') AND al.EntityId = CAST(a.AccountId AS VARCHAR(50)))", conn);
         int pendingClosures = (int)(await cmdAccountClosures.ExecuteScalarAsync() ?? 0);
 
         // Section 4: Business Summary
@@ -377,11 +387,12 @@ public class AdminService
             }
         }
 
-        // 3. Card Requests (Active cards issued today)
+        // 3. Card Requests (Active debit cards issued today that have not been approved/rejected yet)
         var cmdCards = new SqlCommand(
             "SELECT card.CardId, cust.CustomerNumber, cust.FirstName + ' ' + cust.LastName, card.CardNumberMasked, card.CardHolderName, card.ExpiryDate, card.DailyLimit, card.Status, card.IssuedDate, acc.AccountNumber " +
             "FROM Cards card JOIN Accounts acc ON card.AccountId = acc.AccountId JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
-            "WHERE card.Status = 'Active' AND CAST(card.IssuedDate AS DATE) = CAST(SYSUTCDATETIME() AS DATE)", conn);
+            "WHERE card.Status = 'Active' AND card.CardType = 'Debit' AND CAST(card.IssuedDate AS DATE) = CAST(SYSUTCDATETIME() AS DATE) " +
+            "  AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('ApproveCard', 'RejectCard', 'UnblockCard', 'ReplaceCard') AND al.EntityId = CAST(card.CardId AS VARCHAR(50)))", conn);
         using (var reader = await cmdCards.ExecuteReaderAsync())
         {
             while (await reader.ReadAsync())
@@ -416,9 +427,18 @@ public class AdminService
 
         // 4. Card Replacement Requests
         var cmdCardReplacements = new SqlCommand(
-            "SELECT card.CardId, cust.CustomerNumber, cust.FirstName + ' ' + cust.LastName, card.CardNumberMasked, card.CardHolderName, card.ExpiryDate, card.DailyLimit, card.Status, card.IssuedDate, acc.AccountNumber " +
-            "FROM Cards card JOIN Accounts acc ON card.AccountId = acc.AccountId JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
-            "WHERE card.Status = 'Replaced'", conn);
+            "SELECT card.CardId, " +
+            "COALESCE(cust.CustomerNumber, cust2.CustomerNumber, 'N/A') AS CustomerNumber, " +
+            "COALESCE(cust.FirstName + ' ' + cust.LastName, cust2.FirstName + ' ' + cust2.LastName, 'Customer') AS FullName, " +
+            "card.CardNumberMasked, card.CardHolderName, card.ExpiryDate, card.DailyLimit, card.Status, card.IssuedDate, " +
+            "COALESCE(acc.AccountNumber, 'CREDIT-FACILITY') AS AccountNumber " +
+            "FROM Cards card " +
+            "LEFT JOIN Accounts acc ON card.AccountId = acc.AccountId " +
+            "LEFT JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
+            "LEFT JOIN CreditFacilities cf ON card.FacilityId = cf.FacilityId " +
+            "LEFT JOIN Customers cust2 ON cf.CustomerId = cust2.CustomerId " +
+            "WHERE card.Status = 'Replaced' " +
+            "  AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('ReplaceCard', 'RejectReplacement') AND al.EntityId = CAST(card.CardId AS VARCHAR(50)))", conn);
         using (var reader = await cmdCardReplacements.ExecuteReaderAsync())
         {
             while (await reader.ReadAsync())
@@ -453,9 +473,18 @@ public class AdminService
         }
 
         var cmdCardUnblocks = new SqlCommand(
-            "SELECT card.CardId, cust.CustomerNumber, cust.FirstName + ' ' + cust.LastName, card.CardNumberMasked, card.CardHolderName, card.ExpiryDate, card.DailyLimit, card.Status, card.IssuedDate, acc.AccountNumber " +
-            "FROM Cards card JOIN Accounts acc ON card.AccountId = acc.AccountId JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
-            "WHERE card.Status = 'Blocked' AND (card.BlockedBy IS NULL OR card.BlockedBy = 'User' OR card.BlockedBy = 'AdminRequest')", conn);
+            "SELECT card.CardId, " +
+            "COALESCE(cust.CustomerNumber, cust2.CustomerNumber, 'N/A') AS CustomerNumber, " +
+            "COALESCE(cust.FirstName + ' ' + cust.LastName, cust2.FirstName + ' ' + cust2.LastName, 'Customer') AS FullName, " +
+            "card.CardNumberMasked, card.CardHolderName, card.ExpiryDate, card.DailyLimit, card.Status, card.IssuedDate, " +
+            "COALESCE(acc.AccountNumber, 'CREDIT-FACILITY') AS AccountNumber " +
+            "FROM Cards card " +
+            "LEFT JOIN Accounts acc ON card.AccountId = acc.AccountId " +
+            "LEFT JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
+            "LEFT JOIN CreditFacilities cf ON card.FacilityId = cf.FacilityId " +
+            "LEFT JOIN Customers cust2 ON cf.CustomerId = cust2.CustomerId " +
+            "WHERE card.Status = 'Blocked' AND (card.BlockedBy IS NULL OR card.BlockedBy = 'User' OR card.BlockedBy = 'AdminRequest') " +
+            "  AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('UnblockCard', 'RejectUnblock') AND al.EntityId = CAST(card.CardId AS VARCHAR(50)))", conn);
         using (var reader = await cmdCardUnblocks.ExecuteReaderAsync())
         {
             while (await reader.ReadAsync())
@@ -493,7 +522,8 @@ public class AdminService
         var cmdUnfreezes = new SqlCommand(
             "SELECT acc.AccountId, cust.CustomerNumber, cust.FirstName + ' ' + cust.LastName, acc.AccountNumber, acc.Balance, acc.Status, acc.AccountType, acc.MinimumBalance, acc.OpenedDate " +
             "FROM Accounts acc JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
-            "WHERE acc.Status = 'Frozen'", conn);
+            "WHERE acc.Status = 'Frozen' " +
+            "  AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Account' AND al.Action IN ('UnfreezeAccount', 'RejectUnfreeze') AND al.EntityId = CAST(acc.AccountId AS VARCHAR(50)))", conn);
         using (var reader = await cmdUnfreezes.ExecuteReaderAsync())
         {
             while (await reader.ReadAsync())
@@ -530,7 +560,8 @@ public class AdminService
         var cmdClosures = new SqlCommand(
             "SELECT acc.AccountId, cust.CustomerNumber, cust.FirstName + ' ' + cust.LastName, acc.AccountNumber, acc.Balance, acc.Status, acc.AccountType, acc.MinimumBalance, acc.OpenedDate " +
             "FROM Accounts acc JOIN Customers cust ON acc.CustomerId = cust.CustomerId " +
-            "WHERE acc.Status = 'Closed'", conn);
+            "WHERE acc.Status = 'Closed' " +
+            "  AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Account' AND al.Action IN ('CloseAccount', 'RejectClosure') AND al.EntityId = CAST(acc.AccountId AS VARCHAR(50)))", conn);
         using (var reader = await cmdClosures.ExecuteReaderAsync())
         {
             while (await reader.ReadAsync())
@@ -656,25 +687,21 @@ public class AdminService
 
         if (type == "KYC")
         {
-            var cmd = new SqlCommand("UPDATE Customers SET KYCStatus = 'Verified', UpdatedAt = SYSUTCDATETIME() WHERE CustomerId = @Id", conn);
-            cmd.Parameters.AddWithValue("@Id", id);
-            await cmd.ExecuteNonQueryAsync();
-
-            var auditCmd = new SqlCommand(
-                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
-                "VALUES ('Customer', 'ApproveKYC', 'Customer', @Id, 'Success', 'KYC approved by admin.', SYSUTCDATETIME())", conn);
-            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
-            await auditCmd.ExecuteNonQueryAsync();
-
-            await ServiceManager.Notification.SendNotificationToCustomerAsync(id, "System", "Your KYC verification request has been approved by the administrator.");
-            return new CardResult(true, "KYC verified successfully.");
+            var kycRes = await ApproveKycAsync(id);
+            if (!kycRes.Success && kycRes.Message != "KYC has already been approved.") return kycRes;
+            return await ApproveAccountAsync(id);
         }
         else if (type == "LOAN")
         {
             var result = await ServiceManager.Loan.ApproveLoanAsync(id);
             if (result.Success)
             {
-                await ServiceManager.Notification.SendNotificationToLoanAsync(id, "Loan", "Your loan application has been approved by the administrator.");
+                var auditCmd = new SqlCommand(
+                    "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                    "VALUES ('Loan', 'ApproveLoan', 'Loans', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+                auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+                auditCmd.Parameters.AddWithValue("@Details", $"Loan #{id} application approved by administrator.");
+                await auditCmd.ExecuteNonQueryAsync();
             }
             return new CardResult(result.Success, result.Message);
         }
@@ -695,28 +722,46 @@ public class AdminService
         }
         else if (type == "REPLACE")
         {
-            var checkCmd = new SqlCommand("SELECT AccountId, CardHolderName, PinHash, DailyLimit FROM Cards WHERE CardId = @Id", conn);
+            var checkCmd = new SqlCommand("SELECT CardId, AccountId, CardHolderName, PinHash, DailyLimit, CardType, CreditLimit, FacilityId FROM Cards WHERE CardId = @Id", conn);
             checkCmd.Parameters.AddWithValue("@Id", id);
-            int accId = 0;
+            int cardFoundId = 0;
+            int? accId = null;
             string holder = "Card Holder";
             string pin = "";
             decimal? limit = null;
+            string cardType = "Debit";
+            decimal creditLimit = 0;
+            int? facilityId = null;
 
             using (var reader = await checkCmd.ExecuteReaderAsync())
             {
                 if (await reader.ReadAsync())
                 {
-                    accId = reader.GetInt32(0);
-                    holder = reader.GetString(1);
-                    pin = reader.GetString(2);
-                    limit = reader.IsDBNull(3) ? (decimal?)null : reader.GetDecimal(3);
+                    cardFoundId = reader.GetInt32(0);
+                    accId = reader.IsDBNull(1) ? null : (int?)reader.GetInt32(1);
+                    holder = reader.GetString(2);
+                    pin = reader.GetString(3);
+                    limit = reader.IsDBNull(4) ? (decimal?)null : reader.GetDecimal(4);
+                    cardType = reader.IsDBNull(5) ? "Debit" : reader.GetString(5);
+                    creditLimit = reader.IsDBNull(6) ? 0m : reader.GetDecimal(6);
+                    facilityId = reader.IsDBNull(7) ? (int?)null : reader.GetInt32(7);
                 }
             }
 
-            if (accId == 0) return new CardResult(false, "Old card details not found.");
+            if (cardFoundId == 0) return new CardResult(false, "Old card details not found.");
+
+            string normalizedCardType = (cardType != null && cardType.StartsWith("Credit", StringComparison.OrdinalIgnoreCase)) ? "Credit" : "Debit";
 
             var rng = new Random();
-            var rawCardNum = "4" + rng.Next(1000, 9999) + rng.Next(1000, 9999) + rng.Next(1000, 9999) + rng.Next(1000, 9999);
+            string rawCardNum;
+            if (normalizedCardType == "Credit")
+            {
+                rawCardNum = "5" + rng.Next(1000, 9999) + rng.Next(1000, 9999) + rng.Next(1000, 9999) + rng.Next(1000, 9999);
+            }
+            else
+            {
+                rawCardNum = "4" + rng.Next(1000, 9999) + rng.Next(1000, 9999) + rng.Next(1000, 9999) + rng.Next(1000, 9999);
+            }
             var maskedCardNum = rawCardNum.Substring(0, 4) + "-xxxx-xxxx-" + rawCardNum.Substring(12, 4);
 
             var transaction = conn.BeginTransaction();
@@ -727,14 +772,17 @@ public class AdminService
                 await updateOld.ExecuteNonQueryAsync();
 
                 var insertNew = new SqlCommand(
-                    "INSERT INTO Cards (AccountId, CardNumberMasked, CardHolderName, ExpiryDate, PinHash, DailyLimit, Status, IssuedDate) " +
-                    "VALUES (@AccountId, @CardNumberMasked, @CardHolderName, @Expiry, @Pin, @Limit, 'Active', SYSUTCDATETIME())", conn, transaction);
-                insertNew.Parameters.AddWithValue("@AccountId", accId);
+                    "INSERT INTO Cards (AccountId, CardNumberMasked, CardHolderName, ExpiryDate, PinHash, DailyLimit, Status, IssuedDate, CardType, CreditLimit, OutstandingBalance, FacilityId) " +
+                    "VALUES (@AccountId, @CardNumberMasked, @CardHolderName, @Expiry, @Pin, @Limit, 'Active', SYSUTCDATETIME(), @CardType, @CreditLimit, 0, @FacilityId)", conn, transaction);
+                insertNew.Parameters.AddWithValue("@AccountId", (object?)accId ?? DBNull.Value);
                 insertNew.Parameters.AddWithValue("@CardNumberMasked", maskedCardNum);
                 insertNew.Parameters.AddWithValue("@CardHolderName", holder);
                 insertNew.Parameters.AddWithValue("@Expiry", DateTime.UtcNow.AddYears(5).Date);
                 insertNew.Parameters.AddWithValue("@Pin", pin);
                 insertNew.Parameters.AddWithValue("@Limit", (object?)limit ?? DBNull.Value);
+                insertNew.Parameters.AddWithValue("@CardType", normalizedCardType);
+                insertNew.Parameters.AddWithValue("@CreditLimit", creditLimit);
+                insertNew.Parameters.AddWithValue("@FacilityId", (object?)facilityId ?? DBNull.Value);
                 await insertNew.ExecuteNonQueryAsync();
 
                 await transaction.CommitAsync();
@@ -854,12 +902,6 @@ public class AdminService
 
             if (custId == 0) return new CardResult(false, "Application not found.");
 
-            // Update application status
-            var cmd = new SqlCommand(
-                "UPDATE CreditCardApplications SET Status = 'Approved', ApprovedDate = SYSUTCDATETIME() WHERE ApplicationId = @Id", conn);
-            cmd.Parameters.AddWithValue("@Id", id);
-            await cmd.ExecuteNonQueryAsync();
-
             // Fetch Customer Name to auto-bind as CardHolderName
             string holderName = "Cardholder";
             var nameCmd = new SqlCommand("SELECT FirstName + ' ' + LastName FROM Customers WHERE CustomerId = @CustomerId", conn);
@@ -871,9 +913,15 @@ public class AdminService
             var rnd = new Random();
             string genPin = rnd.Next(1000, 9999).ToString();
 
-            // Call CardService to issue approved credit card
+            // Call CardService to issue approved credit card FIRST
             var issueRes = await ServiceManager.Card.IssueApprovedCreditCardAsync(custId, facilityId, holderName, genPin);
             if (!issueRes.Success) return issueRes;
+
+            // Update application status
+            var cmd = new SqlCommand(
+                "UPDATE CreditCardApplications SET Status = 'Approved', ApprovedDate = SYSUTCDATETIME() WHERE ApplicationId = @Id", conn);
+            cmd.Parameters.AddWithValue("@Id", id);
+            await cmd.ExecuteNonQueryAsync();
 
             var auditCmd = new SqlCommand(
                 "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
@@ -902,26 +950,19 @@ public class AdminService
 
         if (type == "KYC")
         {
-            var cmd = new SqlCommand("UPDATE Customers SET KYCStatus = 'Rejected', UpdatedAt = SYSUTCDATETIME() WHERE CustomerId = @Id", conn);
-            cmd.Parameters.AddWithValue("@Id", id);
-            await cmd.ExecuteNonQueryAsync();
-
-            var auditCmd = new SqlCommand(
-                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
-                "VALUES ('Customer', 'RejectKYC', 'Customer', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
-            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
-            auditCmd.Parameters.AddWithValue("@Details", $"KYC rejected by admin: {reason}");
-            await auditCmd.ExecuteNonQueryAsync();
-
-            await ServiceManager.Notification.SendNotificationToCustomerAsync(id, "System", $"Your KYC verification request has been rejected. Reason: {reason}");
-            return new CardResult(true, "KYC request rejected.");
+            return await RejectKycAsync(id, reason);
         }
         else if (type == "LOAN")
         {
             var result = await ServiceManager.Loan.RejectLoanAsync(id, reason);
             if (result.Success)
             {
-                await ServiceManager.Notification.SendNotificationToLoanAsync(id, "Loan", $"Your loan application has been rejected. Reason: {reason}");
+                var auditCmd = new SqlCommand(
+                    "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                    "VALUES ('Loan', 'RejectLoan', 'Loans', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+                auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+                auditCmd.Parameters.AddWithValue("@Details", $"Loan #{id} application rejected by administrator: {reason}");
+                await auditCmd.ExecuteNonQueryAsync();
             }
             return new CardResult(result.Success, result.Message);
         }
@@ -932,9 +973,16 @@ public class AdminService
             var accIdObj = await accCmd.ExecuteScalarAsync();
             int? accId = accIdObj != null ? Convert.ToInt32(accIdObj) : null;
 
-            var cmd = new SqlCommand("DELETE FROM Cards WHERE CardId = @Id", conn);
+            var cmd = new SqlCommand("UPDATE Cards SET Status = 'Blocked', BlockedBy = 'Admin' WHERE CardId = @Id", conn);
             cmd.Parameters.AddWithValue("@Id", id);
             await cmd.ExecuteNonQueryAsync();
+
+            var auditCmd = new SqlCommand(
+                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                "VALUES ('Cards', 'RejectCard', 'Cards', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+            auditCmd.Parameters.AddWithValue("@Details", $"Card provision rejected by admin: {reason}");
+            await auditCmd.ExecuteNonQueryAsync();
 
             if (accId.HasValue)
             {
@@ -948,6 +996,13 @@ public class AdminService
             cmd.Parameters.AddWithValue("@Id", id);
             await cmd.ExecuteNonQueryAsync();
 
+            var auditCmd = new SqlCommand(
+                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                "VALUES ('Cards', 'RejectReplacement', 'Cards', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+            auditCmd.Parameters.AddWithValue("@Details", $"Card replacement rejected by admin: {reason}");
+            await auditCmd.ExecuteNonQueryAsync();
+
             await ServiceManager.Notification.SendNotificationToCardAsync(id, "Card", $"Your card replacement request has been rejected. Reason: {reason}");
             return new CardResult(true, "Replacement request rejected; card remains active.");
         }
@@ -957,16 +1012,41 @@ public class AdminService
             cmd.Parameters.AddWithValue("@Id", id);
             await cmd.ExecuteNonQueryAsync();
 
+            var auditCmd = new SqlCommand(
+                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                "VALUES ('Cards', 'RejectUnblock', 'Cards', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+            auditCmd.Parameters.AddWithValue("@Details", $"Card unblock rejected by admin: {reason}");
+            await auditCmd.ExecuteNonQueryAsync();
+
             await ServiceManager.Notification.SendNotificationToCardAsync(id, "Card", $"Your card unblock request has been rejected. Reason: {reason}");
             return new CardResult(true, "Unblock request rejected; card remains blocked.");
         }
         else if (type == "UNFREEZE")
         {
+            var auditCmd = new SqlCommand(
+                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                "VALUES ('Account', 'RejectUnfreeze', 'Account', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+            auditCmd.Parameters.AddWithValue("@Details", $"Account unfreeze rejected by admin: {reason}");
+            await auditCmd.ExecuteNonQueryAsync();
+
             await ServiceManager.Notification.SendNotificationToAccountAsync(id, "Account", $"Your account unfreeze request has been rejected. Reason: {reason}");
             return new CardResult(true, "Unfreeze request rejected; account remains frozen.");
         }
         else if (type == "CLOSE")
         {
+            var cmd = new SqlCommand("UPDATE Accounts SET Status = 'Active', ClosedDate = NULL WHERE AccountId = @Id", conn);
+            cmd.Parameters.AddWithValue("@Id", id);
+            await cmd.ExecuteNonQueryAsync();
+
+            var auditCmd = new SqlCommand(
+                "INSERT INTO AuditLogs (Module, Action, EntityName, EntityId, Status, Details, Timestamp) " +
+                "VALUES ('Account', 'RejectClosure', 'Account', @Id, 'Success', @Details, SYSUTCDATETIME())", conn);
+            auditCmd.Parameters.AddWithValue("@Id", id.ToString());
+            auditCmd.Parameters.AddWithValue("@Details", $"Account closure rejected by admin: {reason}");
+            await auditCmd.ExecuteNonQueryAsync();
+
             await ServiceManager.Notification.SendNotificationToAccountAsync(id, "Account", $"Your account closure request has been rejected. Reason: {reason}");
             return new CardResult(true, "Closure request rejected; account restored to active.");
         }

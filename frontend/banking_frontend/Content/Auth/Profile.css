@@ -1,4 +1,4 @@
-﻿.profile-overview-card {
+.profile-overview-card {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     backdrop-filter: blur(12px);
@@ -185,3 +185,28 @@
         border: none;
         box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
+
+.btn-action-primary-custom {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    font-weight: 500 !important;
+    font-size: 0.88rem !important;
+    padding: 8px 16px !important;
+    border-radius: 6px !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    text-decoration: none !important;
+    line-height: 1.4 !important;
+}
+
+.btn-action-primary-custom:hover {
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+}
+

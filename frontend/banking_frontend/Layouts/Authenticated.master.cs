@@ -166,6 +166,9 @@ namespace banking_frontend.Layouts
             {
                 foreach (var acc in accountsRes.Data)
                 {
+                    // Exclude closed accounts from the navbar account selector
+                    if (acc.Status == "Closed") continue;
+
                     string text = $"{acc.AccountNumber} - {acc.AccountType} (\u20B9{acc.Balance:N2})";
                     string val = acc.AccountId.ToString();
                     ddlActiveAccount.Items.Add(new ListItem(text, val));

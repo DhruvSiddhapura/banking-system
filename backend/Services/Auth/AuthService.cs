@@ -394,37 +394,36 @@ public class AuthService
         var newHash = PasswordHasher.HashPassword(newPassword);
 
         // Update password and revoke all sessions (Rule 15.2 Invalidation)
-        var transaction = conn.BeginTransaction();
+        using (var transaction = conn.BeginTransaction())
+        {
+            try
+            {
+                var updateCmd = new SqlCommand("UPDATE Users SET PasswordHash = @Hash, UpdatedAt = SYSUTCDATETIME() WHERE UserId = @UserId", conn, transaction);
+                updateCmd.Parameters.AddWithValue("@Hash", newHash);
+                updateCmd.Parameters.AddWithValue("@UserId", userId);
+                await updateCmd.ExecuteNonQueryAsync();
+
+                var revokeCmd = new SqlCommand("UPDATE UserSessions SET IsRevoked = 1 WHERE UserId = @UserId", conn, transaction);
+                revokeCmd.Parameters.AddWithValue("@UserId", userId);
+                await revokeCmd.ExecuteNonQueryAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new AuthResult(false, "Failed to change password: " + ex.Message);
+            }
+        }
+
+        // Send Notification to User safely without blocking core action
         try
         {
-            var updateCmd = new SqlCommand("UPDATE Users SET PasswordHash = @Hash, UpdatedAt = SYSUTCDATETIME() WHERE UserId = @UserId", conn, transaction);
-            updateCmd.Parameters.AddWithValue("@Hash", newHash);
-            updateCmd.Parameters.AddWithValue("@UserId", userId);
-            await updateCmd.ExecuteNonQueryAsync();
-
-            var revokeCmd = new SqlCommand("UPDATE UserSessions SET IsRevoked = 1 WHERE UserId = @UserId", conn, transaction);
-            revokeCmd.Parameters.AddWithValue("@UserId", userId);
-            await revokeCmd.ExecuteNonQueryAsync();
-
-            await transaction.CommitAsync();
-
-            // Send Notification to Customer if user is a customer
-            var custCmd = new SqlCommand("SELECT CustomerId FROM Customers WHERE UserId = @UserId", conn);
-            custCmd.Parameters.AddWithValue("@UserId", userId);
-            var custIdObj = await custCmd.ExecuteScalarAsync();
-            if (custIdObj != null)
-            {
-                int customerId = Convert.ToInt32(custIdObj);
-                await ServiceManager.Notification.SendNotificationToCustomerAsync(customerId, "Profile", "Your profile login password has been successfully updated.");
-            }
-
-            return new AuthResult(true, "Password changed successfully. All sessions revoked.");
+            await ServiceManager.Notification.SendNotificationAsync(userId, "Profile", "Your profile login password has been successfully updated.");
         }
-        catch (Exception ex)
-        {
-            await transaction.RollbackAsync();
-            return new AuthResult(false, "Failed to change password: " + ex.Message);
-        }
+        catch { }
+
+        return new AuthResult(true, "Password changed successfully. All sessions revoked.");
     }
 
     public async Task<AuthResult> ForgotPasswordAsync(string email)

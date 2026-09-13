@@ -6,14 +6,16 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="CustomerContent" runat="server">
-    <!-- 1. Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-        <div>
-            <h1 style="font-size: 2rem; background: linear-gradient(135deg, var(--text-primary) 60%, var(--text-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.25rem;">My Accounts</h1>
-            <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage and review all of your bank accounts.</p>
-        </div>
-        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-            <asp:Button ID="btnShowOpenAccountModal" runat="server" Text="Open New Account" CssClass="btn-auth-submit" style="padding: 10px 20px; font-size: 0.88rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" OnClick="btnShowOpenAccountModal_Click" />
+    <asp:UpdatePanel ID="updAccountsWorkspace" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <!-- 1. Page Header -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                <div>
+                    <h1 style="font-size: 2rem; background: linear-gradient(135deg, var(--text-primary) 60%, var(--text-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.25rem;">My Accounts</h1>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage and review all of your bank accounts.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <asp:Button ID="btnShowOpenAccountModal" runat="server" Text="Open New Account" CssClass="btn-auth-submit no-loader" data-no-loader="true" style="padding: 10px 20px; font-size: 0.88rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClientClick="openNewAccountModal(); return false;" OnClick="btnShowOpenAccountModal_Click" />
             <div class="counter-badges-row">
                 <asp:Panel ID="pnlPendingRequestPill" runat="server" Visible="false" class="counter-pill" style="border-color: rgba(245, 158, 11, 0.2); background: rgba(245, 158, 11, 0.05); color: var(--accent-warning); display: inline-flex; align-items: center;">
                     <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-warning); margin-right: 6px;"></i>
@@ -61,14 +63,17 @@
     <div class="accounts-grid">
         <asp:Repeater ID="rptAccounts" runat="server" OnItemCommand="rptAccounts_ItemCommand">
             <ItemTemplate>
-                <div class='<%# Eval("IsActiveContext").ToString() == "True" ? "account-card-custom active-card" : "account-card-custom" %>'>
+                <div class='<%# "account-card-custom " + (Eval("IsActiveContext").ToString() == "True" ? "active-card " : "") + (Eval("Status").ToString() == "Closed" ? "closed-card " : "") + (Eval("Status").ToString() == "Frozen" ? "frozen-card " : "") %>'>
                     <div>
                         <div class="card-header-flex">
-                            <div>
+                            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
                                 <span class='<%# "account-type-badge badge-" + Eval("DisplayType").ToString().ToLower() %>'>
                                     <%# Eval("DisplayType") %>
                                 </span>
-                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                                <span class='<%# "account-type-badge " + (Eval("Status").ToString() == "Frozen" ? "badge-frozen" : (Eval("Status").ToString() == "Closed" ? "badge-closed" : "badge-fd")) %>' style='<%# Eval("Status").ToString() == "Active" ? "display:none;" : "" %>'>
+                                    <%# Eval("Status") %>
+                                </span>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; width: 100%;">
                                     Ref: <%# Eval("DisplayId") %>
                                 </div>
                             </div>
@@ -318,7 +323,7 @@
                                 <asp:TextBox ID="txtOpAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 500"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvOpAmount" runat="server" ControlToValidate="txtOpAmount" ErrorMessage="Amount is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="QuickOpGroup" />
-                            <asp:RangeValidator ID="rvOpAmount" runat="server" ControlToValidate="txtOpAmount" MinimumValue="1" MaximumValue="10000000" Type="Double" ErrorMessage="Amount must be between 1 and 10,000,000." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="QuickOpGroup" />
+                            <asp:RangeValidator ID="rvOpAmount" runat="server" ControlToValidate="txtOpAmount" MinimumValue="1" MaximumValue="250000" Type="Double" ErrorMessage="Amount must be between &#8377;1 and &#8377;1,00,000 for Savings (&#8377;2,50,000 for Current)." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="QuickOpGroup" />
                         </div>
 
                         <div class="form-group-custom" style="margin-bottom: 0;">
@@ -355,60 +360,22 @@
                         <!-- Main Buttons -->
                         <div style="display: flex; gap: 0.75rem;">
                             <asp:Button ID="btnViewLedger" runat="server" Text="View Ledger" CssClass="btn-auth-submit" OnClick="btnViewLedger_Click" style="padding: 10px; flex: 1; margin-top: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" />
-                            <asp:Button ID="btnDownloadDetails" runat="server" Text="Download Info" CssClass="btn-activate-account" OnClick="btnDownloadDetails_Click" style="padding: 10px; flex: 1;" />
-                            <asp:Button ID="btnDownloadAccStatement" runat="server" Text="Download CSV" CssClass="btn-activate-account" OnClick="btnDownloadAccStatement_Click" style="padding: 10px; flex: 1;" />
+                            <asp:Button ID="btnDownloadAccStatement" runat="server" Text="Download CSV" CssClass="btn-activate-account no-loader" data-no-loader="true" OnClick="btnDownloadAccStatement_Click" style="padding: 10px; flex: 1;" />
                         </div>
 
                         <!-- Danger Zone Buttons -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                            <asp:Button ID="btnRequestFreeze" runat="server" Text="Freeze Account" CssClass="btn-auth-submit" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--accent-warning); padding: 10px; margin-top: 0;" OnClick="btnRequestFreeze_Click" />
-                            <asp:Button ID="btnCloseAccount" runat="server" Text="Close Account" CssClass="btn-auth-submit" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-danger); padding: 10px; margin-top: 0;" OnClick="btnCloseAccount_Click" />
+                        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                <asp:Button ID="btnRequestFreeze" runat="server" Text="Freeze Account" CssClass="btn-auth-submit" CausesValidation="false" formnovalidate="formnovalidate" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--accent-warning); padding: 10px; margin-top: 0;" OnClick="btnRequestFreeze_Click" />
+                                <asp:Button ID="btnCloseAccount" runat="server" Text="Close Account" CssClass="btn-auth-submit" CausesValidation="false" formnovalidate="formnovalidate" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-danger); padding: 10px; margin-top: 0;" OnClick="btnCloseAccount_Click" />
+                            </div>
+                            <asp:Label ID="lblDangerZoneError" runat="server" CssClass="error-message" Visible="false" style="display:block; margin-top: 0.35rem;"></asp:Label>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </asp:PlaceHolder>
-
-    <!-- Request Open Account Modal Dialogue Box -->
-    <asp:Panel ID="pnlOpenAccountModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
-            <!-- Close Button -->
-            <asp:LinkButton ID="btnCloseOpenAccountModal" runat="server" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; text-decoration: none;" OnClick="btnCancelOpenAccount_Click">
-                <i class="fa-solid fa-xmark"></i>
-            </asp:LinkButton>
-
-            <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-folder-plus" style="color: var(--accent-primary);"></i>
-                <span>Open a New Yield Account</span>
-            </h3>
-            <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.5rem 0 1.25rem; border-radius: 2px;" />
-
-            <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
-                <div class="form-group-custom" style="margin-bottom: 0;">
-                    <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Account Class Type</label>
-                    <div class="input-group-custom">
-                        <i class="fa-solid fa-list-check input-icon"></i>
-                        <uc:DropDown ID="ddlNewAccType" runat="server" />
-                    </div>
-                </div>
-                <div class="form-group-custom" style="margin-bottom: 0;">
-                    <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Initial Funding Deposit (USD)</label>
-                    <div class="input-group-custom">
-                        <i class="fa-solid fa-dollar-sign input-icon"></i>
-                        <asp:TextBox ID="txtNewAccDeposit" runat="server" CssClass="form-control-custom" placeholder="e.g. 100"></asp:TextBox>
-                    </div>
-                    <asp:RequiredFieldValidator ID="rfvNewAccDeposit" runat="server" ControlToValidate="txtNewAccDeposit" ErrorMessage="Initial deposit amount is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="OpenAccGroup" />
-                    <asp:RangeValidator ID="rvNewAccDeposit" runat="server" ControlToValidate="txtNewAccDeposit" MinimumValue="1" MaximumValue="100000000" Type="Double" ErrorMessage="Please enter a valid deposit amount." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="OpenAccGroup" />
-                </div>
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
-                <asp:Button ID="btnCancelOpenAccount" runat="server" Text="Cancel" CssClass="btn-secondary-custom" style="padding: 10px 20px; font-size: 0.85rem;" OnClick="btnCancelOpenAccount_Click" />
-                <asp:Button ID="btnOpenNewAccount" runat="server" Text="Create Account Securely" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" ValidationGroup="OpenAccGroup" formnovalidate="formnovalidate" OnClick="btnOpenNewAccount_Click" />
-            </div>
-        </div>
-    </asp:Panel>
 
     <!-- 12. Information Panel -->
     <div style="margin-top: 2rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; border-radius: 12px; font-size: 0.92rem; color: var(--text-secondary);">
@@ -419,7 +386,6 @@
             <li>Fixed Deposit portfolios can be opened directly on the Fixed Deposit panel. Need a secondary deposit context? Open a checking or savings account above.</li>
         </ul>
     </div>
-
     <!-- Nominee Registration Modal Dialogue Box -->
     <asp:Panel ID="pnlNomineeModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
         <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
@@ -457,7 +423,87 @@
             </div>
         </div>
     </asp:Panel>
+        </ContentTemplate>
+        <Triggers>
+            <asp:PostBackTrigger ControlID="btnDownloadAccStatement" />
+        </Triggers>
+    </asp:UpdatePanel>
+
+    <!-- Request Open Account Modal Dialogue Box -->
+    <asp:Panel ID="pnlOpenAccountModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
+            <asp:UpdatePanel ID="updOpenAccountModal" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <!-- Close Button -->
+                    <button type="button" class="no-loader" data-no-loader="true" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeNewAccountModal();">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                    <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-folder-plus" style="color: var(--accent-primary);"></i>
+                        <span>Open a New Yield Account</span>
+                    </h3>
+                    <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.5rem 0 1.25rem; border-radius: 2px;" />
+
+                    <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
+                        <div class="form-group-custom" style="margin-bottom: 0;">
+                            <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Account Class Type</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-list-check input-icon"></i>
+                                <uc:DropDown ID="ddlNewAccType" runat="server" />
+                            </div>
+                        </div>
+                        <div class="form-group-custom" style="margin-bottom: 0;">
+                            <label style="font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Initial Funding Deposit (&#8377;)</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-indian-rupee-sign input-icon"></i>
+                                <asp:TextBox ID="txtNewAccDeposit" runat="server" CssClass="form-control-custom" placeholder="e.g. 100.00"></asp:TextBox>
+                            </div>
+                            <asp:Label ID="lblNewAccDepositError" runat="server" CssClass="error-message" Visible="false" style="display:block; margin-top:0.35rem;"></asp:Label>
+                            <asp:RequiredFieldValidator ID="rfvNewAccDeposit" runat="server" ControlToValidate="txtNewAccDeposit" ErrorMessage="Initial deposit amount is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="OpenAccGroup" />
+                            <asp:RangeValidator ID="rvNewAccDeposit" runat="server" ControlToValidate="txtNewAccDeposit" MinimumValue="1" MaximumValue="10000000" Type="Double" ErrorMessage="Please enter a valid deposit amount." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="OpenAccGroup" />
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
+                        <button type="button" class="btn-secondary-custom no-loader" data-no-loader="true" style="padding: 10px 20px; font-size: 0.85rem; cursor: pointer;" onclick="closeNewAccountModal();">Cancel</button>
+                        <asp:Button ID="btnOpenNewAccount" runat="server" Text="Create Account Securely" CssClass="btn-auth-submit no-loader" ClientIDMode="Static" data-no-loader="true" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; cursor: pointer;" ValidationGroup="OpenAccGroup" formnovalidate="formnovalidate" OnClick="btnOpenNewAccount_Click" />
+                    </div>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </div>
+    </asp:Panel>
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
+    <script type="text/javascript">
+        function openNewAccountModal() {
+            if (typeof Page_BlockSubmit !== 'undefined') {
+                Page_BlockSubmit = false;
+            }
+            var modal = document.getElementById('pnlOpenAccountModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+            var dep = document.getElementById('<%= txtNewAccDeposit.ClientID %>');
+            if (dep) dep.value = '';
+            var err = document.getElementById('<%= lblNewAccDepositError.ClientID %>');
+            if (err) {
+                err.style.display = 'none';
+                err.innerText = '';
+            }
+            if (typeof hideGlobalLoader === 'function') {
+                hideGlobalLoader();
+            }
+            return false;
+        }
+
+        function closeNewAccountModal() {
+            var modal = document.getElementById('pnlOpenAccountModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            return false;
+        }
+    </script>
 </asp:Content>

@@ -24,6 +24,64 @@ window.addEventListener('load', function () {
 
 // Intercept form submissions to show loader
 document.addEventListener('submit', function (e) {
+    var submitter = e.submitter || document.activeElement;
+    var targetEl = document.querySelector('[name="__EVENTTARGET"]');
+    var target = targetEl ? targetEl.value : '';
+
+    var isNoLoader = false;
+    if (submitter) {
+        if (submitter.getAttribute('data-no-loader') === 'true' || 
+            submitter.classList.contains('no-loader') || 
+            (submitter.closest && submitter.closest('.no-loader, [data-no-loader="true"]'))) {
+            isNoLoader = true;
+        }
+        if (submitter.id && (
+            submitter.id.indexOf('btnShowOpenAccountModal') !== -1 || 
+            submitter.id.indexOf('btnOpenNewAccount') !== -1 || 
+            submitter.id.indexOf('btnCloseOpenAccountModal') !== -1 || 
+            submitter.id.indexOf('btnCancelOpenAccount') !== -1 || 
+            submitter.id.indexOf('btnOpenNomineeModal') !== -1 || 
+            submitter.id.indexOf('btnCloseNomineeModal') !== -1 || 
+            submitter.id.indexOf('btnCancelNominee') !== -1 || 
+            submitter.id.indexOf('btnSubmitNominee') !== -1 || 
+            submitter.id.indexOf('btnOpenAddModal') !== -1 || 
+            submitter.id.indexOf('btnCloseAddModal') !== -1 || 
+            submitter.id.indexOf('btnVerifyAccount') !== -1 || 
+            submitter.id.indexOf('txtAddIFSC') !== -1 || 
+            submitter.id.indexOf('btnUpdatePassword') !== -1 || 
+            submitter.id.indexOf('btnUpdatePin') !== -1 ||
+            submitter.id.indexOf('txtOldPin') !== -1 || 
+            submitter.id.indexOf('txtNewPin') !== -1 || 
+            submitter.id.indexOf('txtConfirmPin') !== -1 ||
+            submitter.id.indexOf('btnApplyFilters') !== -1 ||
+            submitter.id.indexOf('btnClearFilters') !== -1 ||
+            submitter.id.indexOf('btnDownloadStatement') !== -1 ||
+            submitter.id.indexOf('btnGenerateStatement') !== -1
+        )) {
+            isNoLoader = true;
+        }
+    }
+    if (target && (
+        target.indexOf('btnShowOpenAccountModal') !== -1 || 
+        target.indexOf('btnOpenNewAccount') !== -1 || 
+        target.indexOf('btnCloseOpenAccountModal') !== -1 || 
+        target.indexOf('btnCancelOpenAccount') !== -1 || 
+        target.indexOf('btnOpenNomineeModal') !== -1 || 
+        target.indexOf('btnCloseNomineeModal') !== -1 || 
+        target.indexOf('btnCancelNominee') !== -1 || 
+        target.indexOf('btnSubmitNominee') !== -1 ||
+        target.indexOf('btnApplyFilters') !== -1 ||
+        target.indexOf('btnClearFilters') !== -1 ||
+        target.indexOf('btnDownloadStatement') !== -1 ||
+        target.indexOf('btnGenerateStatement') !== -1
+    )) {
+        isNoLoader = true;
+    }
+
+    if (isNoLoader) {
+        return;
+    }
+
     // If the event wasn't prevented, show the loading screen
     if (!e.defaultPrevented) {
         showGlobalLoader();
@@ -34,7 +92,41 @@ document.addEventListener('submit', function (e) {
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Sys !== 'undefined' && typeof Sys.WebForms !== 'undefined') {
         var prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_beginRequest(function () {
+        prm.add_beginRequest(function (sender, args) {
+            var el = args ? args.get_postBackElement() : null;
+            var isNoLoader = false;
+            if (el) {
+                if (el.getAttribute('data-no-loader') === 'true' || 
+                    el.classList.contains('no-loader') || 
+                    (el.closest && el.closest('.no-loader, [data-no-loader="true"]'))) {
+                    isNoLoader = true;
+                }
+                if (el.id && (
+                    el.id.indexOf('btnShowOpenAccountModal') !== -1 || 
+                    el.id.indexOf('btnOpenNewAccount') !== -1 || 
+                    el.id.indexOf('btnCloseOpenAccountModal') !== -1 || 
+                    el.id.indexOf('btnCancelOpenAccount') !== -1 || 
+                    el.id.indexOf('btnOpenNomineeModal') !== -1 || 
+                    el.id.indexOf('btnCloseNomineeModal') !== -1 || 
+                    el.id.indexOf('btnCancelNominee') !== -1 || 
+                    el.id.indexOf('btnSubmitNominee') !== -1 || 
+                    el.id.indexOf('btnOpenAddModal') !== -1 || 
+                    el.id.indexOf('btnCloseAddModal') !== -1 || 
+                    el.id.indexOf('btnVerifyAccount') !== -1 || 
+                    el.id.indexOf('txtAddIFSC') !== -1 || 
+                    el.id.indexOf('btnUpdatePassword') !== -1 || 
+                    el.id.indexOf('btnUpdatePin') !== -1 ||
+                    el.id.indexOf('btnApplyFilters') !== -1 ||
+                    el.id.indexOf('btnClearFilters') !== -1 ||
+                    el.id.indexOf('btnDownloadStatement') !== -1 ||
+                    el.id.indexOf('btnGenerateStatement') !== -1
+                )) {
+                    isNoLoader = true;
+                }
+            }
+            if (isNoLoader) {
+                return;
+            }
             showGlobalLoader();
         });
         prm.add_endRequest(function () {
@@ -139,7 +231,7 @@ function startSessionTimer() {
             sessionStorage.removeItem('token_remaining_seconds');
             sessionStorage.removeItem('token_timer_set_at');
             alert("Session expired due to inactivity. Redirecting to Login.");
-            window.location.href = (window.appRootPath || "/") + "Auth/Login.aspx?reason=timeout";
+            window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
             return;
         }
 
@@ -154,7 +246,7 @@ function startSessionTimer() {
             sessionStorage.removeItem('token_remaining_seconds');
             sessionStorage.removeItem('token_timer_set_at');
             alert("Session expired due to inactivity. Redirecting to Login.");
-            window.location.href = (window.appRootPath || "/") + "Auth/Login.aspx?reason=timeout";
+            window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
             return;
         }
 
@@ -163,7 +255,7 @@ function startSessionTimer() {
             isRefreshing = true;
             console.log("Active user session. Token expiring in less than 2 minutes. Triggering silent refresh...");
             
-            var refreshUrl = (window.appRootPath || "/") + 'Auth/RefreshSession.ashx';
+            var refreshUrl = (window.appRootPath || "/") + 'Pages/Auth/RefreshSession.ashx';
             fetch(refreshUrl)
                 .then(function(res) {
                     if (res.status === 401) {
@@ -172,7 +264,7 @@ function startSessionTimer() {
                         sessionStorage.removeItem('token_remaining_seconds');
                         sessionStorage.removeItem('token_timer_set_at');
                         alert("Your secure session has expired. Redirecting to Login.");
-                        window.location.href = (window.appRootPath || "/") + "Auth/Login.aspx?reason=timeout";
+                        window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
                         return null;
                     }
                     return res.json();

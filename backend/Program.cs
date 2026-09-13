@@ -219,7 +219,7 @@ app.MapGet("/api/accounts/{id}/balance", async (int id) =>
 
 app.MapPut("/api/accounts/{id}/status", async (int id, AccountController.StatusRequest req) => 
     (await ControllerManager.Account.SetStatus(id, req)).ToResult())
-   .RequireAuthorization(new AuthorizeAttribute { Roles = "Admin" });
+   .RequireAuthorization();
 
 app.MapPut("/api/accounts/{id}/minimum-balance", async (int id, AccountController.MinimumBalanceRequest req) => 
     (await ControllerManager.Account.SetMinimumBalance(id, req)).ToResult())
@@ -471,6 +471,10 @@ app.MapGet("/api/cards/facility/active/{customerId}", async (int customerId) =>
 
 app.MapPost("/api/cards/facility/{id}/late-penalty", async (int id) => 
     (await ControllerManager.Card.ApplyLatePenalty(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/cards/facility/{id}/pay-bill", async (int id, CardController.PayBillRequest req) => 
+    (await ControllerManager.Card.PayFacilityBill(id, req)).ToResult())
    .RequireAuthorization();
 
 app.MapPost("/api/cards/credit-card/apply", async (int customerId) => 

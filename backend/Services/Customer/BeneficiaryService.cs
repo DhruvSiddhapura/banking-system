@@ -129,7 +129,7 @@ public class BeneficiaryService
         await conn!.OpenAsync();
 
         var cmd = new SqlCommand(
-            "SELECT b.BeneficiaryId, b.Nickname, b.BeneficiaryType, b.BankName, b.IFSCCode, b.IsActive, a.AccountNumber, c.FirstName + ' ' + c.LastName AS BeneficiaryName " +
+            "SELECT b.BeneficiaryId, b.Nickname, b.BeneficiaryType, b.BankName, b.IFSCCode, b.IsActive, a.AccountNumber, c.FirstName + ' ' + c.LastName AS BeneficiaryName, b.CreatedAt " +
             "FROM Beneficiaries b " +
             "JOIN Accounts a ON b.BeneficiaryAccountId = a.AccountId " +
             "JOIN Customers c ON a.CustomerId = c.CustomerId " +
@@ -150,7 +150,8 @@ public class BeneficiaryService
                     IFSCCode = reader.IsDBNull(4) ? null : reader.GetString(4),
                     IsActive = reader.GetBoolean(5),
                     AccountNumber = reader.GetString(6),
-                    BeneficiaryName = reader.GetString(7)
+                    BeneficiaryName = reader.GetString(7),
+                    CreatedAt = reader.IsDBNull(8) ? (DateTime?)null : reader.GetDateTime(8)
                 });
             }
         }

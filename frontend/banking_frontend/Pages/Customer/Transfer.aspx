@@ -23,14 +23,13 @@
                 </div>
             </div>
 
-            <!-- Warnings for FD Accounts -->
+            <!-- Warnings for FD / Locked / Inactive Accounts -->
             <asp:Panel ID="pnlLockedWarning" runat="server" Visible="false" CssClass="alert-custom alert-custom-danger"
                 style="margin-bottom: 1.5rem;">
                 <i class="fa-solid fa-circle-exclamation" style="font-size: 1.25rem;"></i>
                 <div>
                     <h4 style="font-weight: 600; margin-bottom: 2px;">Transactions Blocked</h4>
-                    <span>Transactions are prohibited on Fixed Deposit profiles. Please select a Savings or Checking
-                        account using the top account selector to transfer funds.</span>
+                    <span><asp:Literal ID="litLockedWarningText" runat="server">Transactions are prohibited on Fixed Deposit profiles. Please select a Savings or Checking account using the top account selector to transfer funds.</asp:Literal></span>
                 </div>
             </asp:Panel>
 
@@ -128,6 +127,7 @@
                                         <i class="fa-regular fa-user input-icon"></i>
                                         <uc:DropDown ID="ddlBeneficiary" runat="server" />
                                     </div>
+                                    <span id="errNetBeneficiary" class="error-message" style="display:none;">Please select a registered beneficiary.</span>
                                     <div
                                         style="margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
                                         <span class="p2p-limit-tag" style="margin-top: 0;">Don't see your
@@ -155,6 +155,7 @@
                                                 ClientIDMode="Static" onkeyup="updateRecipientCardAndValidation();">
                                             </asp:TextBox>
                                         </div>
+                                        <span id="errNetDestAccount" class="error-message" style="display:none;">Please enter recipient account number.</span>
                                     </div>
                                     <div class="form-group-custom" style="margin-bottom: 0;">
                                         <label class="form-label-custom"
@@ -167,6 +168,7 @@
                                                 ClientIDMode="Static" onpaste="return false;"
                                                 onkeyup="updateRecipientCardAndValidation();"></asp:TextBox>
                                         </div>
+                                        <span id="errNetDestAccountConfirm" class="error-message" style="display:none;">Recipient Account Number and confirmation do not match.</span>
                                     </div>
                                 </div>
                                 <div class="form-row" style="margin-bottom: 0;">
@@ -181,6 +183,7 @@
                                             style="opacity: 0.7; cursor: not-allowed; background: rgba(255, 255, 255, 0.02);">
                                         </asp:TextBox>
                                     </div>
+                                    <span id="errNetDestName" class="error-message" style="display:none;">Recipient account verification has failed or is in progress. Please check account details.</span>
                                 </div>
                             </div>
 
@@ -218,6 +221,7 @@
                                         CssClass="form-control-custom" placeholder="0.00"
                                         onkeyup="updateLiveAmountCalculations();"></asp:TextBox>
                                 </div>
+                                <span id="errNetAmount" class="error-message" style="display:none;">Please enter a valid transfer amount greater than zero.</span>
                                 <asp:RequiredFieldValidator ID="rfvAmount" runat="server" 
                                     ControlToValidate="txtAmount" 
                                     ErrorMessage="Transfer amount is required." 
@@ -286,6 +290,7 @@
                                     <i class="fa-regular fa-circle-question"></i> Minimum Balance Maintained
                                 </div>
                             </div>
+                            <span id="errNetChecklist" class="error-message" style="display:none; margin-top: 0.75rem;">Please resolve validation errors in the summary checklist before continuing.</span>
 
                             <!-- 7. Actions and buttons with verification rules -->
                             <button type="button" class="btn-auth-submit"
@@ -318,6 +323,7 @@
                                             placeholder="4430 0000 0000 0000" MaxLength="19" ClientIDMode="Static"
                                             onkeyup="formatCardNumber(this);"></asp:TextBox>
                                     </div>
+                                    <span id="errCardNumber" class="error-message" style="display:none;">Please enter a valid 16-digit card number.</span>
                                     <asp:RequiredFieldValidator ID="rfvCardNumber" runat="server" 
                                         ControlToValidate="txtCardNumber" 
                                         ErrorMessage="Card number is required." 
@@ -335,6 +341,7 @@
                                             placeholder="MM/YY" MaxLength="5" ClientIDMode="Static"
                                             onkeyup="formatExpiryDate(this);"></asp:TextBox>
                                     </div>
+                                    <span id="errCardExpiry" class="error-message" style="display:none;">Please enter a valid expiry date (MM/YY).</span>
                                     <asp:RequiredFieldValidator ID="rfvExpiryDate" runat="server" 
                                         ControlToValidate="txtExpiryDate" 
                                         ErrorMessage="Expiry date is required." 
@@ -358,6 +365,7 @@
                                             placeholder="123" MaxLength="3" TextMode="Password" ClientIDMode="Static">
                                         </asp:TextBox>
                                     </div>
+                                    <span id="errCardCvv" class="error-message" style="display:none;">Please enter a 3-digit CVV.</span>
                                     <asp:RequiredFieldValidator ID="rfvCvv" runat="server" 
                                         ControlToValidate="txtCvv" 
                                         ErrorMessage="CVV is required." 
@@ -382,6 +390,7 @@
                                             placeholder="xxxx" MaxLength="4" TextMode="Password" ClientIDMode="Static">
                                         </asp:TextBox>
                                     </div>
+                                    <span id="errCardPin" class="error-message" style="display:none;">Please enter a 4-digit Card PIN.</span>
                                     <asp:RequiredFieldValidator ID="rfvCardPin" runat="server" 
                                         ControlToValidate="txtCardPin" 
                                         ErrorMessage="PIN is required." 
@@ -428,6 +437,7 @@
                                         <i class="fa-regular fa-user input-icon"></i>
                                         <uc:DropDown ID="ddlCardBeneficiary" runat="server" />
                                     </div>
+                                    <span id="errCardBeneficiary" class="error-message" style="display:none;">Please select a registered beneficiary.</span>
                                 </div>
                             </div>
 
@@ -447,6 +457,7 @@
                                                 ClientIDMode="Static" onkeyup="updateCardRecipientCardAndValidation();">
                                             </asp:TextBox>
                                         </div>
+                                        <span id="errCardDestAccount" class="error-message" style="display:none;">Please enter recipient account number.</span>
                                     </div>
                                     <div class="form-group-custom" style="margin-bottom: 0;">
                                         <label class="form-label-custom"
@@ -459,6 +470,7 @@
                                                 ClientIDMode="Static" onpaste="return false;"
                                                 onkeyup="updateCardRecipientCardAndValidation();"></asp:TextBox>
                                         </div>
+                                        <span id="errCardDestAccountConfirm" class="error-message" style="display:none;">Recipient Account Number and confirmation do not match.</span>
                                     </div>
                                 </div>
                                 <div class="form-row" style="margin-bottom: 0;">
@@ -473,6 +485,7 @@
                                             style="opacity: 0.7; cursor: not-allowed; background: rgba(255, 255, 255, 0.02);">
                                         </asp:TextBox>
                                     </div>
+                                    <span id="errCardDestName" class="error-message" style="display:none;">Recipient account verification has failed or is in progress. Please check account details.</span>
                                 </div>
                             </div>
 
@@ -512,6 +525,7 @@
                                             CssClass="form-control-custom" placeholder="0.00" ClientIDMode="Static">
                                         </asp:TextBox>
                                     </div>
+                                    <span id="errCardAmount" class="error-message" style="display:none;">Please enter a valid transfer amount greater than zero.</span>
                                     <asp:RequiredFieldValidator ID="rfvCardAmount" runat="server" 
                                         ControlToValidate="txtCardAmount" 
                                         ErrorMessage="Transfer amount is required." 
@@ -682,88 +696,156 @@
                     initLimitsAndRulesLayout();
 
                     // Restore active toggles
-                    var netPayeeType = document.getElementById("hfNetPayeeType").value;
-                    var radiosNet = document.getElementsByName("netPayeeType");
-                    for (var i = 0; i < radiosNet.length; i++) {
-                        if (radiosNet[i].value === netPayeeType) {
-                            radiosNet[i].checked = true;
+                    var hfNetPayee = document.getElementById("hfNetPayeeType");
+                    if (hfNetPayee) {
+                        var netPayeeType = hfNetPayee.value;
+                        var radiosNet = document.getElementsByName("netPayeeType");
+                        for (var i = 0; i < radiosNet.length; i++) {
+                            if (radiosNet[i].value === netPayeeType) {
+                                radiosNet[i].checked = true;
+                            }
                         }
+                        toggleNetPayeeSource(netPayeeType);
                     }
-                    toggleNetPayeeSource(netPayeeType);
 
-                    var cardPayeeType = document.getElementById("hfCardPayeeType").value;
-                    var radiosCard = document.getElementsByName("cardPayeeType");
-                    for (var i = 0; i < radiosCard.length; i++) {
-                        if (radiosCard[i].value === cardPayeeType) {
-                            radiosCard[i].checked = true;
+                    var hfCardPayee = document.getElementById("hfCardPayeeType");
+                    if (hfCardPayee) {
+                        var cardPayeeType = hfCardPayee.value;
+                        var radiosCard = document.getElementsByName("cardPayeeType");
+                        for (var i = 0; i < radiosCard.length; i++) {
+                            if (radiosCard[i].value === cardPayeeType) {
+                                radiosCard[i].checked = true;
+                            }
                         }
+                        toggleCardPayeeSource(cardPayeeType);
                     }
-                    toggleCardPayeeSource(cardPayeeType);
 
                     // Restore active tab
-                    var activeTab = document.getElementById("hfActiveTab").value;
-                    switchTransferTab(activeTab);
+                    var hfActive = document.getElementById("hfActiveTab");
+                    if (hfActive) {
+                        var activeTab = hfActive.value;
+                        switchTransferTab(activeTab);
+                    }
                 });
 
                 // Initialize display values from server variables
                 function initLimitsAndRulesLayout() {
                     if (typeof srcLimit !== 'undefined') {
-                        document.getElementById("lblRuleLimitTop").textContent = "\u20B9" + srcLimit.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                        document.getElementById("lblRulesLimitVal").textContent = "\u20B9" + srcLimit.toLocaleString('en-US', { minimumFractionDigits: 0 }) + "/day";
-                        document.getElementById("lblRulesMinVal").textContent = "\u20B9" + srcMinBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                        document.getElementById("lblRemainingToday").textContent = "\u20B9" + srcRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 });
+                        var topLimit = document.getElementById("lblRuleLimitTop");
+                        if (topLimit) topLimit.textContent = "\u20B9" + srcLimit.toLocaleString('en-US', { minimumFractionDigits: 2 });
+                        var rulesLimit = document.getElementById("lblRulesLimitVal");
+                        if (rulesLimit) rulesLimit.textContent = "\u20B9" + srcLimit.toLocaleString('en-US', { minimumFractionDigits: 0 }) + "/day";
+                        var rulesMin = document.getElementById("lblRulesMinVal");
+                        if (rulesMin) rulesMin.textContent = "\u20B9" + srcMinBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+                        var remToday = document.getElementById("lblRemainingToday");
+                        if (remToday) remToday.textContent = "\u20B9" + srcRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 });
                     }
+                }
+
+                function clearNetBankingInlineErrors() {
+                    var ids = [
+                        "errNetBeneficiary",
+                        "errNetDestAccount",
+                        "errNetDestAccountConfirm",
+                        "errNetDestName",
+                        "errNetAmount",
+                        "errNetChecklist"
+                    ];
+                    ids.forEach(function (id) {
+                        var el = document.getElementById(id);
+                        if (el) el.style.display = "none";
+                    });
+                }
+
+                function clearCardInlineErrors() {
+                    var ids = [
+                        "errCardNumber",
+                        "errCardExpiry",
+                        "errCardCvv",
+                        "errCardPin",
+                        "errCardBeneficiary",
+                        "errCardDestAccount",
+                        "errCardDestAccountConfirm",
+                        "errCardDestName",
+                        "errCardAmount"
+                    ];
+                    ids.forEach(function (id) {
+                        var el = document.getElementById(id);
+                        if (el) el.style.display = "none";
+                    });
                 }
 
                 // Live calculation and checkmarks update
                 function updateLiveAmountCalculations() {
+                    clearNetBankingInlineErrors();
                     var amtInput = document.getElementById("<%= txtAmount.ClientID %>");
+                    if (!amtInput) return;
                     var amount = parseFloat(amtInput.value.trim());
+                    var isAmountEntered = !isNaN(amount) && amount > 0;
                     if (isNaN(amount) || amount <= 0) {
                         amount = 0;
                     }
 
-                    document.getElementById("lblExpectedDebit").textContent = "\u20B9" + amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
+                    var lblExpected = document.getElementById("lblExpectedDebit");
+                    if (lblExpected) lblExpected.textContent = "\u20B9" + amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
 
                     // Evaluate balance and limit constraints
                     if (typeof srcBalance !== 'undefined') {
-                        // Sufficient Balance Check
-                        updateCheckmark("valCheckBalance", amount > 0 && amount <= srcBalance);
+                        if (!isAmountEntered) {
+                            updateCheckmark("valCheckBalance", false, true);
+                            updateCheckmark("valCheckLimit", false, true);
+                            updateCheckmark("valCheckMinBal", false, true);
+                        } else {
+                            // Sufficient Balance Check
+                            updateCheckmark("valCheckBalance", amount <= srcBalance);
 
-                        // Daily Limit Check
-                        updateCheckmark("valCheckLimit", amount > 0 && amount <= srcRemaining);
+                            // Daily Limit Check
+                            updateCheckmark("valCheckLimit", amount <= srcRemaining);
 
-                        // Minimum Balance Check
-                        updateCheckmark("valCheckMinBal", amount > 0 && (srcBalance - amount >= srcMinBalance));
+                            // Minimum Balance Check
+                            updateCheckmark("valCheckMinBal", (srcBalance - amount >= srcMinBalance));
+                        }
                     }
                 }
 
                 function toggleNetPayeeSource(type) {
-                    document.getElementById("hfNetPayeeType").value = type;
+                    clearNetBankingInlineErrors();
+                    var hf = document.getElementById("hfNetPayeeType");
+                    if (hf) hf.value = type;
                     var regDiv = document.getElementById("netRegisteredPayee");
                     var manDiv = document.getElementById("netManualPayee");
-                    if (type === "manual") {
-                        regDiv.style.display = "none";
-                        manDiv.style.display = "block";
-                    } else {
-                        regDiv.style.display = "block";
-                        manDiv.style.display = "none";
+                    if (regDiv && manDiv) {
+                        if (type === "manual") {
+                            regDiv.style.display = "none";
+                            manDiv.style.display = "block";
+                        } else {
+                            regDiv.style.display = "block";
+                            manDiv.style.display = "none";
+                        }
                     }
-                    updateRecipientCardAndValidation();
+                    if (typeof updateRecipientCardAndValidation === "function") {
+                        updateRecipientCardAndValidation();
+                    }
                 }
 
                 function toggleCardPayeeSource(type) {
-                    document.getElementById("hfCardPayeeType").value = type;
+                    clearCardInlineErrors();
+                    var hf = document.getElementById("hfCardPayeeType");
+                    if (hf) hf.value = type;
                     var regDiv = document.getElementById("cardRegisteredPayee");
                     var manDiv = document.getElementById("cardManualPayee");
-                    if (type === "manual") {
-                        regDiv.style.display = "none";
-                        manDiv.style.display = "block";
-                    } else {
-                        regDiv.style.display = "block";
-                        manDiv.style.display = "none";
+                    if (regDiv && manDiv) {
+                        if (type === "manual") {
+                            regDiv.style.display = "none";
+                            manDiv.style.display = "block";
+                        } else {
+                            regDiv.style.display = "block";
+                            manDiv.style.display = "none";
+                        }
                     }
-                    updateCardRecipientCardAndValidation();
+                    if (typeof updateCardRecipientCardAndValidation === "function") {
+                        updateCardRecipientCardAndValidation();
+                    }
                 }
 
                 function verifyAccountAndPopulateCard(accNum, confirmAccNum, targetCardId, targetNameTextId, targetNameLblId, targetNickLblId, targetBankLblId, targetAccLblId, targetStatusLblId, onComplete) {
@@ -874,7 +956,9 @@
                 }
 
                 function updateRecipientCardAndValidation() {
-                    var netPayeeType = document.getElementById("hfNetPayeeType").value;
+                    var hfNet = document.getElementById("hfNetPayeeType");
+                    if (!hfNet) return;
+                    var netPayeeType = hfNet.value;
 
                     if (netSearchTimeout) {
                         clearTimeout(netSearchTimeout);
@@ -918,7 +1002,9 @@
                 }
 
                 function updateCardRecipientCardAndValidation() {
-                    var cardPayeeType = document.getElementById("hfCardPayeeType").value;
+                    var hfCard = document.getElementById("hfCardPayeeType");
+                    if (!hfCard) return;
+                    var cardPayeeType = hfCard.value;
 
                     if (cardSearchTimeout) {
                         clearTimeout(cardSearchTimeout);
@@ -959,50 +1045,105 @@
                     if (!item) return;
 
                     var icon = item.querySelector("i");
+                    item.classList.remove("val-neutral", "val-pass", "val-fail");
 
                     if (neutral) {
                         item.classList.add("val-neutral");
-                        icon.className = "fa-regular fa-circle-question";
+                        if (icon) icon.className = "fa-regular fa-circle-question";
                     } else if (pass) {
                         item.classList.add("val-pass");
-                        icon.className = "fa-solid fa-circle-check";
+                        if (icon) icon.className = "fa-solid fa-circle-check";
                     } else {
                         item.classList.add("val-fail");
-                        icon.className = "fa-solid fa-circle-exclamation";
+                        if (icon) icon.className = "fa-solid fa-circle-exclamation";
                     }
                 }
 
                 // Modal Action managers
                 function openTransferReviewModal() {
-                    // Check if all rules pass
-                    var failures = document.querySelectorAll(".validation-checklist .val-fail, .validation-checklist .val-neutral");
-                    if (failures.length > 0) {
-                        alert("Please resolve validation errors in the summary checklist before continuing.");
-                        return;
-                    }
+                    clearNetBankingInlineErrors();
+                    var hasError = false;
 
                     var destAcc = "";
                     var destName = "";
                     var netPayeeType = document.getElementById("hfNetPayeeType").value;
                     if (netPayeeType === "manual") {
-                        destAcc = document.getElementById("txtNetDestAccount").value.trim();
-                        destName = document.getElementById("txtNetDestName").value.trim();
+                        var acc = document.getElementById("txtNetDestAccount").value.trim();
+                        var accConfirm = document.getElementById("txtNetDestAccountConfirm").value.trim();
+                        var name = document.getElementById("txtNetDestName").value.trim();
+
+                        if (!acc) {
+                            var el = document.getElementById("errNetDestAccount");
+                            if (el) { el.textContent = "Please enter recipient account number."; el.style.display = "block"; }
+                            hasError = true;
+                        }
+                        if (!accConfirm || acc !== accConfirm) {
+                            var el = document.getElementById("errNetDestAccountConfirm");
+                            if (el) { el.textContent = "Recipient Account Number and confirmation do not match."; el.style.display = "block"; }
+                            hasError = true;
+                        }
+                        var verifiedCard = document.getElementById("recipientCard");
+                        if (!verifiedCard || verifiedCard.style.display === "none" || !name) {
+                            var el = document.getElementById("errNetDestName");
+                            if (el) { el.textContent = "Recipient account verification has failed or is in progress. Please check account details."; el.style.display = "block"; }
+                            hasError = true;
+                        }
+                        destAcc = acc;
+                        destName = name;
                     } else {
                         var selectWrapper = document.getElementById("<%= ddlBeneficiary.ClientID %>_wrapper");
-                        var select = selectWrapper.querySelector("select");
-                        var parts = select.value.split('|');
-                        destAcc = parts[0];
-                        destName = parts[1];
+                        var select = selectWrapper ? selectWrapper.querySelector("select") : null;
+                        var val = select ? select.value : "";
+                        if (!val) {
+                            var el = document.getElementById("errNetBeneficiary");
+                            if (el) { el.textContent = "Please select a registered beneficiary."; el.style.display = "block"; }
+                            hasError = true;
+                        } else {
+                            var parts = val.split('|');
+                            destAcc = parts[0];
+                            destName = parts[1];
+                        }
                     }
 
                     var amtInput = document.getElementById("<%= txtAmount.ClientID %>");
-                    var remarksInput = document.getElementById("<%= txtRemarks.ClientID %>");
                     var amount = parseFloat(amtInput.value.trim());
+                    if (isNaN(amount) || amount <= 0) {
+                        var el = document.getElementById("errNetAmount");
+                        if (el) { el.textContent = "Please enter a valid transfer amount greater than zero."; el.style.display = "block"; }
+                        hasError = true;
+                    }
+
+                    // Check if source account is active
+                    if (typeof isSrcActive !== 'undefined' && !isSrcActive) {
+                        var el = document.getElementById("errNetChecklist");
+                        if (el) { 
+                            el.textContent = "The account you have selected is closed or freezed, so please make sure that to select an active account.";
+                            el.style.display = "block"; 
+                        }
+                        hasError = true;
+                    }
+
+                    // Check if any rule failed in the checklist
+                    var failures = document.querySelectorAll(".validation-checklist .val-fail, .validation-checklist .val-neutral");
+                    if (failures.length > 0) {
+                        var el = document.getElementById("errNetChecklist");
+                        if (el && !hasError) { 
+                            el.textContent = "Please resolve all requirement checks above before proceeding.";
+                            el.style.display = "block"; 
+                        }
+                        hasError = true;
+                    }
+
+                    if (hasError) {
+                        return;
+                    }
+
+                    var remarksInput = document.getElementById("<%= txtRemarks.ClientID %>");
 
                     document.getElementById("modalFrom").textContent = document.getElementById("lblSourceAccVal").textContent;
                     document.getElementById("modalTo").textContent = destName + " (" + destAcc + ")";
                     document.getElementById("modalAmount").textContent = "\u20B9" + amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
-                    document.getElementById("modalRemarks").textContent = remarksInput.value.trim() ? remarksInput.value.trim() : "P2P Fund Transfer";
+                    document.getElementById("modalRemarks").textContent = (remarksInput && remarksInput.value.trim()) ? remarksInput.value.trim() : "P2P Fund Transfer";
                     document.getElementById("modalExpected").textContent = "\u20B9" + amount.toLocaleString('en-US', { minimumFractionDigits: 2 });
 
                     document.getElementById("reviewModal").setAttribute("data-transfer-type", "netbanking");
@@ -1010,6 +1151,9 @@
                 }
 
                 function openCardTransferReviewModal() {
+                    clearCardInlineErrors();
+                    var hasError = false;
+
                     var cardNum = document.getElementById("txtCardNumber").value.trim();
                     var expiry = document.getElementById("txtExpiryDate").value.trim();
                     var cvv = document.getElementById("txtCvv").value.trim();
@@ -1020,62 +1164,84 @@
                     var destName = "";
                     var cardPayeeType = document.getElementById("hfCardPayeeType").value;
 
+                    if (!cardNum || cardNum.replace(/\s+/g, '').length < 12) {
+                        var el = document.getElementById("errCardNumber");
+                        if (el) { el.textContent = "Please enter a valid 16-digit card number."; el.style.display = "block"; }
+                        hasError = true;
+                    }
+                    if (!expiry || !expiry.includes("/")) {
+                        var el = document.getElementById("errCardExpiry");
+                        if (el) { el.textContent = "Please enter a valid expiry date (MM/YY)."; el.style.display = "block"; }
+                        hasError = true;
+                    }
+                    if (cvv.length !== 3) {
+                        var el = document.getElementById("errCardCvv");
+                        if (el) { el.textContent = "Please enter a 3-digit CVV."; el.style.display = "block"; }
+                        hasError = true;
+                    }
+                    if (pin.length !== 4) {
+                        var el = document.getElementById("errCardPin");
+                        if (el) { el.textContent = "Please enter a 4-digit Card PIN."; el.style.display = "block"; }
+                        hasError = true;
+                    }
+
                     if (cardPayeeType === "registered") {
                         var selectWrapper = document.getElementById("<%= ddlCardBeneficiary.ClientID %>_wrapper");
-                        var select = selectWrapper.querySelector("select");
-                        var val = select.value;
+                        var select = selectWrapper ? selectWrapper.querySelector("select") : null;
+                        var val = select ? select.value : "";
                         if (!val) {
-                            alert("Please select a registered beneficiary.");
-                            return;
+                            var el = document.getElementById("errCardBeneficiary");
+                            if (el) { el.textContent = "Please select a registered beneficiary."; el.style.display = "block"; }
+                            hasError = true;
+                        } else {
+                            var parts = val.split('|');
+                            destAcc = parts[0];
+                            destAccConfirm = parts[0];
+                            destName = parts[1];
                         }
-                        var parts = val.split('|');
-                        destAcc = parts[0];
-                        destAccConfirm = parts[0];
-                        destName = parts[1];
                     } else {
                         destAcc = document.getElementById("txtCardDestAccount").value.trim();
                         destAccConfirm = document.getElementById("txtCardDestAccountConfirm").value.trim();
                         destName = document.getElementById("txtCardDestName").value.trim();
+
+                        if (!destAcc) {
+                            var el = document.getElementById("errCardDestAccount");
+                            if (el) { el.textContent = "Please enter recipient account number."; el.style.display = "block"; }
+                            hasError = true;
+                        }
+                        if (!destAccConfirm || destAcc !== destAccConfirm) {
+                            var el = document.getElementById("errCardDestAccountConfirm");
+                            if (el) { el.textContent = "Recipient Account Number and confirmation do not match."; el.style.display = "block"; }
+                            hasError = true;
+                        }
+                        var verifiedCard = document.getElementById("cardRecipientCard");
+                        if (!verifiedCard || verifiedCard.style.display === "none" || !destName) {
+                            var el = document.getElementById("errCardDestName");
+                            if (el) { el.textContent = "Recipient account verification has failed or is in progress. Please check account details."; el.style.display = "block"; }
+                            hasError = true;
+                        }
                     }
 
                     var amountStr = document.getElementById("txtCardAmount").value.trim();
                     var remarks = document.getElementById("txtCardRemarks").value.trim();
-
-                    if (!cardNum || cardNum.replace(/\s+/g, '').length < 12) {
-                        alert("Please enter a valid 16-digit card number.");
-                        return;
-                    }
-                    if (!expiry || !expiry.includes("/")) {
-                        alert("Please enter a valid expiry date (MM/YY).");
-                        return;
-                    }
-                    if (cvv.length !== 3) {
-                        alert("Please enter a 3-digit CVV.");
-                        return;
-                    }
-                    if (pin.length !== 4) {
-                        alert("Please enter a 4-digit Card PIN.");
-                        return;
-                    }
-                    if (!destAcc) {
-                        alert("Please enter recipient account number.");
-                        return;
-                    }
-                    if (destAcc !== destAccConfirm) {
-                        alert("Recipient Account Number and confirmation do not match.");
-                        return;
-                    }
-
-                    // Check if account has been dynamically verified and name loaded
-                    var verifiedCard = document.getElementById("cardRecipientCard");
-                    if (verifiedCard.style.display === "none") {
-                        alert("Recipient account verification has failed or is in progress. Please check account details.");
-                        return;
-                    }
-
                     var amount = parseFloat(amountStr);
                     if (isNaN(amount) || amount <= 0) {
-                        alert("Please enter a valid amount greater than zero.");
+                        var el = document.getElementById("errCardAmount");
+                        if (el) { el.textContent = "Please enter a valid transfer amount greater than zero."; el.style.display = "block"; }
+                        hasError = true;
+                    }
+
+                    // Check if source account is active
+                    if (typeof isSrcActive !== 'undefined' && !isSrcActive) {
+                        var el = document.getElementById("errCardAmount");
+                        if (el) { 
+                            el.textContent = "The account you have selected is closed or freezed, so please make sure that to select an active account.";
+                            el.style.display = "block"; 
+                        }
+                        hasError = true;
+                    }
+
+                    if (hasError) {
                         return;
                     }
 
@@ -1105,7 +1271,8 @@
                 }
 
                 function switchTransferTab(tab) {
-                    document.getElementById("hfActiveTab").value = tab;
+                    var hf = document.getElementById("hfActiveTab");
+                    if (hf) hf.value = tab;
 
                     var btnNet = document.getElementById("tabNetBanking");
                     var btnCard = document.getElementById("tabCardPayment");
@@ -1113,16 +1280,18 @@
                     var secNet = document.getElementById("secNetBanking");
                     var secCard = document.getElementById("secCardPayment");
 
-                    if (tab === "card-payment") {
-                        btnNet.classList.remove("active");
-                        btnCard.classList.add("active");
-                        secNet.style.display = "none";
-                        secCard.style.display = "block";
-                    } else {
-                        btnNet.classList.add("active");
-                        btnCard.classList.remove("active");
-                        secNet.style.display = "block";
-                        secCard.style.display = "none";
+                    if (btnNet && btnCard && secNet && secCard) {
+                        if (tab === "card-payment") {
+                            btnNet.classList.remove("active");
+                            btnCard.classList.add("active");
+                            secNet.style.display = "none";
+                            secCard.style.display = "block";
+                        } else {
+                            btnNet.classList.add("active");
+                            btnCard.classList.remove("active");
+                            secNet.style.display = "block";
+                            secCard.style.display = "none";
+                        }
                     }
                 }
 

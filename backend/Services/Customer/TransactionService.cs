@@ -21,12 +21,35 @@ public class TransactionService
         await conn!.OpenAsync();
 
         // Check account exists and is Active (Rule 15.4 / 15.16)
-        var checkCmd = new SqlCommand("SELECT Status FROM Accounts WHERE AccountId = @AccountId", conn);
+        var checkCmd = new SqlCommand("SELECT Status, AccountType FROM Accounts WHERE AccountId = @AccountId", conn);
         checkCmd.Parameters.AddWithValue("@AccountId", accountId);
-        var status = await checkCmd.ExecuteScalarAsync() as string;
+        string? status = null;
+        string? accountType = null;
+        using (var reader = await checkCmd.ExecuteReaderAsync())
+        {
+            if (await reader.ReadAsync())
+            {
+                status = reader.GetString(0);
+                accountType = reader.GetString(1);
+            }
+        }
 
         if (status == null) return new TransactionResult(false, "Account not found.");
         if (status != "Active") return new TransactionResult(false, $"Account is not active (Status: {status}). Deposit blocked.");
+
+        decimal dailyDepositLimit = (accountType == "Checking" || accountType == "Current") ? 250000.00m : 100000.00m;
+
+        var depositLimitCmd = new SqlCommand(
+            "SELECT COALESCE(SUM(Amount), 0) FROM Transactions " +
+            "WHERE ToAccountId = @AccountId AND TransactionType = 'Deposit' AND Status = 'Success' " +
+            "AND CAST(CreatedAt AS DATE) = CAST(SYSUTCDATETIME() AS DATE)", conn);
+        depositLimitCmd.Parameters.AddWithValue("@AccountId", accountId);
+        var totalDepositedToday = (decimal)(await depositLimitCmd.ExecuteScalarAsync() ?? 0.00m);
+
+        if (totalDepositedToday + amount > dailyDepositLimit)
+        {
+            return new TransactionResult(false, $"Daily deposit limit exceeded. Max daily deposit is \u20B9{dailyDepositLimit:N2}. Remaining limit for today is \u20B9{Math.Max(0, dailyDepositLimit - totalDepositedToday):N2}.");
+        }
 
         var transNo = "TXN-DEP-" + Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
 
@@ -115,7 +138,7 @@ public class TransactionService
             return new TransactionResult(false, $"Withdrawal rejected. The operation would drop the balance below the required minimum balance of {minBalance}.");
         }
 
-        // Rule 15.6: Daily Withdrawal Limit (Savings: \u20B95k, Checking: \u20B910k)
+        // Rule 15.6: Daily Withdrawal Limit (Savings: \u20B91,00,000, Current/Checking: \u20B92,50,000)
         var limitCheckCmd = new SqlCommand(
             "SELECT COALESCE(SUM(Amount), 0) FROM Transactions " +
             "WHERE FromAccountId = @AccountId AND TransactionType = 'Withdraw' AND Status = 'Success' " +
@@ -123,10 +146,10 @@ public class TransactionService
         limitCheckCmd.Parameters.AddWithValue("@AccountId", accountId);
         var totalWithdrawnToday = (decimal)(await limitCheckCmd.ExecuteScalarAsync() ?? 0.00m);
 
-        decimal dailyLimit = accountType == "Checking" ? 10000.00m : 5000.00m;
+        decimal dailyLimit = (accountType == "Checking" || accountType == "Current") ? 250000.00m : 100000.00m;
         if (totalWithdrawnToday + amount > dailyLimit)
         {
-            return new TransactionResult(false, $"Daily withdrawal limit exceeded. Remaining limit for today is {dailyLimit - totalWithdrawnToday}.");
+            return new TransactionResult(false, $"Daily withdrawal limit exceeded. Max daily withdrawal is \u20B9{dailyLimit:N2}. Remaining limit for today is \u20B9{Math.Max(0, dailyLimit - totalWithdrawnToday):N2}.");
         }
 
         var transNo = "TXN-WTH-" + Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();

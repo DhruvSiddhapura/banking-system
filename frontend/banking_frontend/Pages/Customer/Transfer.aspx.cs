@@ -36,6 +36,7 @@ namespace banking_frontend.Customer
             {
                 pnlTransferForm.Visible = false;
                 pnlLockedWarning.Visible = true;
+                litLockedWarningText.Text = "Transactions are prohibited on Fixed Deposit profiles. Please select a Savings or Checking account using the top account selector to transfer funds.";
                 return;
             }
 
@@ -75,7 +76,7 @@ namespace banking_frontend.Customer
                 remainingToday = Math.Max(0, limit - spentToday);
 
                 // Register client-side variables for real-time validation checks
-                string script = $"var srcBalance = {acc.Balance}; var srcMinBalance = {acc.MinimumBalance}; var srcLimit = {limit}; var srcRemaining = {remainingToday}; var isSrcActive = {(acc.Status == "Active").ToString().ToLower()};";
+                string script = $"var srcBalance = {acc.Balance}; var srcMinBalance = {acc.MinimumBalance}; var srcLimit = {limit}; var srcRemaining = {remainingToday}; var isSrcActive = {(acc.Status == "Active").ToString().ToLower()}; var srcStatus = '{acc.Status}';";
                 ClientScript.RegisterStartupScript(this.GetType(), "ValidationData", script, true);
             }
 
@@ -135,6 +136,15 @@ namespace banking_frontend.Customer
             }
 
             int fromAccountId = Convert.ToInt32(activeId);
+            string token = Session["Token"].ToString();
+
+            var accCheck = ApiClient.GetAsync<AccountDto>($"accounts/{fromAccountId}", token).GetAwaiter().GetResult();
+            if (accCheck.Success && accCheck.Data != null && accCheck.Data.Status != "Active")
+            {
+                ShowErrorMessage("The account you have selected is closed or freezed, so please make sure that to select an active account.");
+                return;
+            }
+
             string payeeType = hfNetPayeeType.Value;
             string toAccNum = "";
             string destName = "";
@@ -181,8 +191,6 @@ namespace banking_frontend.Customer
                 ShowErrorMessage("Please enter a valid transfer amount greater than zero.");
                 return;
             }
-
-            string token = Session["Token"].ToString();
 
             // Locate receiver account details via search api
             var searchResponse = ApiClient.GetAsync<SearchAccountResult>($"accounts/search?accountNumber={toAccNum}", token).GetAwaiter().GetResult();
@@ -249,6 +257,19 @@ namespace banking_frontend.Customer
 
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+
+            string activeId = Session["ActiveAccountId"]?.ToString();
+            if (!string.IsNullOrEmpty(activeId) && !activeId.StartsWith("FD_"))
+            {
+                int fromAccountId = Convert.ToInt32(activeId);
+                string chkToken = Session["Token"].ToString();
+                var accCheck = ApiClient.GetAsync<AccountDto>($"accounts/{fromAccountId}", chkToken).GetAwaiter().GetResult();
+                if (accCheck.Success && accCheck.Data != null && accCheck.Data.Status != "Active")
+                {
+                    ShowErrorMessage("The account you have selected is closed or freezed, so please make sure that to select an active account.");
+                    return;
+                }
+            }
 
             string cardNumber = txtCardNumber.Text.Trim();
             string expiryDate = txtExpiryDate.Text.Trim();
@@ -389,6 +410,7 @@ namespace banking_frontend.Customer
         public bool IsActive { get; set; }
         public string AccountNumber { get; set; }
         public string BeneficiaryName { get; set; }
+        public DateTime? CreatedAt { get; set; }
     }
 
     public class SearchAccountResult

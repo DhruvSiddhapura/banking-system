@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using banking_frontend.Helpers;
+using banking_frontend.Customer;
 
 namespace banking_frontend.Auth
 {
@@ -414,55 +415,161 @@ namespace banking_frontend.Auth
 
         protected void btnDownloadMini_Click(object sender, EventArgs e)
         {
-            RequestAndDownloadStatement("Mini", "PDF");
+            DownloadDashboardStatement("Mini");
         }
 
         protected void btnDownloadMonthly_Click(object sender, EventArgs e)
         {
-            RequestAndDownloadStatement("Monthly", "Excel");
+            DownloadDashboardStatement("Monthly");
         }
 
-        private void RequestAndDownloadStatement(string type, string format)
+        private void DownloadDashboardStatement(string type)
         {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
+            string token = Session["Token"]?.ToString();
+            if (string.IsNullOrEmpty(token)) return;
+
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
             string activeId = Session["ActiveAccountId"]?.ToString();
+
+            // Default to first transactional account if none selected
             if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_"))
             {
-                ShowErrorMessage("Statements can only be generated for transactional accounts.");
-                return;
+                var listResponse = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+                if (listResponse.Success && listResponse.Data != null && listResponse.Data.Count > 0)
+                {
+                    var firstAcc = listResponse.Data.FirstOrDefault(a => a.AccountType != "Fixed Deposit") ?? listResponse.Data[0];
+                    activeId = firstAcc.AccountId.ToString();
+                    Session["ActiveAccountId"] = activeId;
+                }
+                else
+                {
+                    ShowErrorMessage("No transactional bank accounts found to generate statements.");
+                    return;
+                }
             }
 
             int accountId = Convert.ToInt32(activeId);
-            string token = Session["Token"].ToString();
-
-            DateTime toDate = DateTime.UtcNow;
-            DateTime fromDate = type == "Mini" ? toDate.AddDays(-7) : toDate.AddDays(-30);
-
-            var payload = new
+            var accResponse = ApiClient.GetAsync<AccountDto>($"accounts/{accountId}", token).GetAwaiter().GetResult();
+            if (!accResponse.Success || accResponse.Data == null)
             {
-                AccountId = accountId,
-                FromDate = fromDate,
-                ToDate = toDate,
-                Format = format
-            };
+                ShowErrorMessage("Failed to retrieve account details for statement download.");
+                return;
+            }
 
-            var response = ApiClient.PostAsync<object, Newtonsoft.Json.Linq.JObject>("statements/request", payload, token).GetAwaiter().GetResult();
+            var acc = accResponse.Data;
 
-            if (response.Success && response.Data != null)
+            // Fetch transaction history
+            var txnResponse = ApiClient.GetAsync<List<TransactionDto>>($"transactions/history?accountId={accountId}", token).GetAwaiter().GetResult();
+            var rawList = txnResponse.Data ?? new List<TransactionDto>();
+
+            var sortedTxns = rawList.OrderBy(t => t.CreatedAt).ToList();
+            decimal currentRunning = acc.Balance;
+            var displayList = new List<TransactionDisplayItem>();
+
+            for (int i = sortedTxns.Count - 1; i >= 0; i--)
             {
-                string jsonString = response.Data.ToString(Newtonsoft.Json.Formatting.Indented);
+                var t = sortedTxns[i];
+                bool isCredit = t.TransactionType == "Deposit" || t.TransactionType == "Interest" ||
+                                (t.TransactionType == "Transfer" && t.ToAccountId == accountId);
 
-                Response.Clear();
-                Response.ContentType = "application/json";
-                Response.AddHeader("content-disposition", $"attachment;filename=Statement_{accountId}_{type}.json");
-                Response.Write(jsonString);
+                displayList.Add(new TransactionDisplayItem
+                {
+                    TransactionId = t.TransactionId,
+                    TransactionNumber = t.TransactionNumber,
+                    TransactionType = t.TransactionType,
+                    Amount = t.Amount,
+                    Status = t.Status,
+                    Remarks = t.Remarks,
+                    CreatedAt = t.CreatedAt,
+                    IsCredit = isCredit,
+                    RunningBalance = currentRunning
+                });
+
+                if (isCredit)
+                    currentRunning -= t.Amount;
+                else
+                    currentRunning += t.Amount;
+            }
+            displayList.Reverse(); // Newest first
+
+            if (type == "Mini")
+            {
+                // Last 7 days in Text (.txt) format
+                DateTime cutoff = DateTime.Now.Date.AddDays(-7);
+                var filtered = displayList.Where(t => t.CreatedAt >= cutoff).ToList();
+
+                string filename = $"MiniStatement_{acc.AccountNumber}_{DateTime.Now:yyyyMMdd}.txt";
+                string output = "========================================================================\n" +
+                                "                 APEX BANKING MINI STATEMENT                            \n" +
+                                "========================================================================\n" +
+                                $"Account Number : {acc.AccountNumber}\n" +
+                                $"Account Type   : {acc.AccountType}\n" +
+                                $"Current Balance: Rs.{acc.Balance:N2}\n" +
+                                $"Report Scope   : Last 7 Days\n" +
+                                $"Total Records  : {filtered.Count}\n" +
+                                $"Generated Date : {DateTime.Now:dd MMM yyyy HH:mm}\n" +
+                                "------------------------------------------------------------------------\n" +
+                                "Date & Time       Code         Type      Description    Amount       Balance\n" +
+                                "------------------------------------------------------------------------\n";
+                if (filtered.Count == 0)
+                {
+                    output += "No transactions found in the last 7 days.\n";
+                }
+                else
+                {
+                    foreach (var item in filtered)
+                    {
+                        string sign = item.IsCredit ? "+" : "-";
+                        string rem = (item.Remarks ?? "").Length > 14 ? (item.Remarks ?? "").Substring(0, 11) + "..." : (item.Remarks ?? "");
+                        output += $"{item.CreatedAt:yyyy-MM-dd HH:mm}  {item.TransactionNumber.PadRight(12)} {item.TransactionType.PadRight(9)} {rem.PadRight(14)} {sign}Rs.{item.Amount:F2}   Rs.{item.RunningBalance:F2}\n";
+                    }
+                }
+                output += "========================================================================\n" +
+                          "End of Statement. Thank you for banking with Apex Bank.\n" +
+                          "========================================================================\n";
+
+                SendFileToClient("text/plain; charset=utf-8", filename, output);
+            }
+            else // Monthly: Current month starting from day one of this month in CSV (.csv) format
+            {
+                DateTime firstDayOfMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+                var filtered = displayList.Where(t => t.CreatedAt >= firstDayOfMonth).ToList();
+
+                string filename = $"MonthlyLedger_{acc.AccountNumber}_{DateTime.Now:yyyyMM}.csv";
+                string output = "Date & Time,Transaction Code,Type,Remarks,Debit,Credit,Running Balance,Status\n";
+                foreach (var item in filtered)
+                {
+                    string debitVal = !item.IsCredit ? $"Rs.{item.Amount:F2}" : "";
+                    string creditVal = item.IsCredit ? $"Rs.{item.Amount:F2}" : "";
+                    string cleanRemarks = (item.Remarks ?? "").Replace("\"", "\"\"");
+                    output += $"{item.CreatedAt:yyyy-MM-dd HH:mm},{item.TransactionNumber},{item.TransactionType},\"{cleanRemarks}\",{debitVal},{creditVal},Rs.{item.RunningBalance:F2},{item.Status}\n";
+                }
+
+                SendFileToClient("text/csv; charset=utf-8", filename, output);
+            }
+        }
+
+        private void SendFileToClient(string contentType, string filename, string content)
+        {
+            Response.Clear();
+            Response.ClearHeaders();
+            Response.ClearContent();
+            Response.Buffer = true;
+            Response.ContentType = contentType;
+            Response.AddHeader("content-disposition", $"attachment;filename={filename}");
+            Response.Write(content);
+            Response.Flush();
+            Response.SuppressContent = true;
+            try
+            {
                 Response.End();
             }
-            else
+            catch (System.Threading.ThreadAbortException)
             {
-                ShowErrorMessage(response.Message ?? "Failed to request statement from server.");
+                // Expected when Response.End() stops execution
             }
         }
 

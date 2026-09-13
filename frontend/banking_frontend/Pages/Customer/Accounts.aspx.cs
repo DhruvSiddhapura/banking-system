@@ -233,7 +233,7 @@ namespace banking_frontend.Customer
             litFinMinBal.Text = selected.DisplayType == "FD" ? "N/A" : $"\u20B9{selected.MinimumBalance:N2}";
             litFinInterest.Text = $"{selected.Rate:N2}%";
             litFinEligible.Text = selected.DisplayType == "Savings" || selected.DisplayType == "FD" ? "Yes" : "No";
-            litFinLimit.Text = selected.DisplayType == "FD" ? "N/A" : (selected.DisplayType == "Savings" ? "\u20B950,000.00" : "\u20B9500,000.00");
+            litFinLimit.Text = selected.DisplayType == "FD" ? "N/A" : (selected.DisplayType == "Savings" ? "\u20B91,00,000.00" : "\u20B92,50,000.00");
 
             // Configuration Section
             litConfType.Text = selected.DisplayType;
@@ -245,7 +245,7 @@ namespace banking_frontend.Customer
 
             // Rules & Limits Section
             litRuleMinBal.Text = selected.DisplayType == "FD" ? "N/A" : $"\u20B9{selected.MinimumBalance:N2}";
-            litRuleLimit.Text = selected.DisplayType == "FD" ? "N/A" : (selected.DisplayType == "Savings" ? "\u20B950,000/day" : "\u20B9500,000/day");
+            litRuleLimit.Text = selected.DisplayType == "FD" ? "N/A" : (selected.DisplayType == "Savings" ? "\u20B91,00,000/day" : "\u20B92,50,000/day");
             litRuleWithdrawal.Text = selected.DisplayType == "FD" ? "Locked (Maturity only)" : "Allowed";
             litRuleDeposit.Text = selected.DisplayType == "FD" ? "Prohibited" : "Allowed";
             litRuleTransfers.Text = selected.DisplayType == "FD" ? "Prohibited" : "Allowed";
@@ -255,7 +255,108 @@ namespace banking_frontend.Customer
             litStatStatus.Text = selected.Status;
             litStatFreeze.Text = selected.Status == "Frozen" ? "Yes" : "No";
             litStatTx.Text = selected.Status == "Active" ? "Allowed" : "Disabled";
-            litStatHealth.Text = selected.Status == "Active" ? "Good Standing" : (selected.Status == "Frozen" ? "Administrative Hold" : "Terminated");
+            litStatHealth.Text = selected.Status == "Active" ? "Good Standing" : (selected.Status == "Frozen" ? "Administrative Hold (Frozen)" : "Terminated (Closed)");
+
+            // Freeze button text and styling
+            if (selected.Status == "Frozen")
+            {
+                btnRequestFreeze.Text = "Unfreeze Account";
+                btnRequestFreeze.Enabled = true;
+                btnRequestFreeze.Style["background"] = "rgba(16, 185, 129, 0.1)";
+                btnRequestFreeze.Style["border"] = "1px solid rgba(16, 185, 129, 0.2)";
+                btnRequestFreeze.Style["color"] = "var(--accent-success)";
+                btnRequestFreeze.Style["cursor"] = "pointer";
+                btnRequestFreeze.Style["opacity"] = "1";
+            }
+            else if (selected.Status == "Closed")
+            {
+                btnRequestFreeze.Text = "Account Closed";
+                btnRequestFreeze.Enabled = false;
+                btnRequestFreeze.Style["background"] = "rgba(255, 255, 255, 0.05)";
+                btnRequestFreeze.Style["border"] = "1px solid var(--glass-border)";
+                btnRequestFreeze.Style["color"] = "var(--text-muted)";
+                btnRequestFreeze.Style["cursor"] = "not-allowed";
+                btnRequestFreeze.Style["opacity"] = "0.5";
+            }
+            else
+            {
+                btnRequestFreeze.Text = "Freeze Account";
+                btnRequestFreeze.Enabled = true;
+                btnRequestFreeze.Style["background"] = "rgba(245, 158, 11, 0.1)";
+                btnRequestFreeze.Style["border"] = "1px solid rgba(245, 158, 11, 0.2)";
+                btnRequestFreeze.Style["color"] = "var(--accent-warning)";
+                btnRequestFreeze.Style["cursor"] = "pointer";
+                btnRequestFreeze.Style["opacity"] = "1";
+            }
+
+            // Close button text and styling
+            if (selected.Status == "Closed")
+            {
+                btnCloseAccount.Text = "Account Closed";
+                btnCloseAccount.Enabled = false;
+                btnCloseAccount.Style["background"] = "rgba(255, 255, 255, 0.05)";
+                btnCloseAccount.Style["border"] = "1px solid var(--glass-border)";
+                btnCloseAccount.Style["color"] = "var(--text-muted)";
+                btnCloseAccount.Style["cursor"] = "not-allowed";
+                btnCloseAccount.Style["opacity"] = "0.5";
+            }
+            else if (selected.Status == "Frozen")
+            {
+                btnCloseAccount.Text = "Close Account";
+                btnCloseAccount.Enabled = false;
+                btnCloseAccount.Style["background"] = "rgba(239, 68, 68, 0.05)";
+                btnCloseAccount.Style["border"] = "1px solid rgba(239, 68, 68, 0.1)";
+                btnCloseAccount.Style["color"] = "var(--text-muted)";
+                btnCloseAccount.Style["cursor"] = "not-allowed";
+                btnCloseAccount.Style["opacity"] = "0.5";
+            }
+            else
+            {
+                btnCloseAccount.Text = "Close Account";
+                btnCloseAccount.Enabled = true;
+                btnCloseAccount.Style["background"] = "rgba(239, 68, 68, 0.1)";
+                btnCloseAccount.Style["border"] = "1px solid rgba(239, 68, 68, 0.2)";
+                btnCloseAccount.Style["color"] = "var(--accent-danger)";
+                btnCloseAccount.Style["cursor"] = "pointer";
+                btnCloseAccount.Style["opacity"] = "1";
+            }
+
+            // Quick Operations (Deposit / Withdraw) dynamic limits and validation
+            bool isOperable = (selected.Status == "Active" && selected.DisplayType != "FD");
+            btnExecuteDeposit.Enabled = isOperable;
+            btnExecuteWithdraw.Enabled = isOperable;
+            txtOpAmount.Enabled = isOperable;
+            txtOpRemarks.Enabled = isOperable;
+            btnExecuteDeposit.Style["opacity"] = isOperable ? "1" : "0.45";
+            btnExecuteDeposit.Style["cursor"] = isOperable ? "pointer" : "not-allowed";
+            btnExecuteWithdraw.Style["opacity"] = isOperable ? "1" : "0.45";
+            btnExecuteWithdraw.Style["cursor"] = isOperable ? "pointer" : "not-allowed";
+
+            if (selected.DisplayType == "Savings")
+            {
+                rvOpAmount.MaximumValue = "100000";
+                rvOpAmount.ErrorMessage = "Amount must be between \u20B91 and \u20B91,00,000 for Savings account.";
+                txtOpAmount.Attributes["placeholder"] = "e.g. 500 (Max \u20B91,00,000)";
+            }
+            else
+            {
+                rvOpAmount.MaximumValue = "250000";
+                rvOpAmount.ErrorMessage = "Amount must be between \u20B91 and \u20B92,50,000 for Current account.";
+                txtOpAmount.Attributes["placeholder"] = "e.g. 500 (Max \u20B92,50,000)";
+            }
+
+            lblDangerZoneError.Visible = false;
+            lblDangerZoneError.Text = "";
+
+            // Rename Nickname disabled when Closed
+            btnRenameAccount.Enabled = (selected.Status != "Closed");
+            txtRenameNickname.Enabled = (selected.Status != "Closed");
+            btnRenameAccount.Style["opacity"] = (selected.Status != "Closed") ? "1" : "0.45";
+
+            // Nominee registration button disabled when not Active
+            btnOpenNomineeModal.Enabled = isOperable;
+            btnOpenNomineeModal.Style["opacity"] = isOperable ? "1" : "0.45";
+            btnOpenNomineeModal.Style["cursor"] = isOperable ? "pointer" : "not-allowed";
 
             // Load nominees for the current account context
             LoadNomineesList(activeId);
@@ -315,65 +416,211 @@ namespace banking_frontend.Customer
         protected void btnDownloadAccStatement_Click(object sender, EventArgs e)
         {
             string activeId = Session["ActiveAccountId"]?.ToString();
-            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_")) return;
+            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_"))
+            {
+                ShowErrorMessage("Please select a standard Savings or Checking account to download statement.");
+                return;
+            }
+
+            int accountId = Convert.ToInt32(activeId);
+            string token = Session["Token"]?.ToString();
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+
+            // Get account details
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var acc = accountsRes.Data?.FirstOrDefault(x => x.AccountId == accountId);
+            string accNumber = acc?.AccountNumber ?? activeId;
+            decimal currentBal = acc?.Balance ?? 0;
+
+            // Fetch transaction history
+            var historyRes = ApiClient.GetAsync<List<TransactionDto>>($"transactions/history?accountId={accountId}", token).GetAwaiter().GetResult();
+            var list = historyRes.Data ?? new List<TransactionDto>();
+
+            // Sort ascending by Date to calculate running balances accurately
+            var sortedTxns = list.OrderBy(t => t.CreatedAt).ToList();
+            var displayList = new List<TransactionDisplayItem>();
+            decimal running = currentBal;
+
+            for (int i = sortedTxns.Count - 1; i >= 0; i--)
+            {
+                var t = sortedTxns[i];
+                bool isCredit = t.TransactionType == "Deposit" || t.TransactionType == "Interest" ||
+                                (t.TransactionType == "Transfer" && t.ToAccountId == accountId);
+
+                displayList.Add(new TransactionDisplayItem
+                {
+                    TransactionId = t.TransactionId,
+                    TransactionNumber = t.TransactionNumber,
+                    TransactionType = t.TransactionType,
+                    Amount = t.Amount,
+                    Status = t.Status,
+                    Remarks = t.Remarks,
+                    CreatedAt = t.CreatedAt,
+                    IsCredit = isCredit,
+                    RunningBalance = running
+                });
+
+                if (isCredit)
+                    running -= t.Amount;
+                else
+                    running += t.Amount;
+            }
+            displayList.Reverse();
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Date & Time,Transaction Reference,Type,Remarks,Debit (₹),Credit (₹),Running Balance (₹),Status");
+
+            foreach (var item in displayList)
+            {
+                string debit = !item.IsCredit ? item.Amount.ToString("F2") : "";
+                string credit = item.IsCredit ? item.Amount.ToString("F2") : "";
+                string cleanRemarks = (item.Remarks ?? "").Replace("\"", "\"\"");
+                sb.AppendLine($"\"{item.CreatedAt:yyyy-MM-dd HH:mm:ss}\",\"{item.TransactionNumber}\",\"{item.TransactionType}\",\"{cleanRemarks}\",\"{debit}\",\"{credit}\",\"{item.RunningBalance:F2}\",\"{item.Status}\"");
+            }
 
             Response.Clear();
+            Response.ClearHeaders();
+            Response.ClearContent();
+            Response.Buffer = true;
             Response.ContentType = "text/csv";
-            Response.AddHeader("content-disposition", $"attachment;filename=statement_{activeId}.csv");
-
-            Response.Write("Date,Transaction Ref,Description,Type,Amount,Status\n");
-            Response.Write($"{DateTime.Today.AddDays(-2):yyyy-MM-dd},TXN1000234,Initial Funding,Deposit,500.00,Success\n");
-            Response.End();
+            Response.AddHeader("content-disposition", $"attachment;filename=Statement_{accNumber}_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
+            Response.ContentEncoding = System.Text.Encoding.UTF8;
+            Response.BinaryWrite(System.Text.Encoding.UTF8.GetPreamble());
+            Response.Write(sb.ToString());
+            Response.Flush();
+            Response.SuppressContent = true;
+            try
+            {
+                Response.End();
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                // Expected when Response.End() stops execution
+            }
         }
 
         protected void btnRequestFreeze_Click(object sender, EventArgs e)
         {
             string activeId = Session["ActiveAccountId"]?.ToString();
-            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_")) return;
+            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_"))
+            {
+                ShowErrorMessage("Freeze operation is only available for checking and savings accounts.");
+                return;
+            }
 
             int accountId = Convert.ToInt32(activeId);
             string token = Session["Token"].ToString();
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
 
-            var payload = new { Status = "Frozen" };
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var acc = accountsRes.Data?.FirstOrDefault(x => x.AccountId == accountId);
+            if (acc == null)
+            {
+                ShowErrorMessage("Account not found.");
+                return;
+            }
+
+            if (acc.Status == "Closed")
+            {
+                ShowErrorMessage("Closed accounts cannot be frozen or modified.");
+                return;
+            }
+
+            string newStatus = (acc.Status == "Frozen") ? "Active" : "Frozen";
+            var payload = new { Status = newStatus };
             var response = ApiClient.PutAsync<object, object>($"accounts/{accountId}/status", payload, token).GetAwaiter().GetResult();
 
             if (response.Success)
             {
-                ShowSuccessMessage("Account successfully frozen.");
+                ShowSuccessMessage(newStatus == "Frozen" ? "Account successfully frozen. All operations and transactions on this account are now disabled." : "Account successfully unfrozen. Operations have been restored.");
                 LoadAccountsList();
+                updAccountsWorkspace.Update();
             }
             else
             {
-                ShowErrorMessage("Failed to freeze account: " + response.Message);
+                ShowErrorMessage("Failed to update account status: " + response.Message);
             }
         }
 
         protected void btnCloseAccount_Click(object sender, EventArgs e)
         {
+            lblDangerZoneError.Visible = false;
+            lblDangerZoneError.Text = "";
+
             string activeId = Session["ActiveAccountId"]?.ToString();
-            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_")) return;
+            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_"))
+            {
+                lblDangerZoneError.Text = "Closure is only available for checking and savings accounts.";
+                lblDangerZoneError.Visible = true;
+                ShowErrorMessage("Closure is only available for checking and savings accounts.");
+                updAccountsWorkspace.Update();
+                return;
+            }
 
             int accountId = Convert.ToInt32(activeId);
             string token = Session["Token"].ToString();
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var acc = accountsRes.Data?.FirstOrDefault(x => x.AccountId == accountId);
+            if (acc == null)
+            {
+                lblDangerZoneError.Text = "Account not found.";
+                lblDangerZoneError.Visible = true;
+                ShowErrorMessage("Account not found.");
+                updAccountsWorkspace.Update();
+                return;
+            }
+
+            if (acc.Status == "Closed")
+            {
+                lblDangerZoneError.Text = "This account is already closed.";
+                lblDangerZoneError.Visible = true;
+                ShowErrorMessage("This account is already closed.");
+                updAccountsWorkspace.Update();
+                return;
+            }
+
+            if (acc.Balance > 0)
+            {
+                lblDangerZoneError.Text = $"Account cannot be closed while its balance is \u20B9{acc.Balance:N2}. Please withdraw or transfer all funds out first.";
+                lblDangerZoneError.Visible = true;
+                ShowErrorMessage($"Account cannot be closed while its balance is \u20B9{acc.Balance:N2}. Please withdraw or transfer all funds out first.");
+                updAccountsWorkspace.Update();
+                return;
+            }
 
             var payload = new { Status = "Closed" };
             var response = ApiClient.PutAsync<object, object>($"accounts/{accountId}/status", payload, token).GetAwaiter().GetResult();
 
             if (response.Success)
             {
-                ShowSuccessMessage("Account successfully closed.");
+                lblDangerZoneError.Visible = false;
+                lblDangerZoneError.Text = "";
+                ShowSuccessMessage("Account successfully closed. All activities and operations for this account have been permanently disabled.");
                 LoadAccountsList();
+                updAccountsWorkspace.Update();
             }
             else
             {
+                lblDangerZoneError.Text = response.Message ?? "Failed to close account.";
+                lblDangerZoneError.Visible = true;
                 ShowErrorMessage("Failed to close account: " + response.Message);
+                updAccountsWorkspace.Update();
             }
         }
 
         protected void btnOpenNewAccount_Click(object sender, EventArgs e)
         {
+            lblNewAccDepositError.Visible = false;
+            lblNewAccDepositError.Text = "";
+
             Page.Validate("OpenAccGroup");
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                updOpenAccountModal.Update();
+                return;
+            }
 
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
@@ -383,20 +630,26 @@ namespace banking_frontend.Customer
 
             if (string.IsNullOrEmpty(depositStr))
             {
-                ShowErrorMessage("Initial deposit amount is required.");
+                lblNewAccDepositError.Text = "Initial deposit amount is required.";
+                lblNewAccDepositError.Visible = true;
+                updOpenAccountModal.Update();
                 return;
             }
 
             if (!decimal.TryParse(depositStr, out decimal deposit) || deposit <= 0)
             {
-                ShowErrorMessage("Initial deposit must be a valid positive number.");
+                lblNewAccDepositError.Text = "Initial deposit must be a valid positive number.";
+                lblNewAccDepositError.Visible = true;
+                updOpenAccountModal.Update();
                 return;
             }
 
             decimal minRequired = (type == "Savings") ? 100.00m : 500.00m;
             if (deposit < minRequired)
             {
-                ShowErrorMessage($"The minimum initial deposit to open a {type} account is \u20B9{minRequired:N2}.");
+                lblNewAccDepositError.Text = $"The minimum initial deposit to open a {type} account is \u20B9{minRequired:N2}.";
+                lblNewAccDepositError.Visible = true;
+                updOpenAccountModal.Update();
                 return;
             }
 
@@ -415,20 +668,30 @@ namespace banking_frontend.Customer
             if (response.Success)
             {
                 ShowSuccessMessage(response.Message ?? "Your request to open a new account has been successfully submitted to the admin for approval.");
-                pnlOpenAccountModal.Visible = false;
                 txtNewAccDeposit.Text = "";
+                lblNewAccDepositError.Visible = false;
+                lblNewAccDepositError.Text = "";
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseOpenAccountModalScript", "closeNewAccountModal();", true);
                 LoadAccountsList();
+                updAccountsWorkspace.Update();
+                updOpenAccountModal.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to submit account request.");
+                lblNewAccDepositError.Text = response.Message ?? "Failed to submit account request.";
+                lblNewAccDepositError.Visible = true;
+                updOpenAccountModal.Update();
             }
         }
 
         protected void btnExecuteDeposit_Click(object sender, EventArgs e)
         {
             Page.Validate("QuickOpGroup");
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                updAccountsWorkspace.Update();
+                return;
+            }
 
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
@@ -455,6 +718,30 @@ namespace banking_frontend.Customer
 
             int accountId = Convert.ToInt32(activeId);
             string token = Session["Token"].ToString();
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var selected = accountsRes.Data?.FirstOrDefault(x => x.AccountId == accountId);
+            if (selected == null)
+            {
+                ShowErrorMessage("Selected account was not found.");
+                return;
+            }
+
+            if (selected.Status != "Active")
+            {
+                ShowErrorMessage($"Deposit blocked. Account status is {selected.Status}.");
+                return;
+            }
+
+            decimal maxDeposit = (selected.AccountType == "Savings") ? 100000m : 250000m;
+            if (amount > maxDeposit)
+            {
+                ShowErrorMessage($"Deposit amount cannot exceed \u20B9{maxDeposit:N2} for {selected.AccountType} account.");
+                updAccountsWorkspace.Update();
+                return;
+            }
+
             string remarks = string.IsNullOrEmpty(txtOpRemarks.Text) ? "Deposit Simulation" : txtOpRemarks.Text.Trim();
 
             var payload = new
@@ -471,6 +758,7 @@ namespace banking_frontend.Customer
                 txtOpAmount.Text = "";
                 txtOpRemarks.Text = "";
                 LoadAccountsList();
+                updAccountsWorkspace.Update();
             }
             else
             {
@@ -481,7 +769,11 @@ namespace banking_frontend.Customer
         protected void btnExecuteWithdraw_Click(object sender, EventArgs e)
         {
             Page.Validate("QuickOpGroup");
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                updAccountsWorkspace.Update();
+                return;
+            }
 
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
@@ -528,7 +820,15 @@ namespace banking_frontend.Customer
 
             if (selected.Status != "Active")
             {
-                ShowErrorMessage($"Withdrawal blocked. Account status: {selected.Status}");
+                ShowErrorMessage($"Withdrawal blocked. Account status is {selected.Status}.");
+                return;
+            }
+
+            decimal maxWithdraw = (selected.AccountType == "Savings") ? 100000m : 250000m;
+            if (amount > maxWithdraw)
+            {
+                ShowErrorMessage($"Withdrawal amount cannot exceed \u20B9{maxWithdraw:N2} for {selected.AccountType} account.");
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -574,6 +874,7 @@ namespace banking_frontend.Customer
                 txtOpAmount.Text = "";
                 txtOpRemarks.Text = "";
                 LoadAccountsList();
+                updAccountsWorkspace.Update();
             }
             else
             {
@@ -662,21 +963,46 @@ namespace banking_frontend.Customer
 
         protected void btnOpenNomineeModal_Click(object sender, EventArgs e)
         {
+            string activeId = Session["ActiveAccountId"]?.ToString();
+            if (string.IsNullOrEmpty(activeId) || activeId.StartsWith("FD_"))
+            {
+                ShowErrorMessage("Please select a checking or savings account before registering a nominee.");
+                return;
+            }
+
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+            int accountId = Convert.ToInt32(activeId);
+
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var acc = accountsRes.Data?.FirstOrDefault(x => x.AccountId == accountId);
+            if (acc == null || acc.Status != "Active")
+            {
+                ShowErrorMessage($"Nominees cannot be registered. Account status is {(acc != null ? acc.Status : "Inactive")}.");
+                return;
+            }
+
             pnlNomineeModal.Visible = true;
             txtNomineeName.Text = "";
             chkPrimaryNominee.Checked = false;
             PopulateRelations();
+            updAccountsWorkspace.Update();
         }
 
         protected void btnCloseNomineeModal_Click(object sender, EventArgs e)
         {
             pnlNomineeModal.Visible = false;
+            updAccountsWorkspace.Update();
         }
 
         protected void btnSubmitNominee_Click(object sender, EventArgs e)
         {
             Page.Validate("NomineeGroup");
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                updAccountsWorkspace.Update();
+                return;
+            }
 
             string name = txtNomineeName.Text.Trim();
             string relation = ddlNomRelation.SelectedValue;
@@ -687,6 +1013,7 @@ namespace banking_frontend.Customer
             {
                 ShowErrorMessage("Please select a checking or savings account before registering a nominee.");
                 pnlNomineeModal.Visible = false;
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -694,9 +1021,20 @@ namespace banking_frontend.Customer
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var acc = accountsRes.Data?.FirstOrDefault(x => x.AccountId == currentAccountId);
+            if (acc == null || acc.Status != "Active")
+            {
+                ShowErrorMessage($"Nominees cannot be registered. Account status is {(acc != null ? acc.Status : "Inactive")}.");
+                pnlNomineeModal.Visible = false;
+                updAccountsWorkspace.Update();
+                return;
+            }
+
             if (string.IsNullOrEmpty(name))
             {
                 ShowErrorMessage("Nominee legal name is required.");
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -709,6 +1047,7 @@ namespace banking_frontend.Customer
                 {
                     ShowErrorMessage("An account can only have up to two nominees. No more than two nominees can be assigned per account.");
                     pnlNomineeModal.Visible = false;
+                    updAccountsWorkspace.Update();
                     return;
                 }
             }
@@ -730,10 +1069,12 @@ namespace banking_frontend.Customer
 
                 // Refresh active details & list
                 LoadAccountsList();
+                updAccountsWorkspace.Update();
             }
             else
             {
                 ShowErrorMessage(response.Message ?? "Failed to add nominee details.");
+                updAccountsWorkspace.Update();
             }
         }
 
@@ -744,6 +1085,16 @@ namespace banking_frontend.Customer
 
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
+            int currentAccountId = Convert.ToInt32(activeId);
+
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var acc = accountsRes.Data?.FirstOrDefault(x => x.AccountId == currentAccountId);
+            if (acc == null || acc.Status != "Active")
+            {
+                ShowErrorMessage($"Nominee modifications are disabled. Account status is {(acc != null ? acc.Status : "Inactive")}.");
+                return;
+            }
+
             int nomineeId = Convert.ToInt32(e.CommandArgument);
 
             pnlSuccess.Visible = false;
@@ -781,23 +1132,32 @@ namespace banking_frontend.Customer
         {
             pnlError.Visible = true;
             litErrorMsg.Text = HttpUtility.HtmlEncode(msg);
+            pnlSuccess.Visible = false;
+            updAccountsWorkspace.Update();
         }
 
         private void ShowSuccessMessage(string msg)
         {
             pnlSuccess.Visible = true;
             litSuccessMsg.Text = HttpUtility.HtmlEncode(msg);
+            pnlError.Visible = false;
+            updAccountsWorkspace.Update();
         }
 
         protected void btnShowOpenAccountModal_Click(object sender, EventArgs e)
         {
-            pnlOpenAccountModal.Visible = true;
             txtNewAccDeposit.Text = "";
+            lblNewAccDepositError.Visible = false;
+            lblNewAccDepositError.Text = "";
+            updOpenAccountModal.Update();
         }
 
         protected void btnCancelOpenAccount_Click(object sender, EventArgs e)
         {
-            pnlOpenAccountModal.Visible = false;
+            txtNewAccDeposit.Text = "";
+            lblNewAccDepositError.Visible = false;
+            lblNewAccDepositError.Text = "";
+            updOpenAccountModal.Update();
         }
 
 

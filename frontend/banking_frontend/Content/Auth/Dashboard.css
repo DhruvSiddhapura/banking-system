@@ -1,4 +1,4 @@
-﻿.dashboard-grid {
+.dashboard-grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 2rem;
@@ -42,8 +42,39 @@
     grid-row: 3;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 1fr;
     gap: 2rem;
+}
+
+.db-card-fixed-section {
+    height: 310px;
+    display: flex;
+    flex-direction: column;
+}
+
+.db-fixed-section-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+}
+
+/* Custom scrollbar for fixed section */
+.db-fixed-section-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.db-fixed-section-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+}
+
+.db-fixed-section-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+}
+
+.db-fixed-section-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(37, 99, 235, 0.5);
 }
 
 @media(max-width: 1200px) {
@@ -59,7 +90,6 @@
 
     .db-sidebar-bottom {
         grid-template-columns: 1fr;
-        grid-auto-rows: auto;
     }
 }
 

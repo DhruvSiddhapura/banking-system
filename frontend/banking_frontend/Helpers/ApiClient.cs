@@ -242,7 +242,7 @@ namespace banking_frontend.Helpers
         public string Message { get; set; }
         public string AccessToken { get; set; }
         public string RefreshToken { get; set; }
-        public int UserId { get; set; }
+        public int? UserId { get; set; }
     }
 
     public class CurrentUserResponse
@@ -275,6 +275,8 @@ namespace banking_frontend.Helpers
     {
         public int FDId { get; set; }
         public int FundingAccountId { get; set; }
+        public string FundingAccountNumber { get; set; }
+        public string AccountNumber { get; set; }
         public int BranchId { get; set; }
         public decimal PrincipalAmount { get; set; }
         public decimal InterestRate { get; set; }
@@ -284,6 +286,14 @@ namespace banking_frontend.Helpers
         public string Status { get; set; }
         public bool AutoRenewal { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? ClosedDate { get; set; }
+    }
+
+    public class FDResultResponse
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public int? FDId { get; set; }
     }
 
     public class CardDto
@@ -313,6 +323,13 @@ namespace banking_frontend.Helpers
         public DateTime AppliedDate { get; set; }
         public DateTime? ApprovedDate { get; set; }
         public DateTime? ClosedDate { get; set; }
+    }
+
+    public class LoanResultResponse
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public int? LoanId { get; set; }
     }
 
     public class NotificationDto
@@ -350,4 +367,21 @@ namespace banking_frontend.Helpers
         public string Remarks { get; set; }
         public DateTime CreatedAt { get; set; }
     }
+
+    public class CustomerProfileDto
+    {
+        public int CustomerId { get; set; }
+        public string CustomerNumber { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Gender { get; set; }
+        public DateTime DOB { get; set; }
+        public string Email { get; set; }
+        public string Phone { get; set; }
+        public string CustomerType { get; set; }
+        public string KYCStatus { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
 }
+

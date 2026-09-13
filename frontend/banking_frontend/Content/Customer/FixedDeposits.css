@@ -1,4 +1,4 @@
-﻿.fds-selector-grid {
+.fds-selector-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 1.5rem;
@@ -218,27 +218,68 @@
     border-collapse: collapse;
     font-size: 0.9rem;
     text-align: left;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
 }
 
     .txn-table th {
-        padding: 14px 16px;
+        padding: 12px 16px;
         border-bottom: 2px solid var(--glass-border);
         color: var(--text-primary);
         font-weight: 700;
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-family: var(--font-heading);
     }
 
     .txn-table td {
-        padding: 14px 16px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
         color: var(--text-primary);
-        font-size: 0.9rem;
+        font-size: 0.88rem;
     }
 
 [data-theme="light"] .txn-table td {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+/* Fixed Height and Scroll for Fixed Deposit Lifecycle Logs */
+.fd-logs-scroll-container {
+    max-height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    border-radius: 8px;
+    padding-right: 4px;
+    margin-top: 0.5rem;
+}
+
+.fd-logs-scroll-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.fd-logs-scroll-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+}
+
+.fd-logs-scroll-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.fd-logs-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+}
+
+.fd-logs-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0d1117;
+    backdrop-filter: blur(8px);
+}
+
+[data-theme="light"] .fd-logs-table thead th {
+    background: #f8fafc;
 }
 
 .badge-danger {

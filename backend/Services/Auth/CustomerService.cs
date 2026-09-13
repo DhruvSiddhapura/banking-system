@@ -100,7 +100,8 @@ public class CustomerService
 
         // Get details
         var cmd = new SqlCommand(
-            "SELECT CustomerId, CustomerNumber, FirstName, LastName, Gender, DOB, Email, Phone, CustomerType, KYCStatus, PhotoUrl, IsActive, CreatedAt " +
+            "SELECT CustomerId, CustomerNumber, FirstName, LastName, Gender, DOB, Email, Phone, CustomerType, KYCStatus, PhotoUrl, IsActive, CreatedAt, " +
+            "PanNumber, AadhaarNumber, DrivingLicenceNumber, PassportNumber " +
             "FROM Customers WHERE CustomerId = @CustomerId", conn);
         cmd.Parameters.AddWithValue("@CustomerId", customerId);
 
@@ -123,7 +124,11 @@ public class CustomerService
                     KYCStatus = reader.GetString(9),
                     PhotoUrl = reader.IsDBNull(10) ? null : reader.GetString(10),
                     IsActive = reader.GetBoolean(11),
-                    CreatedAt = reader.GetDateTime(12)
+                    CreatedAt = reader.GetDateTime(12),
+                    PanNumber = reader.IsDBNull(13) ? null : reader.GetString(13),
+                    AadhaarNumber = reader.IsDBNull(14) ? null : reader.GetString(14),
+                    DrivingLicenceNumber = reader.IsDBNull(15) ? null : reader.GetString(15),
+                    PassportNumber = reader.IsDBNull(16) ? null : reader.GetString(16)
                 };
             }
         }

@@ -8,7 +8,7 @@ using banking_frontend.Helpers;
 
 namespace banking_frontend.Auth
 {
-    public partial class Profile : System.Web.UI.Page
+    public partial class CustomerProfile : System.Web.UI.Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -44,7 +44,7 @@ namespace banking_frontend.Auth
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
-            var response = ApiClient.GetAsync<CustomerDto>($"customers/{customerId}", token).GetAwaiter().GetResult();
+            var response = ApiClient.GetAsync<CustomerDto>("customers/" + customerId, token).GetAwaiter().GetResult();
 
             if (response.Success && response.Data != null)
             {
@@ -52,20 +52,51 @@ namespace banking_frontend.Auth
 
                 // 1. Profile Overview
                 litOverAvatar.Text = cust.FirstName.Substring(0, 1) + cust.LastName.Substring(0, 1);
-                litOverName.Text = $"{cust.FirstName} {cust.LastName}";
-                litOverId.Text = cust.CustomerNumber;
+                litOverName.Text = cust.FirstName + " " + cust.LastName;
                 litOverSince.Text = cust.CreatedAt.ToString("dd MMM yyyy");
                 litOverType.Text = cust.CustomerType;
-                litOverStatus.Text = cust.IsActive ? "Active" : "Inactive";
                 litOverKYC.Text = cust.KYCStatus;
 
                 // 2. Personal Information
-                litPersName.Text = $"{cust.FirstName} {cust.LastName}";
+                litPersName.Text = cust.FirstName + " " + cust.LastName;
                 litPersDOB.Text = cust.DOB.ToString("dd MMM yyyy");
                 litPersGender.Text = string.IsNullOrEmpty(cust.Gender) ? "Not Specified" : cust.Gender;
-                litPersId.Text = cust.CustomerNumber;
-                litPersPAN.Text = "xxxxxx948D"; // Masked dummy PAN government ID
-                litPersNationality.Text = "United States";
+                litPersId.Text = !string.IsNullOrWhiteSpace(cust.CustomerNumber)
+                    ? "<span style='font-family: monospace;'>" + HttpUtility.HtmlEncode(cust.CustomerNumber.Trim()) + "</span>"
+                    : "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+
+                // PAN Card Number (Hold to reveal)
+                if (!string.IsNullOrWhiteSpace(cust.PanNumber))
+                {
+                    string rawPan = cust.PanNumber.Trim();
+                    string maskedPan = MaskPanNumber(rawPan);
+                    litPersPAN.Text = $@"<span style=""display: inline-flex; align-items: center; gap: 8px;"">
+    <span id=""lblDisplayPAN"" class=""maskable-number"" style=""font-family: monospace; letter-spacing: 0.5px;"">{HttpUtility.HtmlEncode(maskedPan)}</span>
+    <button type=""button"" class=""btn-reveal-hold"" 
+        data-target=""lblDisplayPAN""
+        data-masked=""{HttpUtility.HtmlEncode(maskedPan)}"" 
+        data-unmasked=""{HttpUtility.HtmlEncode(rawPan)}"" 
+        title=""Click and hold to reveal PAN number"">
+        <i class=""fa-solid fa-eye""></i> <span class=""reveal-text"">Reveal</span>
+    </button>
+</span>";
+                }
+                else
+                {
+                    litPersPAN.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                }
+
+                // Driving License Number
+                if (!string.IsNullOrWhiteSpace(cust.DrivingLicenceNumber))
+                {
+                    litPersDrivingLicense.Text = "<span style='font-family: monospace;'>" + MaskDocumentNumber(cust.DrivingLicenceNumber) + "</span>";
+                }
+                else
+                {
+                    litPersDrivingLicense.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                }
+
+                litPersNationality.Text = "India";
                 litPersOccupation.Text = "Software Engineer";
 
                 // 3. KYC Details
@@ -73,7 +104,6 @@ namespace banking_frontend.Auth
                 litKycDate.Text = cust.CreatedAt.ToString("dd MMM yyyy"); // Default verified date
                 litKycMethod.Text = "Electronic KYC (eKYC)";
                 litKycCategory.Text = cust.CustomerType;
-                litKycLevel.Text = "Level 2 (Full Access)";
 
                 pnlPendingKycAlert.Visible = (cust.KYCStatus != "Verified");
                 pnlVerifiedKycDetails.Visible = (cust.KYCStatus == "Verified");
@@ -81,8 +111,8 @@ namespace banking_frontend.Auth
                 // 4. Contact Information
                 litContEmail.Text = cust.Email;
                 litContPhone.Text = cust.Phone;
-                litContAltPhone.Text = "N/A";
-                litContRecovery.Text = "N/A";
+                litContAltPhone.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                litContRecovery.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
 
                 // 9. Activity Info
                 litActSince.Text = cust.CreatedAt.ToString("dd MMM yyyy");
@@ -90,6 +120,17 @@ namespace banking_frontend.Auth
                 litActLastPassChange.Text = cust.CreatedAt.ToString("dd MMM yyyy");
                 litActLastUpdate.Text = "Today";
                 litActRecentFailed.Text = "0 Attempts";
+
+                // Pre-populate Profile & Contact Modals
+                txtProfFirstName.Text = cust.FirstName;
+                txtProfLastName.Text = cust.LastName;
+                txtProfDOB.Text = cust.DOB.ToString("yyyy-MM-dd");
+                if (ddlProfGender.Items.FindByValue(cust.Gender) != null)
+                {
+                    ddlProfGender.SelectedValue = cust.Gender;
+                }
+                txtContEmailInput.Text = cust.Email;
+                txtContPhoneInput.Text = cust.Phone;
             }
         }
 
@@ -98,7 +139,7 @@ namespace banking_frontend.Auth
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
-            var response = ApiClient.GetAsync<List<AddressDto>>($"customers/{customerId}/addresses", token).GetAwaiter().GetResult();
+            var response = ApiClient.GetAsync<List<AddressDto>>("customers/" + customerId + "/addresses", token).GetAwaiter().GetResult();
 
             if (response.Success && response.Data != null && response.Data.Count > 0)
             {
@@ -106,10 +147,10 @@ namespace banking_frontend.Auth
                 Session["ActiveAddressId"] = selected.AddressId;
 
                 litAddrLine1.Text = selected.AddressLine1;
-                litAddrLine2.Text = string.IsNullOrEmpty(selected.AddressLine2) ? "N/A" : selected.AddressLine2;
+                litAddrLine2.Text = string.IsNullOrEmpty(selected.AddressLine2) ? "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>" : selected.AddressLine2;
                 litAddrCity.Text = selected.City;
                 litAddrState.Text = selected.State;
-                litAddrCountry.Text = selected.Country ?? "United States";
+                litAddrCountry.Text = string.IsNullOrEmpty(selected.Country) ? "India" : selected.Country;
                 litAddrPostal.Text = selected.PostalCode;
                 litAddrType.Text = selected.IsPrimary ? "Permanent" : "Current";
 
@@ -123,40 +164,24 @@ namespace banking_frontend.Auth
             }
             else
             {
-                litAddrLine1.Text = "N/A";
-                litAddrLine2.Text = "N/A";
-                litAddrCity.Text = "N/A";
-                litAddrState.Text = "N/A";
-                litAddrCountry.Text = "United States";
-                litAddrPostal.Text = "N/A";
-                litAddrType.Text = "N/A";
+                litAddrLine1.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                litAddrLine2.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                litAddrCity.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                litAddrState.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                litAddrCountry.Text = "India";
+                litAddrPostal.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+                litAddrType.Text = "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
             }
-        }
-
-        protected void btnEditAddress_Click(object sender, EventArgs e)
-        {
-            pnlAddressModal.Visible = true;
-
-            // Populate options if empty
-            ddlAddrType.Items.Clear();
-            ddlAddrType.Items.Add(new ListItem("Permanent Address", "Permanent"));
-            ddlAddrType.Items.Add(new ListItem("Current Address", "Current"));
-            ddlAddrType.Items.Add(new ListItem("Office Address", "Office"));
-
-            LoadAddressesList();
-        }
-
-        protected void btnCancelAddress_Click(object sender, EventArgs e)
-        {
-            pnlAddressModal.Visible = false;
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
         }
 
         protected void btnSaveAddress_Click(object sender, EventArgs e)
         {
             Page.Validate("AddressGroup");
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                updAddressModal.Update();
+                return;
+            }
 
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
@@ -168,12 +193,6 @@ namespace banking_frontend.Auth
             string postal = txtAddrPostal.Text.Trim();
             string type = ddlAddrType.SelectedValue;
 
-            if (string.IsNullOrEmpty(line1) || string.IsNullOrEmpty(city) || string.IsNullOrEmpty(state) || string.IsNullOrEmpty(postal))
-            {
-                ShowErrorMessage("Please complete Address Line 1, City, State, and Postal Code parameters.");
-                return;
-            }
-
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
@@ -184,21 +203,147 @@ namespace banking_frontend.Auth
                 City = city,
                 State = state,
                 PostalCode = postal,
-                Country = "United States",
+                Country = "India",
                 IsPrimary = type == "Permanent"
             };
 
-            var response = ApiClient.PostAsync<object, object>($"customers/{customerId}/address", payload, token).GetAwaiter().GetResult();
+            var response = ApiClient.PostAsync<object, object>("customers/" + customerId + "/address", payload, token).GetAwaiter().GetResult();
 
             if (response.Success)
             {
-                ShowSuccessMessage("Address details successfully updated!");
-                pnlAddressModal.Visible = false;
                 LoadAddressesList();
+                updProfileDisplay.Update();
+                updAddressModal.Update();
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseAddressModal", "closeProfileModal('pnlAddressModal');", true);
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to update address details.");
+                cvAddrError.IsValid = false;
+                cvAddrError.ErrorMessage = response.Message ?? "Failed to update address details.";
+                updAddressModal.Update();
+            }
+        }
+
+        protected void btnSaveProfile_Click(object sender, EventArgs e)
+        {
+            Page.Validate("ProfileGroup");
+            if (!Page.IsValid)
+            {
+                updProfileModal.Update();
+                return;
+            }
+
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+
+            string firstName = txtProfFirstName.Text.Trim();
+            string lastName = txtProfLastName.Text.Trim();
+            string gender = ddlProfGender.SelectedValue;
+            DateTime dob;
+            if (!DateTime.TryParse(txtProfDOB.Text, out dob) || dob > DateTime.Today || dob < new DateTime(1900, 1, 1))
+            {
+                cvProfDOB.IsValid = false;
+                cvProfDOB.ErrorMessage = "Please provide a valid date of birth.";
+                updProfileModal.Update();
+                return;
+            }
+
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+
+            var getRes = ApiClient.GetAsync<CustomerDto>("customers/" + customerId, token).GetAwaiter().GetResult();
+            string email = (getRes.Data != null && getRes.Data.Email != null) ? getRes.Data.Email : "";
+            string phone = (getRes.Data != null && getRes.Data.Phone != null) ? getRes.Data.Phone : "";
+            string kyc = (getRes.Data != null && !string.IsNullOrEmpty(getRes.Data.KYCStatus)) ? getRes.Data.KYCStatus : "Verified";
+
+            var payload = new
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Gender = gender,
+                DOB = dob,
+                Email = email,
+                Phone = phone,
+                KYCStatus = kyc
+            };
+
+            var response = ApiClient.PutAsync<object, object>("customers/" + customerId, payload, token).GetAwaiter().GetResult();
+
+            if (response.Success)
+            {
+                LoadCustomerProfile();
+                updProfileDisplay.Update();
+                updProfileModal.Update();
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseProfileModal", "closeProfileModal('pnlProfileModal');", true);
+            }
+            else
+            {
+                cvProfError.IsValid = false;
+                cvProfError.ErrorMessage = response.Message ?? "Failed to update profile details.";
+                updProfileModal.Update();
+            }
+        }
+
+        protected void btnSaveContact_Click(object sender, EventArgs e)
+        {
+            Page.Validate("ContactGroup");
+            if (!Page.IsValid)
+            {
+                updContactModal.Update();
+                return;
+            }
+
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+
+            string email = txtContEmailInput.Text.Trim();
+            string phone = txtContPhoneInput.Text.Trim();
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(email, @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"))
+            {
+                revContEmail.IsValid = false;
+                updContactModal.Update();
+                return;
+            }
+
+            if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^[0-9]{10}$"))
+            {
+                revContPhone.IsValid = false;
+                updContactModal.Update();
+                return;
+            }
+
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+
+            var getRes = ApiClient.GetAsync<CustomerDto>("customers/" + customerId, token).GetAwaiter().GetResult();
+            var cust = getRes.Data;
+
+            var payload = new
+            {
+                FirstName = (cust != null && cust.FirstName != null) ? cust.FirstName : "",
+                LastName = (cust != null && cust.LastName != null) ? cust.LastName : "",
+                Gender = (cust != null && !string.IsNullOrEmpty(cust.Gender)) ? cust.Gender : "Not Specified",
+                DOB = (cust != null) ? cust.DOB : new DateTime(1990, 1, 1),
+                Email = email,
+                Phone = phone,
+                KYCStatus = (cust != null && !string.IsNullOrEmpty(cust.KYCStatus)) ? cust.KYCStatus : "Verified"
+            };
+
+            var response = ApiClient.PutAsync<object, object>("customers/" + customerId, payload, token).GetAwaiter().GetResult();
+
+            if (response.Success)
+            {
+                LoadCustomerProfile();
+                updProfileDisplay.Update();
+                updContactModal.Update();
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseContactModal", "closeProfileModal('pnlContactModal');", true);
+            }
+            else
+            {
+                cvContError.IsValid = false;
+                cvContError.ErrorMessage = response.Message ?? "Failed to update contact credentials.";
+                updContactModal.Update();
             }
         }
 
@@ -206,11 +351,18 @@ namespace banking_frontend.Auth
 
         protected void btnUpdatePassword_Click(object sender, EventArgs e)
         {
-            Page.Validate("PasswordGroup");
-            if (!Page.IsValid) return;
-
+            cvOldPassword.IsValid = true;
+            cvOldPassword.ErrorMessage = "";
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+            pnlPassSuccess.Visible = false;
+
+            Page.Validate("PasswordGroup");
+            if (!Page.IsValid)
+            {
+                updPasswordSection.Update();
+                return;
+            }
 
             string oldPass = txtOldPassword.Text;
             string newPass = txtNewPassword.Text;
@@ -218,23 +370,25 @@ namespace banking_frontend.Auth
 
             if (string.IsNullOrEmpty(oldPass) || string.IsNullOrEmpty(newPass) || string.IsNullOrEmpty(confirmPass))
             {
-                ShowErrorMessage("Current password, new password, and confirmation are required.");
+                updPasswordSection.Update();
                 return;
             }
 
             if (newPass != confirmPass)
             {
-                ShowErrorMessage("New password and confirmation password do not match.");
+                cvConfirmPassword.IsValid = false;
+                updPasswordSection.Update();
                 return;
             }
 
             if (newPass.Length < 8 || !newPass.Any(char.IsUpper) || !newPass.Any(char.IsDigit))
             {
-                ShowErrorMessage("New password must be at least 8 characters long, and contain at least one uppercase letter and one digit.");
+                revNewPassword.IsValid = false;
+                updPasswordSection.Update();
                 return;
             }
 
-            string token = Session["Token"].ToString();
+            string token = Session["Token"] != null ? Session["Token"].ToString() : "";
 
             var payload = new
             {
@@ -242,19 +396,50 @@ namespace banking_frontend.Auth
                 NewPassword = newPass
             };
 
-            var response = ApiClient.PostAsync<object, object>("auth/change-password", payload, token).GetAwaiter().GetResult();
+            var response = ApiClient.PostAsync<object, AuthResultResponse>("auth/change-password", payload, token).GetAwaiter().GetResult();
 
-            if (response.Success)
+            if (response.Success && (response.Data == null || response.Data.Success))
             {
-                ShowSuccessMessage("Security login password successfully updated!");
+                pnlPassSuccess.Visible = true;
+                litPassSuccess.Text = "Security login password successfully updated!";
                 txtOldPassword.Text = "";
                 txtNewPassword.Text = "";
                 txtConfirmPassword.Text = "";
+                cvOldPassword.IsValid = true;
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to update security credentials.");
+                pnlPassSuccess.Visible = false;
+                cvOldPassword.IsValid = false;
+                string backendMsg = response.Data != null && !string.IsNullOrEmpty(response.Data.Message) 
+                    ? response.Data.Message 
+                    : response.Message;
+                cvOldPassword.ErrorMessage = (!string.IsNullOrEmpty(backendMsg) && !backendMsg.StartsWith("API request failed", StringComparison.OrdinalIgnoreCase))
+                    ? backendMsg
+                    : "Current password did not match.";
             }
+
+            updPasswordSection.Update();
+        }
+
+        private string MaskPanNumber(string pan)
+        {
+            if (string.IsNullOrWhiteSpace(pan)) return "";
+            pan = pan.Trim();
+            if (pan.Length == 10)
+            {
+                return "XXXXX" + pan.Substring(5);
+            }
+            if (pan.Length <= 4) return pan;
+            return new string('X', pan.Length - 4) + pan.Substring(pan.Length - 4);
+        }
+
+        private string MaskDocumentNumber(string num)
+        {
+            if (string.IsNullOrWhiteSpace(num)) return "<span style='color: var(--text-muted); font-style: italic;'>Not Provided</span>";
+            num = num.Trim();
+            if (num.Length <= 4) return num;
+            return new string('X', num.Length - 4) + num.Substring(num.Length - 4);
         }
 
         private void ShowErrorMessage(string msg)
@@ -310,5 +495,9 @@ namespace banking_frontend.Auth
         public string KYCStatus { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
+        public string PanNumber { get; set; }
+        public string AadhaarNumber { get; set; }
+        public string DrivingLicenceNumber { get; set; }
+        public string PassportNumber { get; set; }
     }
 }

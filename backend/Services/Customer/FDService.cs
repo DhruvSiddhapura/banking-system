@@ -127,8 +127,8 @@ public class FDService
         await conn!.OpenAsync();
 
         var cmd = new SqlCommand(
-            "SELECT FDId, CustomerId, FundingAccountId, BranchId, PrincipalAmount, InterestRate, TenureMonths, MaturityAmount, MaturityDate, Status, AutoRenewal, CreatedAt, ClosedDate " +
-            "FROM FixedDeposits WHERE FDId = @FDId", conn);
+            "SELECT fd.FDId, fd.CustomerId, fd.FundingAccountId, fd.BranchId, fd.PrincipalAmount, fd.InterestRate, fd.TenureMonths, fd.MaturityAmount, fd.MaturityDate, fd.Status, fd.AutoRenewal, fd.CreatedAt, fd.ClosedDate, a.AccountNumber " +
+            "FROM FixedDeposits fd LEFT JOIN Accounts a ON fd.FundingAccountId = a.AccountId WHERE fd.FDId = @FDId", conn);
         cmd.Parameters.AddWithValue("@FDId", fdId);
 
         using var reader = await cmd.ExecuteReaderAsync();
@@ -148,7 +148,9 @@ public class FDService
                 Status = reader.GetString(9),
                 AutoRenewal = reader.GetBoolean(10),
                 CreatedAt = reader.GetDateTime(11),
-                ClosedDate = reader.IsDBNull(12) ? null : (DateTime?)reader.GetDateTime(12)
+                ClosedDate = reader.IsDBNull(12) ? null : (DateTime?)reader.GetDateTime(12),
+                FundingAccountNumber = reader.IsDBNull(13) ? null : reader.GetString(13),
+                AccountNumber = reader.IsDBNull(13) ? null : reader.GetString(13)
             };
         }
         return null;
@@ -242,8 +244,9 @@ public class FDService
         await conn!.OpenAsync();
 
         var cmd = new SqlCommand(
-            "SELECT FDId, FundingAccountId, BranchId, PrincipalAmount, InterestRate, TenureMonths, MaturityAmount, MaturityDate, Status, AutoRenewal, CreatedAt, ClosedDate " +
-            "FROM FixedDeposits WHERE CustomerId = @CustomerId ORDER BY CreatedAt DESC", conn);
+            "SELECT fd.FDId, fd.FundingAccountId, fd.BranchId, fd.PrincipalAmount, fd.InterestRate, fd.TenureMonths, fd.MaturityAmount, fd.MaturityDate, fd.Status, fd.AutoRenewal, fd.CreatedAt, fd.ClosedDate, a.AccountNumber " +
+            "FROM FixedDeposits fd LEFT JOIN Accounts a ON fd.FundingAccountId = a.AccountId " +
+            "WHERE fd.CustomerId = @CustomerId ORDER BY fd.CreatedAt DESC", conn);
         cmd.Parameters.AddWithValue("@CustomerId", customerId);
 
         var list = new List<object>();
@@ -264,7 +267,9 @@ public class FDService
                     Status = reader.GetString(8),
                     AutoRenewal = reader.GetBoolean(9),
                     CreatedAt = reader.GetDateTime(10),
-                    ClosedDate = reader.IsDBNull(11) ? null : (DateTime?)reader.GetDateTime(11)
+                    ClosedDate = reader.IsDBNull(11) ? null : (DateTime?)reader.GetDateTime(11),
+                    FundingAccountNumber = reader.IsDBNull(12) ? null : reader.GetString(12),
+                    AccountNumber = reader.IsDBNull(12) ? null : reader.GetString(12)
                 });
             }
         }

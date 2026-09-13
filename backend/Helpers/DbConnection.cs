@@ -21,3 +21,4 @@ public class DbConnection
 
 
 //"DefaultConnection": "Server=localhost;Database=banking_system;Trusted_Connection=True;TrustServerCertificate=True;"
+// "Server=localhost\\SQLEXPRESS;Database=banking_system;Trusted_Connection=True;TrustServerCertificate=True;"

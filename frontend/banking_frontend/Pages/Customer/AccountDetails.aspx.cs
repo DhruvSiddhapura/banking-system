@@ -46,9 +46,8 @@ namespace banking_frontend.Customer
                 ddlExportScope.Items.Add(new ListItem("Custom Scope (Using Filters)", "Custom"));
 
                 ddlExportFormat.Items.Clear();
-                ddlExportFormat.Items.Add(new ListItem("Portable Document (PDF Text)", "PDF"));
-                ddlExportFormat.Items.Add(new ListItem("Comma Separated Values (CSV)", "CSV"));
-                ddlExportFormat.Items.Add(new ListItem("Structured Data (JSON)", "JSON"));
+                ddlExportFormat.Items.Add(new ListItem("Plain Text File (.txt)", "TXT"));
+                ddlExportFormat.Items.Add(new ListItem("Comma Separated Values (.csv)", "CSV"));
 
                 LoadAccountDetails();
             }
@@ -235,9 +234,14 @@ namespace banking_frontend.Customer
         protected void btnApplyFilters_Click(object sender, EventArgs e)
         {
             Page.Validate("LedgerFilterGroup");
-            if (!Page.IsValid) return;
+            if (!Page.IsValid)
+            {
+                updLedgerWorkspace.Update();
+                return;
+            }
 
             LoadAccountDetails();
+            updLedgerWorkspace.Update();
         }
 
         protected void btnClearFilters_Click(object sender, EventArgs e)
@@ -249,52 +253,48 @@ namespace banking_frontend.Customer
             txtMaxAmount.Text = "";
             txtSearchRef.Text = "";
             LoadAccountDetails();
+            updLedgerWorkspace.Update();
         }
 
         protected void btnDownloadStatement_Click(object sender, EventArgs e)
         {
             pnlError.Visible = false;
 
-            string format = ddlExportFormat.SelectedValue;
-            string scope = ddlExportScope.SelectedValue;
-            string token = Session["Token"].ToString();
+            string token = Session["Token"]?.ToString();
             string activeId = Session["ActiveAccountId"]?.ToString();
 
-            if (string.IsNullOrEmpty(activeId)) return;
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(activeId)) return;
 
             int accountId = Convert.ToInt32(activeId);
             var accResponse = ApiClient.GetAsync<AccountDto>($"accounts/{accountId}", token).GetAwaiter().GetResult();
-            if (!accResponse.Success || accResponse.Data == null) return;
+            if (!accResponse.Success || accResponse.Data == null)
+            {
+                ShowErrorMessage("Failed to retrieve account details for statement generation.");
+                return;
+            }
 
             var acc = accResponse.Data;
 
-            // Determine date constraints based on scope
-            DateTime? fromDate = null;
-            DateTime? toDate = DateTime.UtcNow;
-
-            if (scope == "Mini")
+            // Retrieve selected Scope and Format
+            string scope = ddlExportScope.SelectedValue;
+            if (string.IsNullOrEmpty(scope) || scope == "Select option...")
             {
-                fromDate = DateTime.UtcNow.AddDays(-7);
+                scope = Request.Form[ddlExportScope.ClientID + "$internalDropdown"] ?? "Mini";
             }
-            else if (scope == "Monthly")
+            if (string.IsNullOrEmpty(scope)) scope = "Mini";
+
+            string format = ddlExportFormat.SelectedValue;
+            if (string.IsNullOrEmpty(format) || format == "Select option...")
             {
-                fromDate = DateTime.UtcNow.AddDays(-30);
+                format = Request.Form[ddlExportFormat.ClientID + "$internalDropdown"] ?? "TXT";
             }
-            else // Custom
-            {
-                if (DateTime.TryParse(txtFromDate.Text, out DateTime parsedFrom)) fromDate = parsedFrom;
-                if (DateTime.TryParse(txtToDate.Text, out DateTime parsedTo)) toDate = parsedTo;
-            }
+            if (string.IsNullOrEmpty(format)) format = "TXT";
 
-            string url = $"transactions/history?accountId={accountId}";
-            if (fromDate.HasValue) url += $"&fromDate={fromDate.Value:yyyy-MM-dd}";
-            if (toDate.HasValue) url += $"&toDate={toDate.Value:yyyy-MM-dd}";
+            // Query complete history to calculate correct running balances
+            var txnResponse = ApiClient.GetAsync<List<TransactionDto>>($"transactions/history?accountId={accountId}", token).GetAwaiter().GetResult();
+            var rawList = txnResponse.Data ?? new List<TransactionDto>();
 
-            var txnResponse = ApiClient.GetAsync<List<TransactionDto>>(url, token).GetAwaiter().GetResult();
-            var list = txnResponse.Data ?? new List<TransactionDto>();
-
-            // Calculate running balance backward
-            var sortedTxns = list.OrderBy(t => t.CreatedAt).ToList();
+            var sortedTxns = rawList.OrderBy(t => t.CreatedAt).ToList();
             decimal currentRunning = acc.Balance;
             var displayList = new List<TransactionDisplayItem>();
 
@@ -322,80 +322,116 @@ namespace banking_frontend.Customer
                 else
                     currentRunning += t.Amount;
             }
-            displayList.Reverse();
+            displayList.Reverse(); // Newest first
+
+            // Strictly filter displayList according to the selected Statement Scope
+            string scopeTitle = "Mini Statement (Last 7 Days)";
+            if (scope == "Mini")
+            {
+                scopeTitle = "Mini Statement (Last 7 Days)";
+                DateTime cutoff = DateTime.Now.Date.AddDays(-7);
+                displayList = displayList.Where(t => t.CreatedAt >= cutoff).ToList();
+            }
+            else if (scope == "Monthly")
+            {
+                scopeTitle = "Monthly Statement (Last 30 Days)";
+                DateTime cutoff = DateTime.Now.Date.AddDays(-30);
+                displayList = displayList.Where(t => t.CreatedAt >= cutoff).ToList();
+            }
+            else // Custom Scope
+            {
+                scopeTitle = "Custom Filtered Statement";
+                if (DateTime.TryParse(txtFromDate.Text, out DateTime parsedFrom))
+                {
+                    displayList = displayList.Where(t => t.CreatedAt >= parsedFrom.Date).ToList();
+                    scopeTitle += $" from {parsedFrom:dd-MMM-yyyy}";
+                }
+                if (DateTime.TryParse(txtToDate.Text, out DateTime parsedTo))
+                {
+                    displayList = displayList.Where(t => t.CreatedAt <= parsedTo.Date.AddDays(1).AddTicks(-1)).ToList();
+                    scopeTitle += $" to {parsedTo:dd-MMM-yyyy}";
+                }
+            }
 
             // Export format mappings
-            string contentType = "text/plain";
-            string filename = $"Statement_{acc.AccountNumber}_{DateTime.UtcNow:yyyyMMdd}";
-            string output = "";
+            string contentType;
+            string filename;
+            string output;
 
             if (format == "CSV")
             {
-                contentType = "text/csv";
-                filename += ".csv";
+                contentType = "text/csv; charset=utf-8";
+                filename = $"Statement_{acc.AccountNumber}_{scope}_{DateTime.Now:yyyyMMdd}.csv";
                 output = "Date & Time,Transaction Code,Type,Remarks,Debit,Credit,Running Balance,Status\n";
                 foreach (var item in displayList)
                 {
-                    string debitVal = !item.IsCredit ? $"\u20B9{item.Amount:F2}" : "";
-                    string creditVal = item.IsCredit ? $"\u20B9{item.Amount:F2}" : "";
-                    output += $"{item.CreatedAt:yyyy-MM-dd HH:mm},{item.TransactionNumber},{item.TransactionType},\"{item.Remarks}\",{debitVal},{creditVal},\u20B9{item.RunningBalance:F2},{item.Status}\n";
+                    string debitVal = !item.IsCredit ? $"Rs.{item.Amount:F2}" : "";
+                    string creditVal = item.IsCredit ? $"Rs.{item.Amount:F2}" : "";
+                    string cleanRemarks = (item.Remarks ?? "").Replace("\"", "\"\"");
+                    output += $"{item.CreatedAt:yyyy-MM-dd HH:mm},{item.TransactionNumber},{item.TransactionType},\"{cleanRemarks}\",{debitVal},{creditVal},Rs.{item.RunningBalance:F2},{item.Status}\n";
                 }
             }
-            else if (format == "JSON")
+            else // TXT Format
             {
-                contentType = "application/json";
-                filename += ".json";
-                output = JsonConvert.SerializeObject(new
-                {
-                    StatementScope = scope,
-                    GeneratedAt = DateTime.UtcNow,
-                    AccountDetails = new { acc.AccountNumber, acc.AccountType, acc.Balance, acc.Status },
-                    Transactions = displayList
-                }, Formatting.Indented);
-            }
-            else // PDF Mock ASCII Statement
-            {
-                contentType = "text/plain";
-                filename += ".txt";
+                contentType = "text/plain; charset=utf-8";
+                filename = $"Statement_{acc.AccountNumber}_{scope}_{DateTime.Now:yyyyMMdd}.txt";
                 output = "========================================================================\n" +
                          "                 APEX BANKING DIGITAL STATEMENT                         \n" +
                          "========================================================================\n" +
                          $"Account Number : {acc.AccountNumber}\n" +
                          $"Account Type   : {acc.AccountType}\n" +
-                         $"Current Balance: \u20B9{acc.Balance:N2}\n" +
-                         $"Report Scope   : {scope} Statement\n" +
-                         $"Generated Date : {DateTime.UtcNow:dd MMM yyyy HH:mm} UTC\n" +
+                         $"Current Balance: Rs.{acc.Balance:N2}\n" +
+                         $"Report Scope   : {scopeTitle}\n" +
+                         $"Total Records  : {displayList.Count}\n" +
+                         $"Generated Date : {DateTime.Now:dd MMM yyyy HH:mm}\n" +
                          "------------------------------------------------------------------------\n" +
-                         "Date & Time       Code         Type      Description    Amount    Balance\n" +
+                         "Date & Time       Code         Type      Description    Amount       Balance\n" +
                          "------------------------------------------------------------------------\n";
-                foreach (var item in displayList)
+                if (displayList.Count == 0)
                 {
-                    string sign = item.IsCredit ? "+" : "-";
-                    output += $"{item.CreatedAt:yyyy-MM-dd HH:mm}  {item.TransactionNumber.PadRight(12)} {item.TransactionType.PadRight(8)} {item.Remarks.PadRight(14)} {sign}\u20B9{item.Amount:F2}   \u20B9{item.RunningBalance:F2}\n";
+                    output += "No transactions found within the selected statement scope.\n";
+                }
+                else
+                {
+                    foreach (var item in displayList)
+                    {
+                        string sign = item.IsCredit ? "+" : "-";
+                        string rem = (item.Remarks ?? "").Length > 14 ? (item.Remarks ?? "").Substring(0, 11) + "..." : (item.Remarks ?? "");
+                        output += $"{item.CreatedAt:yyyy-MM-dd HH:mm}  {item.TransactionNumber.PadRight(12)} {item.TransactionType.PadRight(9)} {rem.PadRight(14)} {sign}Rs.{item.Amount:F2}   Rs.{item.RunningBalance:F2}\n";
+                    }
                 }
                 output += "========================================================================\n" +
-                          "End of Statement. Thank you for choosing Apex Bank.                     \n" +
+                          "End of Statement. Thank you for banking with Apex Bank.\n" +
                           "========================================================================\n";
             }
 
             Response.Clear();
+            Response.ClearHeaders();
+            Response.ClearContent();
+            Response.Buffer = true;
             Response.ContentType = contentType;
             Response.AddHeader("content-disposition", $"attachment;filename={filename}");
             Response.Write(output);
-            Response.End();
-        }
-
-        protected void btnGenerateStatement_Click(object sender, EventArgs e)
-        {
-            // Set success notification feedback on generating statements
-            Session["SuccessFeedback"] = "Statement report compiled successfully. Click 'Download' to fetch the statement file.";
-            LoadAccountDetails();
+            Response.Flush();
+            Response.SuppressContent = true;
+            try
+            {
+                Response.End();
+            }
+            catch (System.Threading.ThreadAbortException)
+            {
+                // Expected when Response.End() stops execution
+            }
         }
 
         private void ShowErrorMessage(string msg)
         {
             pnlError.Visible = true;
             litErrorMsg.Text = HttpUtility.HtmlEncode(msg);
+            if (updLedgerWorkspace != null)
+            {
+                updLedgerWorkspace.Update();
+            }
         }
     }
 

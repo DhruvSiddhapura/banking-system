@@ -49,6 +49,12 @@ public class CardController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    public async Task<IActionResult> PayFacilityBill(int id, PayBillRequest req)
+    {
+        var result = await _card.PayFacilityBillAsync(id, req.SourceAccountId, req.Amount);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
     public record SimulatePurchaseRequest(string CardNumberMasked, string Pin, decimal Amount, string Merchant);
     public async Task<IActionResult> SimulatePurchase(SimulatePurchaseRequest req)
     {

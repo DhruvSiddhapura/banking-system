@@ -18,10 +18,6 @@ namespace banking_frontend.Customer
                 return;
             }
 
-            // Always ensure options are loaded for postbacks to prevent empty selected values
-            LoadFundingAccounts();
-            LoadApplyDisbursementAccounts();
-
             if (!IsPostBack)
             {
                 InitializeLoansPage();
@@ -33,22 +29,76 @@ namespace banking_frontend.Customer
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
 
-            LoadLoansList();
             LoadFundingAccounts();
+            LoadApplyTypeOptions();
+            LoadApplyTenureOptions();
             LoadApplyDisbursementAccounts();
+            LoadLoansList();
+        }
 
-            // Populate Loan Type dropdown for Request form
+        private void LoadApplyTypeOptions()
+        {
             ddlApplyType.Items.Clear();
-            ddlApplyType.Items.Add(new ListItem("Personal Loan (10.5% Interest)", "Personal"));
-            ddlApplyType.Items.Add(new ListItem("Vehicle Loan (8.5% Interest)", "Vehicle"));
-            ddlApplyType.Items.Add(new ListItem("Education Loan (6.0% Interest)", "Education"));
+            ddlApplyType.Items.Add(new ListItem("-- Select Loan Classification --", ""));
+            ddlApplyType.Items.Add(new ListItem("Personal Loan (10.50% Interest)", "Personal"));
+            ddlApplyType.Items.Add(new ListItem("Vehicle Loan (8.50% Interest)", "Vehicle"));
+            ddlApplyType.Items.Add(new ListItem("Education Loan (6.00% Interest)", "Education"));
+        }
 
-            // Populate Tenure Options
+        private void LoadApplyTenureOptions()
+        {
             ddlApplyTenure.Items.Clear();
+            ddlApplyTenure.Items.Add(new ListItem("-- Select Repayment Tenure --", ""));
             ddlApplyTenure.Items.Add(new ListItem("12 Months", "12"));
             ddlApplyTenure.Items.Add(new ListItem("24 Months", "24"));
             ddlApplyTenure.Items.Add(new ListItem("36 Months", "36"));
             ddlApplyTenure.Items.Add(new ListItem("60 Months", "60"));
+        }
+
+        private void LoadApplyDisbursementAccounts()
+        {
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+
+            var response = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+
+            ddlApplyDisbursementAccount.Items.Clear();
+            ddlApplyDisbursementAccount.Items.Add(new ListItem("-- Select Destination Account --", ""));
+
+            if (response.Success && response.Data != null)
+            {
+                foreach (var acc in response.Data)
+                {
+                    if (acc.Status == "Active" && acc.AccountType != "Fixed Deposit")
+                    {
+                        string text = $"{acc.AccountType} Account ({acc.AccountNumber}) - Balance: \u20B9{acc.Balance:N2}";
+                        ddlApplyDisbursementAccount.Items.Add(new ListItem(text, acc.AccountId.ToString()));
+                    }
+                }
+            }
+        }
+
+        private void LoadFundingAccounts()
+        {
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+
+            var response = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+
+            ddlFundingAccount.Items.Clear();
+            ddlFundingAccount.Items.Add(new ListItem("-- Select Funding Account --", ""));
+
+            if (response.Success && response.Data != null)
+            {
+                foreach (var acc in response.Data)
+                {
+                    if (acc.Status == "Active" && acc.AccountType != "Fixed Deposit")
+                    {
+                        string text = $"{acc.AccountType} Account ({acc.AccountNumber}) - Balance: \u20B9{acc.Balance:N2}";
+                        ddlFundingAccount.Items.Add(new ListItem(text, acc.AccountId.ToString()));
+                    }
+                }
+            }
         }
 
         private void LoadLoansList()
@@ -95,7 +145,7 @@ namespace banking_frontend.Customer
                 }
 
                 // Fallback default selection
-                if (string.IsNullOrEmpty(selectedLoanIdStr))
+                if (string.IsNullOrEmpty(selectedLoanIdStr) || !displayList.Any(l => l.LoanId.ToString() == selectedLoanIdStr))
                 {
                     selectedLoanIdStr = displayList[0].LoanId.ToString();
                     Session["SelectedLoanId"] = selectedLoanIdStr;
@@ -198,15 +248,15 @@ namespace banking_frontend.Customer
                         litSelRate.Text = $"{selected.InterestRate:N2}%";
                         litSelEMI.Text = $"\u20B9{selected.MonthlyEMI:N2}";
                         litSelStart.Text = selected.AppliedDate.ToString("dd MMM yyyy");
-                        litSelEnd.Text = selected.ApprovedDate.HasValue
+                        litSelEnd.Text = selected.ApprovedDate.HasValue 
                             ? selected.ApprovedDate.Value.AddMonths(selected.TenureMonths).ToString("dd MMM yyyy")
                             : "N/A";
-
+                        
                         // Progress Calculation
                         decimal totalDebt = selected.OriginalAmount + (selected.OriginalAmount * selected.InterestRate * (selected.TenureMonths / 12.0m) / 100.0m);
                         decimal paidAmount = Math.Max(0m, totalDebt - selected.RemainingBalance);
                         decimal progressPercent = totalDebt > 0 ? (paidAmount / totalDebt) * 100.0m : 0m;
-
+                        
                         if (selected.RemainingBalance == 0 || selected.Status == "Closed" || selected.Status == "Paid")
                         {
                             progressPercent = 100.00m;
@@ -222,10 +272,10 @@ namespace banking_frontend.Customer
                                 progressPercent = 0m;
                             }
                         }
-
+                        
                         string progressStr = progressPercent.ToString("F2");
                         string remainingStr = (100.00m - progressPercent).ToString("F2");
-
+                        
                         litProgressPercent.Text = $"{progressStr}%";
                         litProgressRemaining.Text = $"{remainingStr}%";
                         litProgressBarFill.Text = $"<div class=\"progress-bar-fill\" style=\"width: {progressStr}%; height: 8px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); border-radius: 4px;\"></div>";
@@ -243,8 +293,8 @@ namespace banking_frontend.Customer
                             litNextEMIAmount.Text = nextPending != null ? $"\u20B9{nextPending.EMIAmount:N2}" : "\u20B90.00";
                             litNextDueDate.Text = nextPending != null ? nextPending.DueDate.ToString("dd MMM yyyy") : "N/A";
                             litRemainingInstallments.Text = schedRes.Data.Count(s => s.Status == "Pending").ToString();
-
-                            litLastEMIPaid.Text = paidList.Count > 0
+                            
+                            litLastEMIPaid.Text = paidList.Count > 0 
                                 ? paidList.OrderByDescending(p => p.DueDate).First().DueDate.ToString("dd MMM yyyy")
                                 : "None";
 
@@ -271,111 +321,120 @@ namespace banking_frontend.Customer
             }
         }
 
-        private void LoadFundingAccounts(bool forceRefresh = false)
-        {
-            if (!forceRefresh && ddlFundingAccount.Items.Count > 0) return;
-
-            int customerId = Convert.ToInt32(Session["CustomerId"]);
-            string token = Session["Token"].ToString();
-
-            var response = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
-
-            ddlFundingAccount.Items.Clear();
-
-            if (response.Success && response.Data != null)
-            {
-                foreach (var acc in response.Data)
-                {
-                    if (acc.Status == "Active" && acc.AccountType != "Fixed Deposit")
-                    {
-                        string text = $"{acc.AccountType} Account ({acc.AccountNumber}) - Balance: \u20B9{acc.Balance:N2}";
-                        ddlFundingAccount.Items.Add(new ListItem(text, acc.AccountId.ToString()));
-                    }
-                }
-            }
-        }
-
-        private void LoadApplyDisbursementAccounts(bool forceRefresh = false)
-        {
-            if (!forceRefresh && ddlApplyDisbursementAccount.Items.Count > 0) return;
-
-            int customerId = Convert.ToInt32(Session["CustomerId"]);
-            string token = Session["Token"].ToString();
-
-            var response = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
-
-            ddlApplyDisbursementAccount.Items.Clear();
-
-            if (response.Success && response.Data != null)
-            {
-                foreach (var acc in response.Data)
-                {
-                    if (acc.Status == "Active" && acc.AccountType != "Fixed Deposit")
-                    {
-                        string text = $"{acc.AccountType} Account ({acc.AccountNumber}) - Balance: \u20B9{acc.Balance:N2}";
-                        ddlApplyDisbursementAccount.Items.Add(new ListItem(text, acc.AccountId.ToString()));
-                    }
-                }
-            }
-        }
-
         protected void rptLoans_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             if (e.CommandName == "SelectLoan")
             {
                 Session["SelectedLoanId"] = e.CommandArgument.ToString();
                 LoadLoansList();
+                updLoansWorkspace.Update();
             }
+        }
+
+        protected void btnOpenPayEmiModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            LoadFundingAccounts();
+            ScriptManager.RegisterStartupScript(this, GetType(), "OpenPayEmiModalScript", "openPayEmiModal();", true);
+            updPayEmiModal.Update();
+        }
+
+        protected void btnCancelPayEmiModal_Click(object sender, EventArgs e)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "ClosePayEmiModalScript", "closePayEmiModal();", true);
         }
 
         protected void btnPayEMI_Click(object sender, EventArgs e)
         {
-            Page.Validate("PayEmiGroup");
-            if (!Page.IsValid) return;
+            cvPayEmiFundingAccount.IsValid = true;
+            cvPayEmiFundingAccount.ErrorMessage = "";
+            rfvPayEMIAmount.IsValid = true;
+            revPayEMIAmount.IsValid = true;
+            cvPayEMIAmount.IsValid = true;
+            cvPayEMIAmount.ErrorMessage = "";
+            cvPayEmiGeneralError.IsValid = true;
+            cvPayEmiGeneralError.ErrorMessage = "";
 
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
+            Page.Validate("PayEmiGroup");
 
             string selectedLoanIdStr = Session["SelectedLoanId"]?.ToString();
             if (string.IsNullOrEmpty(selectedLoanIdStr))
             {
-                ShowErrorMessage("Please select an active loan card context first.");
+                cvPayEmiGeneralError.ErrorMessage = "Please select an active loan card context first.";
+                cvPayEmiGeneralError.IsValid = false;
+                updPayEmiModal.Update();
                 return;
             }
 
             string fundingIdStr = ddlFundingAccount.SelectedValue;
             string amountStr = txtPayEMIAmount.Text.Trim();
-
-            if (string.IsNullOrEmpty(fundingIdStr))
-            {
-                ShowErrorMessage("Please select an active Checking or Savings funding account.");
-                return;
-            }
-
-            if (string.IsNullOrEmpty(amountStr) || !decimal.TryParse(amountStr, out decimal amount) || amount <= 0)
-            {
-                ShowErrorMessage("Please enter a valid payment amount greater than \u20B90.");
-                return;
-            }
-
-            int loanId = Convert.ToInt32(selectedLoanIdStr);
-            int fundingAccountId = Convert.ToInt32(fundingIdStr);
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
+            int loanId = Convert.ToInt32(selectedLoanIdStr);
+
+            // 1. Funding Account Check
+            if (string.IsNullOrEmpty(fundingIdStr) || fundingIdStr == "0")
+            {
+                cvPayEmiFundingAccount.ErrorMessage = "Please select an active Checking or Savings funding account.";
+                cvPayEmiFundingAccount.IsValid = false;
+            }
+            else if (int.TryParse(fundingIdStr, out int fundingAccId))
+            {
+                var accListResp = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+                if (accListResp.Success && accListResp.Data != null)
+                {
+                    var acc = accListResp.Data.FirstOrDefault(a => a.AccountId == fundingAccId);
+                    if (acc == null)
+                    {
+                        cvPayEmiFundingAccount.ErrorMessage = "The selected funding account was not found.";
+                        cvPayEmiFundingAccount.IsValid = false;
+                    }
+                    else if (acc.AccountType == "Fixed Deposit")
+                    {
+                        cvPayEmiFundingAccount.ErrorMessage = "Fixed Deposit accounts cannot be used as funding sources.";
+                        cvPayEmiFundingAccount.IsValid = false;
+                    }
+                    else if (acc.Status != "Active")
+                    {
+                        cvPayEmiFundingAccount.ErrorMessage = $"The selected funding account is {acc.Status}. Payment is prohibited.";
+                        cvPayEmiFundingAccount.IsValid = false;
+                    }
+                }
+            }
+
+            // 2. Amount Check
+            decimal amount = 0;
+            if (string.IsNullOrEmpty(amountStr))
+            {
+                rfvPayEMIAmount.IsValid = false;
+            }
+            else if (!decimal.TryParse(amountStr, out amount) || amount <= 0)
+            {
+                cvPayEMIAmount.ErrorMessage = "Please enter a valid payment amount greater than \u20B90.00.";
+                cvPayEMIAmount.IsValid = false;
+            }
 
             // Fetch loan details to validate remaining balance
             var loanDetailsRes = ApiClient.GetAsync<LoanDto>($"loans/{loanId}", token).GetAwaiter().GetResult();
             if (!loanDetailsRes.Success || loanDetailsRes.Data == null)
             {
-                ShowErrorMessage("Failed to retrieve loan details. Please try again.");
-                return;
+                cvPayEmiGeneralError.ErrorMessage = "Failed to retrieve loan details. Please try again.";
+                cvPayEmiGeneralError.IsValid = false;
             }
-
-            if (amount > loanDetailsRes.Data.RemainingBalance)
+            else if (amount > loanDetailsRes.Data.RemainingBalance)
             {
-                ShowErrorMessage($"Payment amount cannot exceed the total remaining outstanding balance of \u20B9{loanDetailsRes.Data.RemainingBalance:N2}.");
+                cvPayEMIAmount.ErrorMessage = $"Payment amount cannot exceed the total remaining outstanding balance of \u20B9{loanDetailsRes.Data.RemainingBalance:N2}.";
+                cvPayEMIAmount.IsValid = false;
+            }
+
+            if (!Page.IsValid || !cvPayEmiFundingAccount.IsValid || !rfvPayEMIAmount.IsValid || !revPayEMIAmount.IsValid || !cvPayEMIAmount.IsValid || !cvPayEmiGeneralError.IsValid)
+            {
+                updPayEmiModal.Update();
                 return;
             }
 
+            int fundingAccountId = Convert.ToInt32(fundingIdStr);
             var payload = new
             {
                 AccountId = fundingAccountId,
@@ -386,105 +445,198 @@ namespace banking_frontend.Customer
 
             if (response.Success)
             {
-                ShowSuccessMessage("EMI Repayment installment processed successfully!");
-                pnlPayEmiModal.Visible = false;
+                ShowSuccessMessage($"EMI Repayment installment of \u20B9{amount:N2} processed successfully!");
+                ScriptManager.RegisterStartupScript(this, GetType(), "ClosePayEmiModalScript", "closePayEmiModal();", true);
                 LoadLoansList();
                 LoadFundingAccounts();
+                updLoansWorkspace.Update();
+                updPayEmiModal.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to process EMI repayment.");
+                cvPayEmiGeneralError.ErrorMessage = response.Message ?? "Failed to process EMI repayment.";
+                cvPayEmiGeneralError.IsValid = false;
+                updPayEmiModal.Update();
             }
-        }
-
-        protected void btnOpenPayEmiModal_Click(object sender, EventArgs e)
-        {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-            pnlPayEmiModal.Visible = true;
-            LoadFundingAccounts();
-        }
-
-        protected void btnCancelPayEmiModal_Click(object sender, EventArgs e)
-        {
-            pnlPayEmiModal.Visible = false;
-        }
-
-        protected void btnOpenApplyModal_Click(object sender, EventArgs e)
-        {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-            pnlApplyLoanModal.Visible = true;
-
-            txtApplyAmount.Text = "10000";
-            if (ddlApplyType.Items.Count > 0) ddlApplyType.SelectedIndex = 0;
-            if (ddlApplyTenure.Items.Count > 0) ddlApplyTenure.SelectedIndex = 0;
-
-            // Load disbursement accounts
-            LoadApplyDisbursementAccounts(forceRefresh: true);
-        }
-
-        protected void btnCancelApplyModal_Click(object sender, EventArgs e)
-        {
-            pnlApplyLoanModal.Visible = false;
         }
 
         protected void btnApplyLoan_Click(object sender, EventArgs e)
         {
+            // Reset all validator states
+            cvApplyType.IsValid = true;
+            cvApplyType.ErrorMessage = "";
+            rfvApplyAmount.IsValid = true;
+            revApplyAmount.IsValid = true;
+            cvApplyAmount.IsValid = true;
+            cvApplyAmount.ErrorMessage = "";
+            cvApplyTenure.IsValid = true;
+            cvApplyTenure.ErrorMessage = "";
+            cvApplyDisbursementAccount.IsValid = true;
+            cvApplyDisbursementAccount.ErrorMessage = "";
+            cvApplyGeneralError.IsValid = true;
+            cvApplyGeneralError.ErrorMessage = "";
+
             Page.Validate("ApplyLoanGroup");
-            if (!Page.IsValid) return;
-
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-
-            string type = ddlApplyType.SelectedValue;
-            string amountStr = txtApplyAmount.Text.Trim();
-            string tenureStr = ddlApplyTenure.SelectedValue;
-            string disbursementAccIdStr = ddlApplyDisbursementAccount.SelectedValue;
-
-            if (string.IsNullOrEmpty(amountStr) || !decimal.TryParse(amountStr, out decimal amount) || amount <= 0)
-            {
-                ShowErrorMessage("Please enter a valid loan request amount.");
-                return;
-            }
-
-            if (string.IsNullOrEmpty(disbursementAccIdStr) || !int.TryParse(disbursementAccIdStr, out int disbursementAccountId))
-            {
-                ShowErrorMessage("Please select a valid disbursement destination account.");
-                return;
-            }
 
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
-            int tenureMonths = Convert.ToInt32(tenureStr);
 
-            // Fetch Interest Rate based on Loan Type
-            decimal rate = 10.5m; // Personal Loan default
-            if (type == "Vehicle") rate = 8.5m;
-            else if (type == "Education") rate = 6.0m;
+            // 1. Customer Profile & KYC Status Validations (Rule 5)
+            var custResp = ApiClient.GetAsync<CustomerProfileDto>($"customers/{customerId}", token).GetAwaiter().GetResult();
+            if (!custResp.Success || custResp.Data == null)
+            {
+                cvApplyGeneralError.ErrorMessage = "Unable to verify customer profile status. Please try again.";
+                cvApplyGeneralError.IsValid = false;
+            }
+            else
+            {
+                var customer = custResp.Data;
+                if (!customer.IsActive)
+                {
+                    cvApplyGeneralError.ErrorMessage = "Your customer profile is currently inactive or suspended. Loan application is prohibited.";
+                    cvApplyGeneralError.IsValid = false;
+                }
+                if (customer.KYCStatus != "Verified")
+                {
+                    cvApplyGeneralError.ErrorMessage = $"KYC Verification required: Your current KYC status is '{customer.KYCStatus ?? "Pending"}'. Only KYC-verified customers can apply for loan facilities.";
+                    cvApplyGeneralError.IsValid = false;
+                }
+            }
 
+            // 2. Portfolio Caps & Concurrency Constraints (Rule 6)
+            var loansHistoryResp = ApiClient.GetAsync<List<LoanDto>>($"loans/history/customer/{customerId}", token).GetAwaiter().GetResult();
+            if (loansHistoryResp.Success && loansHistoryResp.Data != null)
+            {
+                int activeLoansCount = loansHistoryResp.Data.Count(l => l.Status == "Active" || l.Status == "Approved");
+                bool hasPending = loansHistoryResp.Data.Any(l => l.Status == "Applied" || l.Status == "Pending");
+
+                if (activeLoansCount >= 5)
+                {
+                    cvApplyGeneralError.ErrorMessage = $"You cannot apply for a new loan because you already have {activeLoansCount} active loans (maximum system limit is 5).";
+                    cvApplyGeneralError.IsValid = false;
+                }
+                else if (hasPending)
+                {
+                    cvApplyGeneralError.ErrorMessage = "You already have a loan application under review. Multiple concurrent applications are prohibited.";
+                    cvApplyGeneralError.IsValid = false;
+                }
+            }
+
+            // 3. Facility Classification & Rate Rules (Rule 1)
+            string type = ddlApplyType.SelectedValue;
+            decimal rate = 10.50m;
+            if (string.IsNullOrEmpty(type) || (type != "Personal" && type != "Vehicle" && type != "Education"))
+            {
+                cvApplyType.ErrorMessage = "Please select a valid facility classification product from the dropdown.";
+                cvApplyType.IsValid = false;
+            }
+            else
+            {
+                if (type == "Vehicle") rate = 8.50m;
+                else if (type == "Education") rate = 6.00m;
+                else rate = 10.50m;
+            }
+
+            // 4. Principal Amount Rules (Rule 2)
+            string amountStr = txtApplyAmount.Text.Trim();
+            decimal amount = 0;
+            if (string.IsNullOrEmpty(amountStr))
+            {
+                rfvApplyAmount.IsValid = false;
+            }
+            else if (!decimal.TryParse(amountStr, out amount) || amount <= 0)
+            {
+                cvApplyAmount.ErrorMessage = "Loan principal amount must be a valid positive numerical value greater than ₹0.00.";
+                cvApplyAmount.IsValid = false;
+            }
+
+            // 5. Tenure Period Rules (Rule 3)
+            string tenureStr = ddlApplyTenure.SelectedValue;
+            int tenureMonths = 0;
+            if (string.IsNullOrEmpty(tenureStr) || !int.TryParse(tenureStr, out tenureMonths) || (tenureMonths != 12 && tenureMonths != 24 && tenureMonths != 36 && tenureMonths != 60))
+            {
+                cvApplyTenure.ErrorMessage = "Please select a permitted regulatory tenure duration (12, 24, 36, or 60 Months).";
+                cvApplyTenure.IsValid = false;
+            }
+
+            // 6. Disbursement Destination Account Rules (Rule 4)
+            string disbursementAccIdStr = ddlApplyDisbursementAccount.SelectedValue;
+            int disbursementAccountId = 0;
+            if (string.IsNullOrEmpty(disbursementAccIdStr) || !int.TryParse(disbursementAccIdStr, out disbursementAccountId) || disbursementAccountId <= 0)
+            {
+                cvApplyDisbursementAccount.ErrorMessage = "A valid disbursement destination account must be selected from the dropdown.";
+                cvApplyDisbursementAccount.IsValid = false;
+            }
+            else
+            {
+                var accListResp = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+                if (!accListResp.Success || accListResp.Data == null)
+                {
+                    cvApplyDisbursementAccount.ErrorMessage = "Unable to retrieve destination account details for validation.";
+                    cvApplyDisbursementAccount.IsValid = false;
+                }
+                else
+                {
+                    var targetAcc = accListResp.Data.FirstOrDefault(a => a.AccountId == disbursementAccountId);
+                    if (targetAcc == null)
+                    {
+                        cvApplyDisbursementAccount.ErrorMessage = "The selected destination account does not belong to your authenticated customer profile.";
+                        cvApplyDisbursementAccount.IsValid = false;
+                    }
+                    else if (targetAcc.AccountType == "Fixed Deposit")
+                    {
+                        cvApplyDisbursementAccount.ErrorMessage = "Fixed Deposit accounts cannot be used as disbursement destinations. Please select a Savings or Checking account.";
+                        cvApplyDisbursementAccount.IsValid = false;
+                    }
+                    else if (targetAcc.Status != "Active")
+                    {
+                        cvApplyDisbursementAccount.ErrorMessage = $"The selected destination account is {targetAcc.Status}. Loan disbursement is strictly prohibited for non-active accounts.";
+                        cvApplyDisbursementAccount.IsValid = false;
+                    }
+                }
+            }
+
+            // Combined validity check
+            if (!Page.IsValid || !cvApplyType.IsValid || !rfvApplyAmount.IsValid || !revApplyAmount.IsValid || !cvApplyAmount.IsValid || !cvApplyTenure.IsValid || !cvApplyDisbursementAccount.IsValid || !cvApplyGeneralError.IsValid)
+            {
+                updApplyLoanModal.Update();
+                return;
+            }
+
+            // Call backend API
             var payload = new
             {
                 CustomerId = customerId,
-                BranchId = 1, // Default BranchId
+                BranchId = 1,
                 LoanAmount = amount,
                 InterestRate = rate,
                 TenureMonths = tenureMonths,
                 DisbursementAccountId = disbursementAccountId
             };
 
-            var response = ApiClient.PostAsync<object, object>("loans/apply", payload, token).GetAwaiter().GetResult();
+            var response = ApiClient.PostAsync<object, LoanResultResponse>("loans/apply", payload, token).GetAwaiter().GetResult();
 
             if (response.Success)
             {
-                ShowSuccessMessage("Loan Application submitted successfully! Status: Pending Approval. Our branch will review this shortly.");
+                ShowSuccessMessage($"Loan application for \u20B9{amount:N2} ({type} Loan @ {rate:N2}% for {tenureMonths} Months) submitted successfully! Status: Pending Approval.");
                 txtApplyAmount.Text = "10000";
-                pnlApplyLoanModal.Visible = false;
+                if (ddlApplyType.Items.Count > 0) ddlApplyType.SelectedIndex = 0;
+                if (ddlApplyTenure.Items.Count > 0) ddlApplyTenure.SelectedIndex = 0;
+                if (ddlApplyDisbursementAccount.Items.Count > 0) ddlApplyDisbursementAccount.SelectedIndex = 0;
+
+                // Close modal via JavaScript
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseApplyLoanModalScript", "closeApplyLoanModal();", true);
+
                 LoadLoansList();
+                LoadApplyDisbursementAccounts();
+                updLoansWorkspace.Update();
+                updApplyLoanModal.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to submit loan application.");
+                cvApplyGeneralError.ErrorMessage = response.Message ?? "Failed to submit loan application.";
+                cvApplyGeneralError.IsValid = false;
+                updApplyLoanModal.Update();
             }
         }
 

@@ -42,6 +42,7 @@ namespace banking_frontend.Customer
             var response = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
 
             ddlFundingAccount.Items.Clear();
+            ddlFundingAccount.Items.Add(new ListItem("-- Select Funding Account --", ""));
 
             if (response.Success && response.Data != null)
             {
@@ -59,10 +60,11 @@ namespace banking_frontend.Customer
         private void LoadFDTenures()
         {
             ddlFDTenure.Items.Clear();
-            ddlFDTenure.Items.Add(new ListItem("12 Months @ 6.50% APY", "12"));
-            ddlFDTenure.Items.Add(new ListItem("24 Months @ 7.00% APY", "24"));
-            ddlFDTenure.Items.Add(new ListItem("36 Months @ 7.50% APY", "36"));
-            ddlFDTenure.Items.Add(new ListItem("60 Months @ 8.00% APY", "60"));
+            ddlFDTenure.Items.Add(new ListItem("-- Select Investment Tenure --", ""));
+            ddlFDTenure.Items.Add(new ListItem("12 Months @ 6.50% APY (Simple Interest)", "12"));
+            ddlFDTenure.Items.Add(new ListItem("24 Months @ 7.00% APY (Simple Interest)", "24"));
+            ddlFDTenure.Items.Add(new ListItem("36 Months @ 7.50% APY (Simple Interest)", "36"));
+            ddlFDTenure.Items.Add(new ListItem("60 Months @ 8.00% APY (Simple Interest)", "60"));
         }
 
         private void LoadFDsList()
@@ -95,9 +97,26 @@ namespace banking_frontend.Customer
 
                     decimal currentValue = f.PrincipalAmount + interestAccrued;
 
+                    string accNo = !string.IsNullOrEmpty(f.FundingAccountNumber) ? f.FundingAccountNumber : (!string.IsNullOrEmpty(f.AccountNumber) ? f.AccountNumber : null);
+                    if (string.IsNullOrEmpty(accNo) && f.FundingAccountId > 0)
+                    {
+                        var accItem = ddlFundingAccount.Items.FindByValue(f.FundingAccountId.ToString());
+                        if (accItem != null)
+                        {
+                            int openParen = accItem.Text.IndexOf('(');
+                            int closeParen = accItem.Text.IndexOf(')');
+                            if (openParen >= 0 && closeParen > openParen)
+                            {
+                                accNo = accItem.Text.Substring(openParen + 1, closeParen - openParen - 1);
+                            }
+                        }
+                    }
+
                     displayList.Add(new FDDisplayItem
                     {
                         FDId = f.FDId,
+                        FundingAccountId = f.FundingAccountId,
+                        FundingAccountNumber = accNo ?? "N/A",
                         PrincipalAmount = f.PrincipalAmount,
                         InterestRate = f.InterestRate,
                         TenureMonths = f.TenureMonths,
@@ -106,6 +125,7 @@ namespace banking_frontend.Customer
                         Status = f.Status,
                         AutoRenewal = f.AutoRenewal,
                         CreatedAt = f.CreatedAt,
+                        ClosedDate = f.ClosedDate,
                         CurrentValue = currentValue,
                         InterestEarned = interestAccrued,
                         IsSelected = isSel
@@ -113,7 +133,7 @@ namespace banking_frontend.Customer
                 }
 
                 // Fallback default selection
-                if (string.IsNullOrEmpty(selectedFDIdStr))
+                if (string.IsNullOrEmpty(selectedFDIdStr) || !displayList.Any(f => f.FDId.ToString() == selectedFDIdStr))
                 {
                     selectedFDIdStr = displayList[0].FDId.ToString();
                     Session["SelectedFDId"] = selectedFDIdStr;
@@ -135,7 +155,7 @@ namespace banking_frontend.Customer
                 {
                     // 1. Details Workspace Binds
                     litSelFDId.Text = "FD-" + selected.FDId.ToString().PadLeft(6, '0');
-                    litSelLinkedAccount.Text = "Savings Context";
+                    litSelLinkedAccount.Text = !string.IsNullOrEmpty(selected.FundingAccountNumber) ? selected.FundingAccountNumber : "N/A";
                     litSelCreatedDate.Text = selected.CreatedAt.ToString("dd MMM yyyy");
                     litSelStatus.Text = selected.Status;
                     litSelPrincipal.Text = $"\u20B9{selected.PrincipalAmount:N2}";
@@ -179,15 +199,19 @@ namespace banking_frontend.Customer
 
         private string GetTimelineHtml(string status, int progressPercent)
         {
+            bool isAccruing = status == "Active" || status == "Matured";
+            bool isMatured = progressPercent >= 100 || status == "Matured";
+            bool isClosed = status == "Closed" || status == "Settled";
+
             string class1 = "timeline-dot active-success";
-            string class2 = progressPercent > 0 && status != "Closed" ? "timeline-dot active-primary" : "timeline-dot";
-            string class3 = progressPercent >= 100 || status == "Matured" ? "timeline-dot active-primary" : "timeline-dot";
-            string class4 = status == "Closed" || status == "Settled" ? "timeline-dot active-danger" : "timeline-dot";
+            string class2 = isAccruing ? "timeline-dot active-primary" : "timeline-dot";
+            string class3 = isMatured ? "timeline-dot active-primary" : "timeline-dot";
+            string class4 = isClosed ? "timeline-dot active-danger" : "timeline-dot";
 
             string step1Active = "completed";
-            string step2Active = progressPercent > 0 && status != "Closed" ? "completed" : "";
-            string step3Active = progressPercent >= 100 || status == "Matured" ? "completed" : "";
-            string step4Active = status == "Closed" || status == "Settled" ? "completed" : "";
+            string step2Active = isAccruing ? "completed" : "";
+            string step3Active = isMatured ? "completed" : "";
+            string step4Active = isClosed ? "completed" : "";
 
             return $@"
                 <div class='timeline-track'>
@@ -213,39 +237,98 @@ namespace banking_frontend.Customer
         private void BindFDHistory(FDDisplayItem fd)
         {
             var logs = new List<FDHistoryLog>();
+
+            // 1. Initial Deposit & Contract Opening
             logs.Add(new FDHistoryLog
             {
-                Date = fd.CreatedAt.ToString("dd MMM yyyy"),
-                Event = "Created",
-                Description = "Fixed Deposit account created.",
+                Date = fd.CreatedAt.ToString("dd MMM yyyy HH:mm"),
+                Event = "CREATED",
+                Description = $"Fixed Deposit contract opened (Tenure: {fd.TenureMonths} Months @ {fd.InterestRate:N2}% APY Simple Interest). Expected Maturity: \u20B9{fd.MaturityAmount:N2} on {fd.MaturityDate:dd MMM yyyy}.",
                 Amount = $"+\u20B9{fd.PrincipalAmount:N2}"
             });
 
-            if (fd.Status == "Closed" || fd.Status == "Settled")
+            // 2. Linked Funding Transfer
+            logs.Add(new FDHistoryLog
+            {
+                Date = fd.CreatedAt.ToString("dd MMM yyyy HH:mm"),
+                Event = "DEBIT",
+                Description = $"Principal fund transferred from linked account {fd.FundingAccountNumber}.",
+                Amount = $"-\u20B9{fd.PrincipalAmount:N2}"
+            });
+
+            // 3. Auto-Renewal / Settlement Configuration
+            logs.Add(new FDHistoryLog
+            {
+                Date = fd.CreatedAt.ToString("dd MMM yyyy"),
+                Event = "CONFIG",
+                Description = fd.AutoRenewal 
+                    ? "Auto-Renewal enabled: Principal & yield will reinvest automatically upon maturity." 
+                    : "Standard settlement configured: Funds will credit back to linked account upon maturity.",
+                Amount = "Active"
+            });
+
+            // 4. Monthly Accrual Milestones over time
+            DateTime now = DateTime.UtcNow;
+            if (fd.PrincipalAmount > 0 && fd.TenureMonths > 0)
+            {
+                decimal totalExpectedInterest = fd.MaturityAmount - fd.PrincipalAmount;
+                decimal monthlyInterest = Math.Round(totalExpectedInterest / fd.TenureMonths, 2);
+
+                int monthsPassed = 0;
+                DateTime milestoneDate = fd.CreatedAt.AddMonths(1);
+
+                while (milestoneDate <= now && monthsPassed < fd.TenureMonths)
+                {
+                    monthsPassed++;
+                    decimal cumulative = Math.Min(totalExpectedInterest, monthlyInterest * monthsPassed);
+                    logs.Add(new FDHistoryLog
+                    {
+                        Date = milestoneDate.ToString("dd MMM yyyy"),
+                        Event = "INTEREST ACCRUED",
+                        Description = $"Month {monthsPassed}/{fd.TenureMonths} simple interest accrued (Cumulative Yield: \u20B9{cumulative:N2}).",
+                        Amount = $"+\u20B9{monthlyInterest:N2}"
+                    });
+                    milestoneDate = milestoneDate.AddMonths(1);
+                }
+            }
+
+            // 5. Active Current Valuation / Yield Checkpoint
+            if (fd.Status == "Active")
             {
                 logs.Add(new FDHistoryLog
                 {
-                    Date = fd.MaturityDate.ToString("dd MMM yyyy"),
-                    Event = "Matured",
-                    Description = "Fixed Deposit reached maturity date.",
-                    Amount = $"+\u20B9{fd.MaturityAmount:N2}"
-                });
-                logs.Add(new FDHistoryLog
-                {
-                    Date = fd.MaturityDate.ToString("dd MMM yyyy"),
-                    Event = "Settled",
-                    Description = "Funds credited back to savings account.",
-                    Amount = $"-\u20B9{fd.MaturityAmount:N2}"
+                    Date = "Today (" + DateTime.UtcNow.ToString("dd MMM yyyy") + ")",
+                    Event = "INTEREST CREDITED",
+                    Description = $"Accrued interest updated. Current estimated portfolio valuation: \u20B9{fd.CurrentValue:N2}.",
+                    Amount = $"+\u20B9{fd.InterestEarned:N2}"
                 });
             }
-            else
+
+            // 6. Maturity Event
+            if (fd.Status == "Matured" || (fd.Status == "Closed" && (fd.ClosedDate == null || fd.ClosedDate >= fd.MaturityDate)))
             {
                 logs.Add(new FDHistoryLog
                 {
-                    Date = "Today",
-                    Event = "Interest Credited",
-                    Description = "Accrued interest updated.",
-                    Amount = $"+\u20B9{fd.InterestEarned:N2}"
+                    Date = fd.MaturityDate.ToString("dd MMM yyyy"),
+                    Event = "MATURED",
+                    Description = $"Fixed Deposit reached full maturity tenure of {fd.TenureMonths} months. Total payout unlocked: \u20B9{fd.MaturityAmount:N2}.",
+                    Amount = $"+\u20B9{fd.MaturityAmount - fd.PrincipalAmount:N2}"
+                });
+            }
+
+            // 7. Settlement or Early Liquidation
+            if (fd.Status == "Closed" || fd.Status == "Settled")
+            {
+                DateTime settleDate = fd.ClosedDate ?? fd.MaturityDate;
+                bool isEarly = settleDate < fd.MaturityDate;
+                logs.Add(new FDHistoryLog
+                {
+                    Date = settleDate.ToString("dd MMM yyyy HH:mm"),
+                    Event = isEarly ? "LIQUIDATED" : "SETTLED",
+                    Description = isEarly 
+                        ? $"Fixed Deposit liquidated early before maturity. Principal refund credited to linked account {fd.FundingAccountNumber}."
+                        : $"Maturity payout credited to linked account {fd.FundingAccountNumber}.",
+                    Amount = $"-\u20B9{fd.MaturityAmount:N2}"
                 });
             }
 
@@ -259,62 +342,163 @@ namespace banking_frontend.Customer
             {
                 Session["SelectedFDId"] = e.CommandArgument.ToString();
                 LoadFDsList();
+                updFDWorkspace.Update();
             }
-        }
-
-        protected void btnOpenFDModal_Click(object sender, EventArgs e)
-        {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-            pnlCreateFDModal.Visible = true;
-
-            txtFDPrincipal.Text = "";
-            chkAutoRenewal.Checked = false;
-            if (ddlFundingAccount.Items.Count > 0) ddlFundingAccount.SelectedIndex = 0;
-            if (ddlFDTenure.Items.Count > 0) ddlFDTenure.SelectedIndex = 0;
-        }
-
-        protected void btnCancelFDModal_Click(object sender, EventArgs e)
-        {
-            pnlCreateFDModal.Visible = false;
         }
 
         protected void btnCreateFD_Click(object sender, EventArgs e)
         {
+            // Reset all validator states
+            cvFundingAccount.IsValid = true;
+            cvFundingAccount.ErrorMessage = "";
+            rfvFDPrincipal.IsValid = true;
+            revFDPrincipal.IsValid = true;
+            cvFDPrincipal.IsValid = true;
+            cvFDPrincipal.ErrorMessage = "";
+            cvFDTenure.IsValid = true;
+            cvFDTenure.ErrorMessage = "";
+            cvTerms.IsValid = true;
+            cvTerms.ErrorMessage = "";
+            cvFDGeneralError.IsValid = true;
+            cvFDGeneralError.ErrorMessage = "";
+
             Page.Validate("CreateFDGroup");
-            if (!Page.IsValid) return;
 
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
 
+            // 1. Terms & Conditions Agreement Validation (Rule 4)
+            if (!chkTerms.Checked)
+            {
+                cvTerms.ErrorMessage = "You must accept the early liquidation penalty rules & conditions before proceeding.";
+                cvTerms.IsValid = false;
+            }
+
+            // 2. Customer Profile & KYC Status Validations (Rule 5)
+            var custResp = ApiClient.GetAsync<CustomerProfileDto>($"customers/{customerId}", token).GetAwaiter().GetResult();
+            if (!custResp.Success || custResp.Data == null)
+            {
+                cvFDGeneralError.ErrorMessage = "Unable to verify customer profile status. Please try again.";
+                cvFDGeneralError.IsValid = false;
+            }
+            else
+            {
+                var customer = custResp.Data;
+                if (!customer.IsActive)
+                {
+                    cvFDGeneralError.ErrorMessage = "Your customer profile is currently inactive or suspended. Fixed Deposit creation is prohibited.";
+                    cvFDGeneralError.IsValid = false;
+                }
+                if (customer.KYCStatus != "Verified")
+                {
+                    cvFDGeneralError.ErrorMessage = $"KYC Verification required: Your KYC status is '{customer.KYCStatus ?? "Pending"}'. Only KYC-verified customers can open Fixed Deposits.";
+                    cvFDGeneralError.IsValid = false;
+                }
+            }
+
+            // 3. Funding Account Validations (Rule 1)
             string fundingIdStr = ddlFundingAccount.SelectedValue;
+            AccountDto selectedAccount = null;
+
+            if (string.IsNullOrEmpty(fundingIdStr) || fundingIdStr == "0")
+            {
+                cvFundingAccount.ErrorMessage = "A valid funding account must be selected from the dropdown.";
+                cvFundingAccount.IsValid = false;
+            }
+            else if (int.TryParse(fundingIdStr, out int accId))
+            {
+                var accListResp = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+                if (!accListResp.Success || accListResp.Data == null)
+                {
+                    cvFundingAccount.ErrorMessage = "Unable to retrieve account details for verification.";
+                    cvFundingAccount.IsValid = false;
+                }
+                else
+                {
+                    selectedAccount = accListResp.Data.FirstOrDefault(a => a.AccountId == accId);
+                    if (selectedAccount == null)
+                    {
+                        cvFundingAccount.ErrorMessage = "The selected funding account does not belong to your authenticated customer profile.";
+                        cvFundingAccount.IsValid = false;
+                    }
+                    else
+                    {
+                        // Account Type Restriction: Must be Savings or Checking
+                        if (selectedAccount.AccountType == "Fixed Deposit")
+                        {
+                            cvFundingAccount.ErrorMessage = "Fixed Deposit accounts cannot be used as funding sources. Please select a Savings or Checking account.";
+                            cvFundingAccount.IsValid = false;
+                        }
+                        // Account Status Check: Must be Active
+                        else if (selectedAccount.Status != "Active")
+                        {
+                            cvFundingAccount.ErrorMessage = $"The selected funding account is {selectedAccount.Status}. Fixed Deposit creation is strictly prohibited.";
+                            cvFundingAccount.IsValid = false;
+                        }
+                    }
+                }
+            }
+
+            // 4. Investment Principal Amount Validations (Rule 2)
             string principalStr = txtFDPrincipal.Text.Trim();
+            decimal principal = 0;
+
+            if (string.IsNullOrEmpty(principalStr))
+            {
+                rfvFDPrincipal.IsValid = false;
+            }
+            else if (!decimal.TryParse(principalStr, out principal) || principal <= 0)
+            {
+                cvFDPrincipal.ErrorMessage = "Please enter a valid positive numerical amount greater than zero.";
+                cvFDPrincipal.IsValid = false;
+            }
+            else if (principal < 1000m)
+            {
+                cvFDPrincipal.ErrorMessage = "Minimum principal investment cap is \u20B91,000.00.";
+                cvFDPrincipal.IsValid = false;
+            }
+            else if (selectedAccount != null && cvFundingAccount.IsValid)
+            {
+                // Available Balance Sufficiency Check
+                if (selectedAccount.Balance < principal)
+                {
+                    cvFDPrincipal.ErrorMessage = $"Insufficient available balance in selected account (\u20B9{selectedAccount.Balance:N2}). Required: \u20B9{principal:N2}.";
+                    cvFDPrincipal.IsValid = false;
+                }
+                // Minimum Balance Limit Enforcer
+                else if (selectedAccount.Balance - principal < selectedAccount.MinimumBalance)
+                {
+                    decimal maxInvestable = Math.Max(0, selectedAccount.Balance - selectedAccount.MinimumBalance);
+                    cvFDPrincipal.ErrorMessage = $"Investment would drop funding account balance below the mandatory minimum of \u20B9{selectedAccount.MinimumBalance:N2}. Max investable: \u20B9{maxInvestable:N2}.";
+                    cvFDPrincipal.IsValid = false;
+                }
+            }
+
+            // 5. Tenure & Rate Validations (Rule 3)
             string tenureStr = ddlFDTenure.SelectedValue;
-            bool autoRenewal = chkAutoRenewal.Checked;
+            int tenure = 0;
 
-            if (string.IsNullOrEmpty(fundingIdStr))
+            if (string.IsNullOrEmpty(tenureStr) || !int.TryParse(tenureStr, out tenure) || (tenure != 12 && tenure != 24 && tenure != 36 && tenure != 60))
             {
-                ShowErrorMessage("An active checking or savings funding account is required.");
+                cvFDTenure.ErrorMessage = "A valid tenure duration must be selected from the permitted regulatory options (12, 24, 36, or 60 Months).";
+                cvFDTenure.IsValid = false;
+            }
+
+            // Check combined validation validity
+            if (!Page.IsValid || !cvFundingAccount.IsValid || !rfvFDPrincipal.IsValid || !revFDPrincipal.IsValid || !cvFDPrincipal.IsValid || !cvFDTenure.IsValid || !cvTerms.IsValid || !cvFDGeneralError.IsValid)
+            {
+                updCreateFDModal.Update();
                 return;
             }
 
-            if (string.IsNullOrEmpty(principalStr) || !decimal.TryParse(principalStr, out decimal principal) || principal < 1000)
-            {
-                ShowErrorMessage("The minimum investment amount for a Fixed Deposit is \u20B91,000.");
-                return;
-            }
-
-            int fundingAccountId = Convert.ToInt32(fundingIdStr);
-            int tenure = Convert.ToInt32(tenureStr);
-
-            // Interest Rates matching the guidelines
+            // Determine regulatory rate
             decimal interestRate = 6.50m;
             if (tenure == 24) interestRate = 7.00m;
             else if (tenure == 36) interestRate = 7.50m;
             else if (tenure == 60) interestRate = 8.00m;
 
-            int customerId = Convert.ToInt32(Session["CustomerId"]);
-            string token = Session["Token"].ToString();
+            int fundingAccountId = Convert.ToInt32(fundingIdStr);
+            bool autoRenewal = chkAutoRenewal.Checked;
 
             var payload = new
             {
@@ -327,21 +511,30 @@ namespace banking_frontend.Customer
                 AutoRenewal = autoRenewal
             };
 
-            var response = ApiClient.PostAsync<object, object>("fds/create", payload, token).GetAwaiter().GetResult();
+            var response = ApiClient.PostAsync<object, FDResultResponse>("fds/create", payload, token).GetAwaiter().GetResult();
 
             if (response.Success)
             {
-                ShowSuccessMessage("Fixed Deposit investment successfully provisioned!");
+                ShowSuccessMessage($"Fixed Deposit investment contract of \u20B9{principal:N2} ({tenure} Months @ {interestRate:N2}% APY) successfully provisioned!");
                 txtFDPrincipal.Text = "";
                 chkAutoRenewal.Checked = false;
-                pnlCreateFDModal.Visible = false;
+                chkTerms.Checked = false;
+                if (ddlFundingAccount.Items.Count > 0) ddlFundingAccount.SelectedIndex = 0;
+                if (ddlFDTenure.Items.Count > 0) ddlFDTenure.SelectedIndex = 0;
+
+                // Close modal via JavaScript
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseCreateFDModalScript", "closeCreateFDModal();", true);
 
                 LoadFundingAccounts();
                 LoadFDsList();
+                updFDWorkspace.Update();
+                updCreateFDModal.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to provision Fixed Deposit.");
+                cvFDGeneralError.ErrorMessage = response.Message ?? "Failed to provision Fixed Deposit.";
+                cvFDGeneralError.IsValid = false;
+                updCreateFDModal.Update();
             }
         }
 
@@ -363,10 +556,66 @@ namespace banking_frontend.Customer
                 ShowSuccessMessage("Fixed Deposit liquidated. Principal & earned interest credited back to savings account.");
                 LoadFundingAccounts();
                 LoadFDsList();
+                updFDWorkspace.Update();
             }
             else
             {
                 ShowErrorMessage(response.Message ?? "Failed to close Fixed Deposit early.");
+                updFDWorkspace.Update();
+            }
+        }
+
+        protected void btnRenewMatured_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+
+            string selectedFDIdStr = Session["SelectedFDId"]?.ToString();
+            if (string.IsNullOrEmpty(selectedFDIdStr)) return;
+
+            int fdId = Convert.ToInt32(selectedFDIdStr);
+            string token = Session["Token"].ToString();
+
+            var response = ApiClient.PostAsync<object, object>($"fds/{fdId}/renew", null, token).GetAwaiter().GetResult();
+
+            if (response.Success)
+            {
+                ShowSuccessMessage("Fixed Deposit matured principal and interest successfully reinvested!");
+                LoadFundingAccounts();
+                LoadFDsList();
+                updFDWorkspace.Update();
+            }
+            else
+            {
+                ShowErrorMessage(response.Message ?? "Failed to reinvest matured Fixed Deposit.");
+                updFDWorkspace.Update();
+            }
+        }
+
+        protected void btnSettleMatured_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+
+            string selectedFDIdStr = Session["SelectedFDId"]?.ToString();
+            if (string.IsNullOrEmpty(selectedFDIdStr)) return;
+
+            int fdId = Convert.ToInt32(selectedFDIdStr);
+            string token = Session["Token"].ToString();
+
+            var response = ApiClient.PostAsync<object, object>($"fds/{fdId}/settle", null, token).GetAwaiter().GetResult();
+
+            if (response.Success)
+            {
+                ShowSuccessMessage("Fixed Deposit payout settled and credited to savings account.");
+                LoadFundingAccounts();
+                LoadFDsList();
+                updFDWorkspace.Update();
+            }
+            else
+            {
+                ShowErrorMessage(response.Message ?? "Failed to settle matured Fixed Deposit.");
+                updFDWorkspace.Update();
             }
         }
 
@@ -388,10 +637,12 @@ namespace banking_frontend.Customer
                 ShowSuccessMessage(response.Message ?? "Fixed Deposit Auto-Renewal settings successfully toggled!");
                 LoadFundingAccounts();
                 LoadFDsList();
+                updFDWorkspace.Update();
             }
             else
             {
                 ShowErrorMessage(response.Message ?? "Failed to toggle Auto-Renewal settings.");
+                updFDWorkspace.Update();
             }
         }
 
@@ -399,11 +650,17 @@ namespace banking_frontend.Customer
         {
             if (string.IsNullOrEmpty(eventName)) return "account-type-badge badge-savings";
 
-            string ev = eventName.ToLower();
-            if (ev.Contains("created") || ev.Contains("deposit") || ev.Contains("interest") || ev.Contains("credit") || ev.Contains("renew"))
+            string ev = eventName.ToUpper();
+            if (ev.Contains("CREATED") || ev.Contains("OPENED") || ev.Contains("DEPOSIT"))
                 return "account-type-badge badge-fd";
 
-            if (ev.Contains("withdraw") || ev.Contains("close") || ev.Contains("liquidate") || ev.Contains("settle") || ev.Contains("penalty"))
+            if (ev.Contains("INTEREST") || ev.Contains("ACCRUED") || ev.Contains("CREDITED") || ev.Contains("REINVEST"))
+                return "account-type-badge badge-savings";
+
+            if (ev.Contains("VALUATION") || ev.Contains("CONFIG") || ev.Contains("RENEWAL") || ev.Contains("ACTIVE"))
+                return "account-type-badge badge-current";
+
+            if (ev.Contains("WITHDRAW") || ev.Contains("CLOSE") || ev.Contains("LIQUIDATE") || ev.Contains("SETTLE") || ev.Contains("PENALTY") || ev.Contains("DEBIT") || ev.Contains("MATURED"))
                 return "account-type-badge badge-danger";
 
             return "account-type-badge badge-current";
@@ -433,6 +690,8 @@ namespace banking_frontend.Customer
     public class FDDisplayItem
     {
         public int FDId { get; set; }
+        public int FundingAccountId { get; set; }
+        public string FundingAccountNumber { get; set; }
         public decimal PrincipalAmount { get; set; }
         public decimal InterestRate { get; set; }
         public int TenureMonths { get; set; }
@@ -441,6 +700,7 @@ namespace banking_frontend.Customer
         public string Status { get; set; }
         public bool AutoRenewal { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? ClosedDate { get; set; }
         public decimal CurrentValue { get; set; }
         public decimal InterestEarned { get; set; }
         public bool IsSelected { get; set; }

@@ -1,4 +1,4 @@
-﻿.cards-selector-grid {
+.cards-selector-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 1.5rem;
@@ -37,7 +37,18 @@
     }
 
     .plastic-card-selector.blocked-card {
-        filter: grayscale(1) opacity(0.5);
+        /* Keep card styling normal; status is indicated by the BLOCKED tag */
+    }
+
+    .plastic-card-selector.replaced-card {
+        filter: grayscale(1) opacity(0.4);
+        border: 1px dashed rgba(239, 68, 68, 0.4);
+        box-shadow: none;
+    }
+
+    .plastic-card-selector.replaced-card:hover {
+        transform: none;
+        box-shadow: none;
     }
 
     .plastic-card-selector:hover {

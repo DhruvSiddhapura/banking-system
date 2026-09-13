@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Dashboard" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="banking_frontend.Auth.Dashboard" %>
+<%@ Page Title="Dashboard" Language="C#" MasterPageFile="~/Layouts/Customer.master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="banking_frontend.Auth.Dashboard" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="CustomerHead" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/Auth/Dashboard.css") %>" />
@@ -53,10 +53,10 @@
                             xxxx <%# Eval("AccountNumber").ToString().Length > 4 ? Eval("AccountNumber").ToString().Substring(Eval("AccountNumber").ToString().Length - 4) : Eval("AccountNumber") %>
                         </div>
                         <div style="display: flex; gap: 1rem; border-top: 1px solid var(--glass-border); padding-top: 0.75rem; font-size: 0.8rem;">
-                            <a href='<%# "AccountDetails.aspx?accountId=" + Eval("AccountId") %>' style="color: var(--accent-primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href='<%# "../Customer/AccountDetails.aspx?accountId=" + Eval("AccountId") %>' style="color: var(--accent-primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-arrow-right"></i> Ledger
                             </a>
-                            <a href="Transfer.aspx" style="color: var(--text-secondary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                            <a href="../Customer/Transfer.aspx" style="color: var(--text-secondary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
                                 <i class="fa-solid fa-paper-plane"></i> Send
                             </a>
                         </div>
@@ -108,10 +108,10 @@
                     </asp:PlaceHolder>
 
                     <div style="margin-top: auto; display: flex; gap: 1rem; padding-top: 1.5rem;">
-                        <a href="Transfer.aspx" class="action-btn-dashboard action-btn-primary">
+                        <a href="../Customer/Transfer.aspx" class="action-btn-dashboard action-btn-primary">
                             <i class="fa-solid fa-paper-plane"></i> Send Money
                         </a>
-                        <a href="AccountDetails.aspx" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border);">
+                        <a href="../Customer/AccountDetails.aspx" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border);">
                             <i class="fa-solid fa-list"></i> Full Ledger
                         </a>
                     </div>
@@ -153,7 +153,7 @@
                     <div style="display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem; -scrollbar-width: none; flex: 1; align-items: center;">
                         <asp:Repeater ID="rptQuickBeneficiaries" runat="server">
                             <ItemTemplate>
-                                <a href="Beneficiaries.aspx" style="text-align: center; cursor: pointer; flex: 0 0 auto; width: 100px; text-decoration: none; display: block;">
+                                <a href="../Customer/Beneficiaries.aspx" style="text-align: center; cursor: pointer; flex: 0 0 auto; width: 100px; text-decoration: none; display: block;">
                                     <div style="width: 68px; height: 68px; border-radius: 16px; background: var(--bg-tertiary); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; transition: all 0.2s;" class="beneficiary-avatar-hover">
                                         <i class="fa-solid fa-user-tag" style="color: var(--accent-primary); font-size: 1.6rem; filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.2));"></i>
                                     </div>
@@ -164,7 +164,7 @@
                             </ItemTemplate>
                             <FooterTemplate>
                                 <asp:PlaceHolder ID="phNoBeneficiaries" runat="server" Visible='<%# rptQuickBeneficiaries.Items.Count == 0 %>'>
-                                    <div style="text-align: center; width: 100%; color: var(--text-muted); font-size: 0.8rem; padding: 10px 0;">
+                                    <div style="text-align: center; width: 100%; color: var(--text-secondary); font-size: 0.8rem; padding: 10px 0;">
                                         No quick recipients.
                                     </div>
                                 </asp:PlaceHolder>
@@ -177,7 +177,7 @@
                 <div class="table-panel db-transactions">
                     <div class="table-panel-title">
                         <span>Recent Transactions</span>
-                        <a href="AccountDetails.aspx" style="font-size: 0.85rem; font-weight: 500;">View All <i class="fa-solid fa-chevron-right"></i></a>
+                        <a href="../Customer/AccountDetails.aspx" style="font-size: 0.85rem; font-weight: 500;">View All <i class="fa-solid fa-chevron-right"></i></a>
                     </div>
                     
                     <asp:GridView ID="gvRecentTransactions" runat="server" AutoGenerateColumns="False" CssClass="txn-table" GridLines="None">
@@ -243,123 +243,129 @@
                 <!-- Right Sidebar Bottom: Cards, Loans, FDs, and Statements -->
                 <div class="db-sidebar-bottom">
                     <!-- Cards Summary -->
-                    <div class="metric-card">
+                    <div class="metric-card db-card-fixed-section">
                         <div class="metric-glow"></div>
                         <div class="table-panel-title" style="margin-bottom: 0; display: flex; align-items: center; gap: 0.75rem;">
                             <i class="fa-solid fa-credit-card" style="color: var(--accent-primary); font-size: 1.1rem; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.4));"></i>
                             <span style="font-family: var(--font-heading); font-weight: 600;">Cards Summary</span>
                         </div>
                         <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.9rem 0.25rem 1.1rem; border-radius: 2px;" />
-                        <asp:Repeater ID="rptCardsSummary" runat="server">
-                            <ItemTemplate>
-                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--glass-border);">
-                                    <div>
-                                        <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;"><%# Eval("CardType") %> Card</span>
-                                        <span style="display: block; font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">xxxx <%# Eval("CardNumber") != null && Eval("CardNumber").ToString().Length > 4 ? Eval("CardNumber").ToString().Substring(Eval("CardNumber").ToString().Length - 4) : (Eval("CardNumber") ?? "N/A") %></span>
+                        <div class="db-fixed-section-content">
+                            <asp:Repeater ID="rptCardsSummary" runat="server">
+                                <ItemTemplate>
+                                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--glass-border);">
+                                        <div>
+                                            <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;"><%# Eval("CardType") %> Card</span>
+                                            <span style="display: block; font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">xxxx <%# Eval("CardNumber") != null && Eval("CardNumber").ToString().Length > 4 ? Eval("CardNumber").ToString().Substring(Eval("CardNumber").ToString().Length - 4) : (Eval("CardNumber") ?? "N/A") %></span>
+                                        </div>
+                                        <div style="text-align: right;">
+                                            <span class='<%# "account-type-badge badge-" + (Eval("Status") != null && Eval("Status").ToString() == "Active" ? "fd" : "current") %>' style="font-size: 0.7rem; padding: 2px 6px;"><%# Eval("Status") ?? "Inactive" %></span>
+                                            <a href="../Customer/Cards.aspx" style="display: block; font-size: 0.75rem; color: var(--accent-primary); text-decoration: none; margin-top: 4px;">Manage Pin</a>
+                                        </div>
                                     </div>
-                                    <div style="text-align: right;">
-                                        <span class='<%# "account-type-badge badge-" + (Eval("Status") != null && Eval("Status").ToString() == "Active" ? "fd" : "current") %>' style="font-size: 0.7rem; padding: 2px 6px;"><%# Eval("Status") ?? "Inactive" %></span>
-                                        <a href="Cards.aspx" style="display: block; font-size: 0.75rem; color: var(--accent-primary); text-decoration: none; margin-top: 4px;">Manage Pin</a>
-                                    </div>
-                                </div>
-                            </ItemTemplate>
-                            <FooterTemplate>
-                                <asp:PlaceHolder ID="phNoCards" runat="server" Visible='<%# rptCardsSummary.Items.Count == 0 %>'>
-                                    <div style="text-align: center; padding: 1rem 0; color: var(--text-secondary); font-size: 0.85rem;">
-                                        <i class="fa-regular fa-credit-card" style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
-                                        <p>No cards issued on this account.</p>
-                                    </div>
-                                </asp:PlaceHolder>
-                            </FooterTemplate>
-                        </asp:Repeater>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder ID="phNoCards" runat="server" Visible='<%# rptCardsSummary.Items.Count == 0 %>'>
+                                        <div style="text-align: center; padding: 1rem 0; color: var(--text-secondary); font-size: 0.85rem;">
+                                            <i class="fa-regular fa-credit-card" style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
+                                            <p>No cards issued on this account.</p>
+                                        </div>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
                     </div>
 
                     <!-- Loans Summary -->
-                    <div class="metric-card">
+                    <div class="metric-card db-card-fixed-section">
                         <div class="metric-glow"></div>
                         <div class="table-panel-title" style="margin-bottom: 0; display: flex; align-items: center; gap: 0.75rem;">
                             <i class="fa-solid fa-hand-holding-dollar" style="color: var(--accent-primary); font-size: 1.1rem; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.4));"></i>
                             <span style="font-family: var(--font-heading); font-weight: 600;">Loans Summary</span>
                         </div>
                         <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.9rem 0.25rem 1.1rem; border-radius: 2px;" />
-                        <asp:Repeater ID="rptLoansSummary" runat="server">
-                            <ItemTemplate>
-                                <div style="padding: 10px 0; border-bottom: 1px solid var(--glass-border);">
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                        <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">Loan Ref: #<%# Eval("LoanId") %></span>
-                                        <span class='<%# "account-type-badge badge-" + (Eval("Status") != null && Eval("Status").ToString() == "Active" ? "fd" : "current") %>' style="font-size: 0.7rem;"><%# Eval("Status") ?? "Pending" %></span>
+                        <div class="db-fixed-section-content">
+                            <asp:Repeater ID="rptLoansSummary" runat="server">
+                                <ItemTemplate>
+                                    <div style="padding: 10px 0; border-bottom: 1px solid var(--glass-border);">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                            <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">Loan Ref: #<%# Eval("LoanId") %></span>
+                                            <span class='<%# "account-type-badge badge-" + (Eval("Status") != null && Eval("Status").ToString() == "Active" ? "fd" : "current") %>' style="font-size: 0.7rem;"><%# Eval("Status") ?? "Pending" %></span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;">
+                                            <span>Remaining: &#8377;<%# Eval("RemainingBalance", "{0:N2}") %></span>
+                                            <span>Rate: <%# Eval("InterestRate", "{0:N2}") %>%</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="font-size: 0.75rem; color: var(--text-muted);">Next Due: <%# Eval("AppliedDate", "{0:yyyy-MM-dd}") %></span>
+                                            <a href="../Customer/Loans.aspx" style="font-size: 0.75rem; color: var(--accent-primary); font-weight: 600; text-decoration: none;">Pay EMI</a>
+                                        </div>
                                     </div>
-                                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;">
-                                        <span>Remaining: &#8377;<%# Eval("RemainingBalance", "{0:N2}") %></span>
-                                        <span>Rate: <%# Eval("InterestRate", "{0:N2}") %>%</span>
-                                    </div>
-                                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                                        <span style="font-size: 0.75rem; color: var(--text-muted);">Next Due: <%# Eval("AppliedDate", "{0:yyyy-MM-dd}") %></span>
-                                        <a href="Loans.aspx" style="font-size: 0.75rem; color: var(--accent-primary); font-weight: 600; text-decoration: none;">Pay EMI</a>
-                                    </div>
-                                </div>
-                            </ItemTemplate>
-                            <FooterTemplate>
-                                <asp:PlaceHolder ID="phNoLoans" runat="server" Visible='<%# rptLoansSummary.Items.Count == 0 %>'>
-                                    <div style="text-align: center; padding: 1rem 0; color: var(--text-secondary); font-size: 0.85rem;">
-                                        <i class="fa-solid fa-hand-holding-dollar" style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
-                                        <p>No active loan contracts found.</p>
-                                    </div>
-                                </asp:PlaceHolder>
-                            </FooterTemplate>
-                        </asp:Repeater>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder ID="phNoLoans" runat="server" Visible='<%# rptLoansSummary.Items.Count == 0 %>'>
+                                        <div style="text-align: center; padding: 1rem 0; color: var(--text-secondary); font-size: 0.85rem;">
+                                            <i class="fa-solid fa-hand-holding-dollar" style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
+                                            <p>No active loan contracts found.</p>
+                                        </div>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
                     </div>
 
                     <!-- Fixed Deposit Summary Widget -->
-                    <div class="metric-card">
+                    <div class="metric-card db-card-fixed-section">
                         <div class="metric-glow"></div>
                         <div class="table-panel-title" style="margin-bottom: 0; display: flex; align-items: center; gap: 0.75rem;">
                             <i class="fa-solid fa-piggy-bank" style="color: var(--accent-primary); font-size: 1.1rem; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.4));"></i>
                             <span style="font-family: var(--font-heading); font-weight: 600;">Fixed Deposits (FD) Summary</span>
                         </div>
                         <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.9rem 0.25rem 1.1rem; border-radius: 2px;" />
-                        <asp:Repeater ID="rptFDsSummary" runat="server">
-                            <ItemTemplate>
-                                <div style="padding: 10px 0; border-bottom: 1px solid var(--glass-border);">
-                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                                        <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">FD Ref: #<%# Eval("FDId") %></span>
-                                        <span class='<%# "account-type-badge badge-" + (Eval("Status") != null && Eval("Status").ToString() == "Active" ? "fd" : "current") %>' style="font-size: 0.7rem;"><%# Eval("Status") ?? "Inactive" %></span>
+                        <div class="db-fixed-section-content">
+                            <asp:Repeater ID="rptFDsSummary" runat="server">
+                                <ItemTemplate>
+                                    <div style="padding: 10px 0; border-bottom: 1px solid var(--glass-border);">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                            <span style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">FD Ref: #<%# Eval("FDId") %></span>
+                                            <span class='<%# "account-type-badge badge-" + (Eval("Status") != null && Eval("Status").ToString() == "Active" ? "fd" : "current") %>' style="font-size: 0.7rem;"><%# Eval("Status") ?? "Inactive" %></span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;">
+                                            <span>Principal: &#8377;<%# Eval("PrincipalAmount", "{0:N2}") %></span>
+                                            <span>Maturity: &#8377;<%# Eval("MaturityAmount", "{0:N2}") %></span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem;">
+                                            <span style="color: var(--text-muted);">Maturity Date: <%# Eval("MaturityDate", "{0:yyyy-MM-dd}") %></span>
+                                            <a href="../Customer/FixedDeposits.aspx" style="color: var(--accent-primary); font-weight: 600; text-decoration: none;">View Details</a>
+                                        </div>
                                     </div>
-                                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;">
-                                        <span>Principal: &#8377;<%# Eval("PrincipalAmount", "{0:N2}") %></span>
-                                        <span>Maturity: &#8377;<%# Eval("MaturityAmount", "{0:N2}") %></span>
-                                    </div>
-                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem;">
-                                        <span style="color: var(--text-muted);">Maturity Date: <%# Eval("MaturityDate", "{0:yyyy-MM-dd}") %></span>
-                                        <a href="FixedDeposits.aspx" style="color: var(--accent-primary); font-weight: 600; text-decoration: none;">View Details</a>
-                                    </div>
-                                </div>
-                            </ItemTemplate>
-                            <FooterTemplate>
-                                <asp:PlaceHolder ID="phNoFDs" runat="server" Visible='<%# rptFDsSummary.Items.Count == 0 %>'>
-                                    <div style="text-align: center; padding: 1rem 0; color: var(--text-secondary); font-size: 0.85rem;">
-                                        <i class="fa-solid fa-piggy-bank" style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
-                                        <p>No active Fixed Deposits found.</p>
-                                    </div>
-                                </asp:PlaceHolder>
-                            </FooterTemplate>
-                        </asp:Repeater>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder ID="phNoFDs" runat="server" Visible='<%# rptFDsSummary.Items.Count == 0 %>'>
+                                        <div style="text-align: center; padding: 1rem 0; color: var(--text-secondary); font-size: 0.85rem;">
+                                            <i class="fa-solid fa-piggy-bank" style="font-size: 1.5rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
+                                            <p>No active Fixed Deposits found.</p>
+                                        </div>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
                     </div>
 
                     <!-- Statement Downloads -->
-                    <div class="metric-card">
+                    <div class="metric-card db-card-fixed-section">
                         <div class="metric-glow"></div>
                         <div class="table-panel-title" style="margin-bottom: 0; display: flex; align-items: center; gap: 0.75rem;">
                             <i class="fa-solid fa-file-invoice-dollar" style="color: var(--accent-primary); font-size: 1.1rem; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.4));"></i>
                             <span style="font-family: var(--font-heading); font-weight: 600;">Statement Downloads</span>
                         </div>
                         <hr style="border: none; border-top: 4px solid var(--accent-primary); margin: 0.9rem 0.25rem 1.1rem; border-radius: 2px;" />
-                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                            <asp:LinkButton ID="btnDownloadMini" runat="server" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; font-weight: 500; font-size: 0.85rem;" OnClick="btnDownloadMini_Click">
-                                <span><i class="fa-regular fa-file-pdf" style="color: var(--accent-danger); margin-right: 8px;"></i> Export Mini Statement</span>
+                        <div class="db-fixed-section-content" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <asp:LinkButton ID="btnDownloadMini" runat="server" CssClass="action-btn-dashboard no-loader" data-no-loader="true" style="background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; font-weight: 500; font-size: 0.85rem;" OnClick="btnDownloadMini_Click">
+                                <span><i class="fa-regular fa-file-lines" style="color: var(--accent-primary); margin-right: 8px;"></i> Export Mini Statement</span>
                                 <i class="fa-solid fa-download" style="font-size: 0.8rem; opacity: 0.7;"></i>
                             </asp:LinkButton>
-                            <asp:LinkButton ID="btnDownloadMonthly" runat="server" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; font-weight: 500; font-size: 0.85rem;" OnClick="btnDownloadMonthly_Click">
+                            <asp:LinkButton ID="btnDownloadMonthly" runat="server" CssClass="action-btn-dashboard no-loader" data-no-loader="true" style="background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; font-weight: 500; font-size: 0.85rem;" OnClick="btnDownloadMonthly_Click">
                                 <span><i class="fa-regular fa-file-excel" style="color: var(--accent-success); margin-right: 8px;"></i> Monthly Account Ledger</span>
                                 <i class="fa-solid fa-download" style="font-size: 0.8rem; opacity: 0.7;"></i>
                             </asp:LinkButton>

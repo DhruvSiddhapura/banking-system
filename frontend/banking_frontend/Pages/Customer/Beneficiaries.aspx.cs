@@ -52,9 +52,19 @@ namespace banking_frontend.Customer
                 inactive = total - active;
                 internalBens = response.Data.Count(b => b.BeneficiaryType == "Internal");
 
-                if (activeList.Count > 0)
+                var latestBen = response.Data.OrderByDescending(b => b.BeneficiaryId).FirstOrDefault();
+                if (latestBen != null)
                 {
-                    primaryBen = string.IsNullOrEmpty(activeList[0].Nickname) ? activeList[0].BeneficiaryName : activeList[0].Nickname;
+                    primaryBen = string.IsNullOrEmpty(latestBen.Nickname) ? latestBen.BeneficiaryName : latestBen.Nickname;
+                    if (latestBen.CreatedAt.HasValue)
+                    {
+                        DateTime dt = latestBen.CreatedAt.Value.ToLocalTime();
+                        lastAdded = (dt.Date == DateTime.Today) ? "Today" : dt.ToString("dd MMM yyyy");
+                    }
+                    else
+                    {
+                        lastAdded = "Recent";
+                    }
                 }
 
                 // Format list items
@@ -116,15 +126,46 @@ namespace banking_frontend.Customer
                         ? rawAcc.Substring(0, 3) + "xxxx" + rawAcc.Substring(rawAcc.Length - 4)
                         : "xxxx";
                     litSelAccount.Text = masked;
+                    btnRevealAccount.Attributes["data-masked"] = masked;
+                    btnRevealAccount.Attributes["data-unmasked"] = rawAcc;
 
                     litSelType.Text = selected.BeneficiaryType;
                     litSelBank.Text = string.IsNullOrEmpty(selected.BankName) ? "Apex Trust" : selected.BankName;
-                    litSelAdded.Text = "Recent";
+                    
+                    if (selected.CreatedAt.HasValue)
+                    {
+                        DateTime sdt = selected.CreatedAt.Value.ToLocalTime();
+                        litSelAdded.Text = (sdt.Date == DateTime.Today) ? "Today" : sdt.ToString("dd MMM yyyy");
+                    }
+                    else
+                    {
+                        litSelAdded.Text = "Recent";
+                    }
                     litSelStatus.Text = selected.IsActive ? "Active" : "Inactive";
                     litSelUpdated.Text = "Today";
 
                     txtRenameNickname.Text = selected.Nickname ?? "";
                     btnToggleStatus.Text = selected.IsActive ? "Deactivate" : "Activate";
+
+                    // Disable Transfer button when recipient is deactivated
+                    if (!selected.IsActive)
+                    {
+                        btnTransfer.Enabled = false;
+                        btnTransfer.CssClass = "btn-auth-submit btn-disabled";
+                        btnTransfer.Style["opacity"] = "0.45";
+                        btnTransfer.Style["pointer-events"] = "none";
+                        btnTransfer.Style["cursor"] = "not-allowed";
+                        btnTransfer.Style["filter"] = "grayscale(1)";
+                    }
+                    else
+                    {
+                        btnTransfer.Enabled = true;
+                        btnTransfer.CssClass = "btn-auth-submit";
+                        btnTransfer.Style.Remove("opacity");
+                        btnTransfer.Style.Remove("pointer-events");
+                        btnTransfer.Style.Remove("cursor");
+                        btnTransfer.Style.Remove("filter");
+                    }
                 }
                 else
                 {
@@ -148,11 +189,10 @@ namespace banking_frontend.Customer
 
         protected void btnOpenAddModal_Click(object sender, EventArgs e)
         {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
+            ClearModalErrors();
             pnlAddBeneficiaryModal.Visible = true;
 
-            // Clear inputs
+            // Clear inputs for clean new entry
             txtAddAccountNumber.Text = "";
             txtAddConfirmAccountNumber.Text = "";
             txtAddNickname.Text = "";
@@ -167,18 +207,31 @@ namespace banking_frontend.Customer
 
         protected void btnCancelAddModal_Click(object sender, EventArgs e)
         {
+            ClearModalErrors();
             pnlAddBeneficiaryModal.Visible = false;
+        }
+
+        private void ClearModalErrors()
+        {
+            if (lblIfscError != null) { lblIfscError.Visible = false; lblIfscError.Text = ""; }
+            if (lblAccountNumberError != null) { lblAccountNumberError.Visible = false; lblAccountNumberError.Text = ""; }
+            if (lblConfirmAccountNumberError != null) { lblConfirmAccountNumberError.Visible = false; lblConfirmAccountNumberError.Text = ""; }
+            if (lblNicknameError != null) { lblNicknameError.Visible = false; lblNicknameError.Text = ""; }
+            if (lblFullNameError != null) { lblFullNameError.Visible = false; lblFullNameError.Text = ""; }
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
         }
 
         protected void txtAddIFSC_TextChanged(object sender, EventArgs e)
         {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
+            ClearModalErrors();
 
             string ifsc = txtAddIFSC.Text.Trim();
             if (string.IsNullOrEmpty(ifsc))
             {
                 pnlBranchDetailsDisplay.Visible = false;
+                lblIfscError.Text = "IFSC code is required.";
+                lblIfscError.Visible = true;
                 return;
             }
 
@@ -189,22 +242,18 @@ namespace banking_frontend.Customer
                 pnlBranchDetailsDisplay.Visible = true;
                 litBranchNameDisplay.Text = response.Data.BranchName;
                 litBranchCityDisplay.Text = response.Data.City;
-                ShowSuccessMessage("IFSC Code verified successfully!");
             }
             else
             {
                 pnlBranchDetailsDisplay.Visible = false;
-                ShowErrorMessage("Invalid IFSC Code. No matching branch found.");
+                lblIfscError.Text = "Invalid IFSC Code. No matching branch found.";
+                lblIfscError.Visible = true;
             }
         }
 
         protected void btnVerifyAccount_Click(object sender, EventArgs e)
         {
-            Page.Validate("AddBeneficiaryGroup");
-            if (!Page.IsValid) return;
-
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
+            ClearModalErrors();
 
             string ifsc = txtAddIFSC.Text.Trim();
             string accNum = txtAddAccountNumber.Text.Trim();
@@ -212,52 +261,96 @@ namespace banking_frontend.Customer
             string nickname = txtAddNickname.Text.Trim();
             string fullName = txtAddFullName.Text.Trim();
 
+            bool hasError = false;
+
             if (string.IsNullOrEmpty(ifsc))
             {
-                ShowErrorMessage("Please enter the IFSC code.");
-                return;
-            }
-
-            if (!pnlBranchDetailsDisplay.Visible)
-            {
-                ShowErrorMessage("Please enter a valid IFSC code and verify the branch first.");
-                return;
+                lblIfscError.Text = "IFSC code is required.";
+                lblIfscError.Visible = true;
+                hasError = true;
             }
 
             if (string.IsNullOrEmpty(accNum))
             {
-                ShowErrorMessage("Please enter an account number to verify.");
-                return;
+                lblAccountNumberError.Text = "Account number is required.";
+                lblAccountNumberError.Visible = true;
+                hasError = true;
             }
 
-            if (accNum != confirmAccNum)
+            if (string.IsNullOrEmpty(confirmAccNum))
             {
-                ShowErrorMessage("Account number and confirm account number do not match.");
-                return;
+                lblConfirmAccountNumberError.Text = "Confirm account number is required.";
+                lblConfirmAccountNumberError.Visible = true;
+                hasError = true;
+            }
+            else if (accNum != confirmAccNum)
+            {
+                lblConfirmAccountNumberError.Text = "Account numbers do not match.";
+                lblConfirmAccountNumberError.Visible = true;
+                hasError = true;
             }
 
             if (string.IsNullOrEmpty(fullName))
             {
-                ShowErrorMessage("Please enter the full name of the payee.");
+                lblFullNameError.Text = "Payee full name is required.";
+                lblFullNameError.Visible = true;
+                hasError = true;
+            }
+
+            if (hasError)
+            {
+                pnlVerifyPreview.Visible = false;
+                btnConfirmAdd.Visible = false;
                 return;
             }
 
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
-            // Safeguard rule: Own account cannot be added as beneficiary
+            // 1. Verify IFSC Code and branch
+            var branchRes = ApiClient.GetAsync<BranchDetailsDto>($"branches/ifsc/{ifsc}", token).GetAwaiter().GetResult();
+            if (!branchRes.Success || branchRes.Data == null)
+            {
+                pnlBranchDetailsDisplay.Visible = false;
+                lblIfscError.Text = "Invalid IFSC Code. No matching branch found.";
+                lblIfscError.Visible = true;
+                pnlVerifyPreview.Visible = false;
+                btnConfirmAdd.Visible = false;
+                return;
+            }
+            pnlBranchDetailsDisplay.Visible = true;
+            litBranchNameDisplay.Text = branchRes.Data.BranchName;
+            litBranchCityDisplay.Text = branchRes.Data.City;
+
+            // 2. Safeguard rule: Own account cannot be added as beneficiary
             var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
             if (accountsRes.Success && accountsRes.Data != null)
             {
                 if (accountsRes.Data.Any(a => a.AccountNumber == accNum))
                 {
-                    ShowErrorMessage("Validation violation: You cannot register your own account as a beneficiary.");
+                    lblAccountNumberError.Text = "Validation violation: You cannot register your own account as a beneficiary.";
+                    lblAccountNumberError.Visible = true;
                     pnlVerifyPreview.Visible = false;
                     btnConfirmAdd.Visible = false;
                     return;
                 }
             }
 
+            // 3. Duplicate check: Cannot add already registered beneficiary
+            var benResponse = ApiClient.GetAsync<List<BeneficiaryDisplayDto>>($"beneficiaries/customer/{customerId}", token).GetAwaiter().GetResult();
+            if (benResponse.Success && benResponse.Data != null)
+            {
+                if (benResponse.Data.Any(b => b.AccountNumber == accNum))
+                {
+                    lblAccountNumberError.Text = "This beneficiary has already been added to your profile.";
+                    lblAccountNumberError.Visible = true;
+                    pnlVerifyPreview.Visible = false;
+                    btnConfirmAdd.Visible = false;
+                    return;
+                }
+            }
+
+            // 4. Verify target account existence and active status
             var searchResponse = ApiClient.GetAsync<SearchAccountResult>($"accounts/search?accountNumber={accNum}", token).GetAwaiter().GetResult();
             if (searchResponse.Success && searchResponse.Data != null)
             {
@@ -269,28 +362,21 @@ namespace banking_frontend.Customer
 
                 if (acc.Status == "Active")
                 {
-                    if (!string.Equals(acc.CustomerName, fullName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        ShowSuccessMessage($"Account verified! Verified Name is '{acc.CustomerName}'. Click 'Add Beneficiary' to proceed.");
-                    }
-                    else
-                    {
-                        ShowSuccessMessage("Account verified successfully! Click 'Add Beneficiary' to proceed.");
-                    }
-
                     btnConfirmAdd.Visible = true;
                     btnVerifyAccount.Visible = false;
                     ViewState["VerifiedAccountNumber"] = accNum;
                 }
                 else
                 {
-                    ShowErrorMessage($"Target account status is '{acc.Status}'. Only active accounts can be registered.");
+                    lblAccountNumberError.Text = $"Target account is '{acc.Status}'. Only active accounts can be registered.";
+                    lblAccountNumberError.Visible = true;
                     btnConfirmAdd.Visible = false;
                 }
             }
             else
             {
-                ShowErrorMessage("Account not found. Please review the account number.");
+                lblAccountNumberError.Text = "Account not found. Please review the account number.";
+                lblAccountNumberError.Visible = true;
                 pnlVerifyPreview.Visible = false;
                 btnConfirmAdd.Visible = false;
             }
@@ -298,11 +384,7 @@ namespace banking_frontend.Customer
 
         protected void btnConfirmAdd_Click(object sender, EventArgs e)
         {
-            Page.Validate("AddBeneficiaryGroup");
-            if (!Page.IsValid) return;
-
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
+            ClearModalErrors();
 
             string accNum = txtAddAccountNumber.Text.Trim();
             string confirmAccNum = txtAddConfirmAccountNumber.Text.Trim();
@@ -315,7 +397,8 @@ namespace banking_frontend.Customer
             string verifiedStateAccNum = ViewState["VerifiedAccountNumber"]?.ToString();
             if (string.IsNullOrEmpty(verifiedStateAccNum))
             {
-                ShowErrorMessage("Please verify the target account number first.");
+                lblAccountNumberError.Text = "Please verify the target account number first.";
+                lblAccountNumberError.Visible = true;
                 ResetVerificationState();
                 return;
             }
@@ -323,7 +406,8 @@ namespace banking_frontend.Customer
             // 2. Mismatch/Tamper check: if they changed the account number after verifying
             if (verifiedStateAccNum != accNum)
             {
-                ShowErrorMessage("Account number was modified after verification. Please verify again.");
+                lblAccountNumberError.Text = "Account number was modified after verification. Please verify again.";
+                lblAccountNumberError.Visible = true;
                 ResetVerificationState();
                 return;
             }
@@ -331,7 +415,8 @@ namespace banking_frontend.Customer
             // 3. Check matching account numbers
             if (accNum != confirmAccNum)
             {
-                ShowErrorMessage("Account number and confirm account number do not match.");
+                lblConfirmAccountNumberError.Text = "Account numbers do not match.";
+                lblConfirmAccountNumberError.Visible = true;
                 ResetVerificationState();
                 return;
             }
@@ -339,14 +424,16 @@ namespace banking_frontend.Customer
             // 4. Validate fields are not empty
             if (string.IsNullOrEmpty(ifsc))
             {
-                ShowErrorMessage("Please enter the IFSC code.");
+                lblIfscError.Text = "IFSC code is required.";
+                lblIfscError.Visible = true;
                 ResetVerificationState();
                 return;
             }
 
             if (string.IsNullOrEmpty(fullName))
             {
-                ShowErrorMessage("Please enter the full name of the payee.");
+                lblFullNameError.Text = "Payee full name is required.";
+                lblFullNameError.Visible = true;
                 ResetVerificationState();
                 return;
             }
@@ -358,7 +445,8 @@ namespace banking_frontend.Customer
             var branchRes = ApiClient.GetAsync<BranchDetailsDto>($"branches/ifsc/{ifsc}", token).GetAwaiter().GetResult();
             if (!branchRes.Success || branchRes.Data == null)
             {
-                ShowErrorMessage("Invalid IFSC Code. No matching branch found.");
+                lblIfscError.Text = "Invalid IFSC Code. No matching branch found.";
+                lblIfscError.Visible = true;
                 ResetVerificationState();
                 return;
             }
@@ -369,17 +457,32 @@ namespace banking_frontend.Customer
             {
                 if (accountsRes.Data.Any(a => a.AccountNumber == accNum))
                 {
-                    ShowErrorMessage("Validation violation: You cannot register your own account as a beneficiary.");
+                    lblAccountNumberError.Text = "Validation violation: You cannot register your own account as a beneficiary.";
+                    lblAccountNumberError.Visible = true;
                     ResetVerificationState();
                     return;
                 }
             }
 
-            // 7. Check real existence and status of the account number
+            // 7. Duplicate check
+            var benResponse = ApiClient.GetAsync<List<BeneficiaryDisplayDto>>($"beneficiaries/customer/{customerId}", token).GetAwaiter().GetResult();
+            if (benResponse.Success && benResponse.Data != null)
+            {
+                if (benResponse.Data.Any(b => b.AccountNumber == accNum))
+                {
+                    lblAccountNumberError.Text = "This beneficiary has already been added to your profile.";
+                    lblAccountNumberError.Visible = true;
+                    ResetVerificationState();
+                    return;
+                }
+            }
+
+            // 8. Check real existence and status of the account number
             var searchResponse = ApiClient.GetAsync<SearchAccountResult>($"accounts/search?accountNumber={accNum}", token).GetAwaiter().GetResult();
             if (!searchResponse.Success || searchResponse.Data == null)
             {
-                ShowErrorMessage("Account not found. Please review the account number.");
+                lblAccountNumberError.Text = "Account not found. Please review the account number.";
+                lblAccountNumberError.Visible = true;
                 ResetVerificationState();
                 return;
             }
@@ -387,12 +490,13 @@ namespace banking_frontend.Customer
             var acc = searchResponse.Data;
             if (acc.Status != "Active")
             {
-                ShowErrorMessage($"Target account status is '{acc.Status}'. Only active accounts can be registered.");
+                lblAccountNumberError.Text = $"Target account status is '{acc.Status}'. Only active accounts can be registered.";
+                lblAccountNumberError.Visible = true;
                 ResetVerificationState();
                 return;
             }
 
-            // 8. If everything passes, construct the payload and submit!
+            // 9. If everything passes, construct the payload and submit!
             var payload = new
             {
                 CustomerId = customerId,
@@ -417,12 +521,13 @@ namespace banking_frontend.Customer
                 btnConfirmAdd.Visible = false;
                 btnVerifyAccount.Visible = true;
                 ViewState["VerifiedAccountNumber"] = null;
-                pnlAddBeneficiaryModal.Visible = false;
+                ScriptManager.RegisterStartupScript(this, GetType(), "CloseAddModal", "closeAddRecipientModal();", true);
                 LoadBeneficiariesList();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to register beneficiary.");
+                lblAccountNumberError.Text = response.Message ?? "Failed to register beneficiary.";
+                lblAccountNumberError.Visible = true;
             }
         }
 
@@ -538,6 +643,12 @@ namespace banking_frontend.Customer
                 var selected = response.Data.FirstOrDefault(b => b.BeneficiaryId == beneficiaryId);
                 if (selected != null)
                 {
+                    if (!selected.IsActive)
+                    {
+                        ShowErrorMessage("Transfers to deactivated recipients are restricted. Please activate the recipient first.");
+                        return;
+                    }
+
                     // Preselect beneficiary on Transfer page by passing account details
                     Session["ActiveAccountId"] = Session["ActiveAccountId"];
 

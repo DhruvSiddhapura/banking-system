@@ -12,7 +12,9 @@
             <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage trusted recipients for secure fund transfers.</p>
         </div>
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-            <asp:Button ID="btnOpenAddModal" runat="server" Text="+ Add Recipient" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" OnClick="btnOpenAddModal_Click" />
+            <button type="button" class="btn-auth-submit no-loader" data-no-loader="true" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); border: none; cursor: pointer;" onclick="openAddRecipientModal();">
+                + Add Recipient
+            </button>
             <div class="counter-badges-row">
                 <div class="counter-pill" style="border-color: rgba(37,99,235,0.2);"><i class="fa-solid fa-users" style="color: var(--accent-primary); margin-right: 6px;"></i><asp:Literal ID="litTotalCountHeader" runat="server">0 Beneficiaries</asp:Literal></div>
                 <div class="counter-pill" style="border-color: rgba(16,185,129,0.2);"><i class="fa-solid fa-circle-check" style="color: var(--accent-success); margin-right: 6px;"></i><asp:Literal ID="litActiveCountHeader" runat="server">0 Active</asp:Literal></div>
@@ -42,7 +44,7 @@
             <span class="summary-metric-value" style="color: var(--accent-primary);"><asp:Literal ID="litInternalCount" runat="server">0</asp:Literal></span>
         </div>
         <div class="summary-metric">
-            <span class="summary-metric-label">Primary Recipient</span>
+            <span class="summary-metric-label">Recently Added</span>
             <span class="summary-metric-value" style="color: var(--accent-success); font-size: 1rem; font-weight: 600;"><asp:Literal ID="litPrimaryName" runat="server">None</asp:Literal></span>
         </div>
         <div class="summary-metric">
@@ -120,7 +122,14 @@
                     </div>
                     <div class="workspace-data-row">
                         <span class="workspace-data-label">Account Number</span>
-                        <span class="workspace-data-value" style="font-family: monospace;"><asp:Literal ID="litSelAccount" runat="server">N/A</asp:Literal></span>
+                        <div style="display: inline-flex; align-items: center; gap: 8px;">
+                            <span id="spnSelAccount" class="workspace-data-value maskable-number" style="font-family: monospace;">
+                                <asp:Literal ID="litSelAccount" runat="server">N/A</asp:Literal>
+                            </span>
+                            <button type="button" id="btnRevealAccount" runat="server" class="btn-reveal-hold" data-target="spnSelAccount" ClientIDMode="Static">
+                                <i class="fa-solid fa-eye"></i> Hold to reveal
+                            </button>
+                        </div>
                     </div>
                     <div class="workspace-data-row">
                         <span class="workspace-data-label">Transfer Type</span>
@@ -180,148 +189,124 @@
     </asp:PlaceHolder>
 
     <!-- Add Beneficiary Modal Dialogue Box -->
-    <asp:Panel ID="pnlAddBeneficiaryModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+    <asp:Panel ID="pnlAddBeneficiaryModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
         <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; max-height: 90vh; overflow-y: auto;">
-            <!-- Close Button -->
-            <asp:LinkButton ID="btnCloseAddModal" runat="server" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; text-decoration: none;" OnClick="btnCancelAddModal_Click" CausesValidation="false">
-                <i class="fa-solid fa-xmark"></i>
-            </asp:LinkButton>
+            <asp:UpdatePanel ID="updAddBeneficiaryModal" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <!-- Close Button -->
+                    <button type="button" class="no-loader" data-no-loader="true" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeAddRecipientModal();">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
 
-            <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-user-plus" style="color: var(--accent-primary);"></i>
-                <span>Register a New Trusted Recipient</span>
-            </h3>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Establish verified linkages to checkings or savings accounts within the Apex Trust network.</p>
-            
-            <div style="border-bottom: 4px solid rgba(37, 99, 235, 0.25); padding-bottom: 0.6rem; margin-bottom: 1.5rem;"></div>
+                    <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-user-plus" style="color: var(--accent-primary);"></i>
+                        <span>Register a New Trusted Recipient</span>
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Establish verified linkages to checkings or savings accounts within the Apex Trust network.</p>
+                    
+                    <div style="border-bottom: 4px solid rgba(37, 99, 235, 0.25); padding-bottom: 0.6rem; margin-bottom: 1.5rem;"></div>
 
-            <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
-                <!-- Bank Name -->
-                <div class="form-group-custom" style="margin-bottom:0;">
-                    <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Bank Name</label>
-                    <span style="font-size: 1.1rem; font-weight: 600; color: var(--accent-primary); display: flex; align-items: center; gap: 8px; padding: 0.25rem 0;">
-                        <i class="fa-solid fa-building-columns"></i>
-                        <span>Apex Trust</span>
-                    </span>
-                </div>
+                    <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
+                        <!-- Bank Name -->
+                        <div class="form-group-custom" style="margin-bottom:0;">
+                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Bank Name</label>
+                            <span style="font-size: 1.1rem; font-weight: 600; color: var(--accent-primary); display: flex; align-items: center; gap: 8px; padding: 0.25rem 0;">
+                                <i class="fa-solid fa-building-columns"></i>
+                                <span>Apex Trust</span>
+                            </span>
+                        </div>
 
-                <!-- IFSC Code -->
-                <div class="form-group-custom" style="margin-bottom:0;">
-                    <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">IFSC Code</label>
-                    <div class="input-group-custom">
-                        <i class="fa-solid fa-code input-icon"></i>
-                        <asp:TextBox ID="txtAddIFSC" runat="server" CssClass="form-control-custom" placeholder="e.g. BNSY0000001" AutoPostBack="true" OnTextChanged="txtAddIFSC_TextChanged"></asp:TextBox>
-                    </div>
-                    <asp:RequiredFieldValidator ID="rfvAddIFSC" runat="server" 
-                        ControlToValidate="txtAddIFSC" 
-                        ValidationGroup="AddBeneficiaryGroup"
-                        ErrorMessage="IFSC code is required." 
-                        CssClass="error-message" 
-                        Display="Dynamic" 
-                        EnableClientScript="false"></asp:RequiredFieldValidator>
-                </div>
+                        <!-- IFSC Code -->
+                        <div class="form-group-custom" style="margin-bottom:0;">
+                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">IFSC Code</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-code input-icon"></i>
+                                <asp:TextBox ID="txtAddIFSC" runat="server" CssClass="form-control-custom" placeholder="e.g. BNSY0000001" AutoPostBack="true" OnTextChanged="txtAddIFSC_TextChanged" data-no-loader="true"></asp:TextBox>
+                            </div>
+                            <span id="ifscError" class="error-message" style="display:none;"></span>
+                            <asp:Label ID="lblIfscError" runat="server" CssClass="error-message" Visible="false"></asp:Label>
+                        </div>
 
-                <!-- Dynamic Branch / City Details Display -->
-                <asp:Panel ID="pnlBranchDetailsDisplay" runat="server" Visible="false" style="background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--glass-border); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.88rem;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                        <span style="color:var(--text-secondary); font-weight:500;">Branch Name:</span>
-                        <strong style="color:var(--text-primary);"><asp:Literal ID="litBranchNameDisplay" runat="server"></asp:Literal></strong>
-                    </div>
-                    <div style="display:flex; justify-content:space-between;">
-                        <span style="color:var(--text-secondary); font-weight:500;">City:</span>
-                        <strong style="color:var(--text-primary);"><asp:Literal ID="litBranchCityDisplay" runat="server"></asp:Literal></strong>
-                    </div>
-                </asp:Panel>
+                        <!-- Dynamic Branch / City Details Display -->
+                        <asp:Panel ID="pnlBranchDetailsDisplay" runat="server" Visible="false" style="background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--glass-border); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.88rem;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                <span style="color:var(--text-secondary); font-weight:500;">Branch Name:</span>
+                                <strong style="color:var(--text-primary);"><asp:Literal ID="litBranchNameDisplay" runat="server"></asp:Literal></strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between;">
+                                <span style="color:var(--text-secondary); font-weight:500;">City:</span>
+                                <strong style="color:var(--text-primary);"><asp:Literal ID="litBranchCityDisplay" runat="server"></asp:Literal></strong>
+                            </div>
+                        </asp:Panel>
 
-                <!-- Account Number -->
-                <div class="form-group-custom" style="margin-bottom:0;">
-                    <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Account Number</label>
-                    <div class="input-group-custom">
-                        <i class="fa-regular fa-credit-card input-icon"></i>
-                        <asp:TextBox ID="txtAddAccountNumber" runat="server" CssClass="form-control-custom" placeholder="e.g. 1000234509"></asp:TextBox>
-                    </div>
-                    <asp:RequiredFieldValidator ID="rfvAddAccountNumber" runat="server" 
-                        ControlToValidate="txtAddAccountNumber" 
-                        ValidationGroup="AddBeneficiaryGroup"
-                        ErrorMessage="Account number is required." 
-                        CssClass="error-message" 
-                        Display="Dynamic" 
-                        EnableClientScript="false"></asp:RequiredFieldValidator>
-                </div>
+                        <!-- Account Number -->
+                        <div class="form-group-custom" style="margin-bottom:0;">
+                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Account Number</label>
+                            <div class="input-group-custom">
+                                <i class="fa-regular fa-credit-card input-icon"></i>
+                                <asp:TextBox ID="txtAddAccountNumber" runat="server" CssClass="form-control-custom" placeholder="e.g. 1000234509"></asp:TextBox>
+                            </div>
+                            <span id="accountNumberError" class="error-message" style="display:none;"></span>
+                            <asp:Label ID="lblAccountNumberError" runat="server" CssClass="error-message" Visible="false"></asp:Label>
+                        </div>
 
-                <!-- Confirm Account Number -->
-                <div class="form-group-custom" style="margin-bottom:0;">
-                    <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Confirm Account Number</label>
-                    <div class="input-group-custom">
-                        <i class="fa-regular fa-credit-card input-icon"></i>
-                        <asp:TextBox ID="txtAddConfirmAccountNumber" runat="server" CssClass="form-control-custom" placeholder="e.g. 1000234509"></asp:TextBox>
-                    </div>
-                    <asp:RequiredFieldValidator ID="rfvAddConfirmAccountNumber" runat="server" 
-                        ControlToValidate="txtAddConfirmAccountNumber" 
-                        ValidationGroup="AddBeneficiaryGroup"
-                        ErrorMessage="Confirm account number is required." 
-                        CssClass="error-message" 
-                        Display="Dynamic" 
-                        EnableClientScript="false"></asp:RequiredFieldValidator>
-                    <asp:CompareValidator ID="cvAddConfirmAccountNumber" runat="server"
-                        ControlToValidate="txtAddConfirmAccountNumber"
-                        ControlToCompare="txtAddAccountNumber"
-                        ValidationGroup="AddBeneficiaryGroup"
-                        Operator="Equal"
-                        Type="String"
-                        ErrorMessage="Account numbers do not match."
-                        CssClass="error-message"
-                        Display="Dynamic"
-                        EnableClientScript="false"></asp:CompareValidator>
-                </div>
+                        <!-- Confirm Account Number -->
+                        <div class="form-group-custom" style="margin-bottom:0;">
+                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Confirm Account Number</label>
+                            <div class="input-group-custom">
+                                <i class="fa-regular fa-credit-card input-icon"></i>
+                                <asp:TextBox ID="txtAddConfirmAccountNumber" runat="server" CssClass="form-control-custom" placeholder="e.g. 1000234509"></asp:TextBox>
+                            </div>
+                            <span id="confirmAccountNumberError" class="error-message" style="display:none;"></span>
+                            <asp:Label ID="lblConfirmAccountNumberError" runat="server" CssClass="error-message" Visible="false"></asp:Label>
+                        </div>
 
-                <!-- Nickname & Payee Full Name (Horizontal layout) -->
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
-                    <div class="form-group-custom" style="margin-bottom:0;">
-                        <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Custom Alias / Nickname</label>
-                        <div class="input-group-custom">
-                            <i class="fa-solid fa-pen-fancy input-icon"></i>
-                            <asp:TextBox ID="txtAddNickname" runat="server" CssClass="form-control-custom" placeholder="e.g. Landlord"></asp:TextBox>
+                        <!-- Nickname & Payee Full Name (Horizontal layout) -->
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                            <div class="form-group-custom" style="margin-bottom:0;">
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Custom Alias / Nickname</label>
+                                <div class="input-group-custom">
+                                    <i class="fa-solid fa-pen-fancy input-icon"></i>
+                                    <asp:TextBox ID="txtAddNickname" runat="server" CssClass="form-control-custom" placeholder="e.g. Landlord"></asp:TextBox>
+                                </div>
+                                <span id="nicknameError" class="error-message" style="display:none;"></span>
+                                <asp:Label ID="lblNicknameError" runat="server" CssClass="error-message" Visible="false"></asp:Label>
+                            </div>
+                            <div class="form-group-custom" style="margin-bottom:0;">
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Payee Full Name</label>
+                                <div class="input-group-custom">
+                                    <i class="fa-solid fa-user input-icon"></i>
+                                    <asp:TextBox ID="txtAddFullName" runat="server" CssClass="form-control-custom" placeholder="e.g. Rahul Kumar"></asp:TextBox>
+                                </div>
+                                <span id="fullNameError" class="error-message" style="display:none;"></span>
+                                <asp:Label ID="lblFullNameError" runat="server" CssClass="error-message" Visible="false"></asp:Label>
+                            </div>
                         </div>
                     </div>
-                    <div class="form-group-custom" style="margin-bottom:0;">
-                        <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Payee Full Name</label>
-                        <div class="input-group-custom">
-                            <i class="fa-solid fa-user input-icon"></i>
-                            <asp:TextBox ID="txtAddFullName" runat="server" CssClass="form-control-custom" placeholder="e.g. Rahul Kumar"></asp:TextBox>
-                        </div>
-                        <asp:RequiredFieldValidator ID="rfvAddFullName" runat="server" 
-                            ControlToValidate="txtAddFullName" 
-                            ValidationGroup="AddBeneficiaryGroup"
-                            ErrorMessage="Payee full name is required." 
-                            CssClass="error-message" 
-                            Display="Dynamic" 
-                            EnableClientScript="false"></asp:RequiredFieldValidator>
+
+                    <!-- Verify and Submit Actions -->
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        <asp:Button ID="btnVerifyAccount" runat="server" Text="Verify Account" CssClass="btn-verify-custom no-loader" data-no-loader="true" OnClick="btnVerifyAccount_Click" ValidationGroup="AddBeneficiaryGroup" formnovalidate="formnovalidate" />
+                        <asp:Button ID="btnConfirmAdd" runat="server" Text="Add Beneficiary" CssClass="btn-auth-submit no-loader" data-no-loader="true" style="padding: 10px; font-weight: 600; height: 42px; width:100%; margin-top:0;" Visible="false" OnClick="btnConfirmAdd_Click" ValidationGroup="AddBeneficiaryGroup" formnovalidate="formnovalidate" />
                     </div>
-                </div>
-            </div>
 
-            <!-- Verify and Submit Actions -->
-            <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                <asp:Button ID="btnVerifyAccount" runat="server" Text="Verify Account" CssClass="btn-verify-custom" OnClick="btnVerifyAccount_Click" ValidationGroup="AddBeneficiaryGroup" formnovalidate="formnovalidate" />
-                <asp:Button ID="btnConfirmAdd" runat="server" Text="Add Beneficiary" CssClass="btn-auth-submit" style="padding: 10px; font-weight: 600; height: 42px; width:100%; margin-top:0;" Visible="false" OnClick="btnConfirmAdd_Click" ValidationGroup="AddBeneficiaryGroup" formnovalidate="formnovalidate" />
-            </div>
-
-            <!-- Live verification search details preview card -->
-            <asp:Panel ID="pnlVerifyPreview" runat="server" Visible="false" class="verify-preview-box" style="margin-top: 1.25rem;">
-                <div>
-                    <span style="color: var(--text-secondary); font-size: 0.72rem; display: block; text-transform: uppercase;">Holder Name</span>
-                    <strong><asp:Literal ID="litPreviewHolder" runat="server"></asp:Literal></strong>
-                </div>
-                <div>
-                    <span style="color: var(--text-secondary); font-size: 0.72rem; display: block; text-transform: uppercase;">Account Type</span>
-                    <strong><asp:Literal ID="litPreviewType" runat="server"></asp:Literal></strong>
-                </div>
-                <div>
-                    <span style="color: var(--text-secondary); font-size: 0.72rem; display: block; text-transform: uppercase;">Status Check</span>
-                    <strong style="color: var(--accent-success);"><asp:Literal ID="litPreviewStatus" runat="server"></asp:Literal></strong>
-                </div>
-            </asp:Panel>
+                    <!-- Live verification search details preview card -->
+                    <asp:Panel ID="pnlVerifyPreview" runat="server" Visible="false" class="verify-preview-box" style="margin-top: 1.25rem;">
+                        <div>
+                            <span style="color: var(--text-secondary); font-size: 0.72rem; display: block; text-transform: uppercase;">Holder Name</span>
+                            <strong><asp:Literal ID="litPreviewHolder" runat="server"></asp:Literal></strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-secondary); font-size: 0.72rem; display: block; text-transform: uppercase;">Account Type</span>
+                            <strong><asp:Literal ID="litPreviewType" runat="server"></asp:Literal></strong>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-secondary); font-size: 0.72rem; display: block; text-transform: uppercase;">Status Check</span>
+                            <strong style="color: var(--accent-success);"><asp:Literal ID="litPreviewStatus" runat="server"></asp:Literal></strong>
+                        </div>
+                    </asp:Panel>
+                </ContentTemplate>
+            </asp:UpdatePanel>
         </div>
     </asp:Panel>
 
@@ -338,11 +323,186 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
+    <style>
+        .btn-reveal-hold {
+            background: transparent;
+            border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+            color: var(--text-muted, #94a3b8);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .btn-reveal-hold:hover {
+            color: var(--text-main, #f8fafc);
+            border-color: var(--border-hover, rgba(255, 255, 255, 0.3));
+        }
+    </style>
     <script type="text/javascript">
+        function openAddRecipientModal() {
+            if (typeof Page_BlockSubmit !== 'undefined') {
+                Page_BlockSubmit = false;
+            }
+            var modal = document.getElementById('pnlAddBeneficiaryModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+            if (typeof hideGlobalLoader === 'function') {
+                hideGlobalLoader();
+            }
+            return false;
+        }
+
+        function closeAddRecipientModal() {
+            var modal = document.getElementById('pnlAddBeneficiaryModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            return false;
+        }
+
         // Helper to bind card container clicks to select button triggers
         function selectCard(beneficiaryId) {
             var btn = document.getElementById("btnDetails_" + beneficiaryId);
             if (btn) btn.click();
+        }
+
+        // Hold to reveal masking logic
+        function setupHoldToReveal() {
+            function findRevealButton(el) {
+                while (el && el !== document) {
+                    if (el.classList && el.classList.contains('btn-reveal-hold')) {
+                        return el;
+                    }
+                    el = el.parentElement;
+                }
+                return null;
+            }
+
+            function getTarget(btn) {
+                if (!btn) return null;
+                var targetId = btn.getAttribute('data-target');
+                if (targetId) {
+                    var el = document.getElementById(targetId);
+                    if (el) return el;
+                }
+                var parent = btn.parentElement;
+                if (parent) {
+                    var sibling = parent.querySelector('.maskable-number');
+                    if (sibling) return sibling;
+                }
+                return null;
+            }
+
+            function reveal(btn) {
+                var target = getTarget(btn);
+                var unmasked = btn.getAttribute('data-unmasked');
+                if (target && unmasked) {
+                    target.innerText = unmasked;
+                }
+            }
+
+            function mask(btn) {
+                var target = getTarget(btn);
+                var masked = btn.getAttribute('data-masked');
+                if (target && masked) {
+                    target.innerText = masked;
+                }
+            }
+
+            function maskAll() {
+                var btns = document.querySelectorAll('.btn-reveal-hold');
+                btns.forEach(function(b) { mask(b); });
+            }
+
+            window.addEventListener('mouseup', maskAll);
+            window.addEventListener('touchend', maskAll);
+            window.addEventListener('touchcancel', maskAll);
+
+            document.addEventListener('mousedown', function(e) {
+                var btn = findRevealButton(e.target);
+                if (btn) {
+                    e.preventDefault();
+                    reveal(btn);
+                }
+            });
+
+            document.addEventListener('mouseup', function(e) {
+                var btn = findRevealButton(e.target);
+                if (btn) {
+                    mask(btn);
+                }
+            });
+
+            document.addEventListener('mouseleave', function(e) {
+                var btn = findRevealButton(e.target);
+                if (btn) {
+                    mask(btn);
+                } else {
+                    maskAll();
+                }
+            }, true);
+
+            document.addEventListener('touchstart', function(e) {
+                var btn = findRevealButton(e.target);
+                if (btn) {
+                    e.preventDefault();
+                    reveal(btn);
+                }
+            }, { passive: false });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    var btn = findRevealButton(e.target);
+                    if (btn) {
+                        e.preventDefault();
+                        reveal(btn);
+                    }
+                }
+            });
+
+            document.addEventListener('keyup', function(e) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    var btn = findRevealButton(e.target);
+                    if (btn) {
+                        mask(btn);
+                    }
+                }
+            });
+
+            document.addEventListener('contextmenu', function(e) {
+                var btn = findRevealButton(e.target);
+                if (btn) {
+                    e.preventDefault();
+                    mask(btn);
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupHoldToReveal);
+        } else {
+            setupHoldToReveal();
+        }
+
+        if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function() {
+                var btns = document.querySelectorAll('.btn-reveal-hold');
+                btns.forEach(function(b) {
+                    var masked = b.getAttribute('data-masked');
+                    var targetId = b.getAttribute('data-target');
+                    var el = targetId ? document.getElementById(targetId) : (b.parentElement ? b.parentElement.querySelector('.maskable-number') : null);
+                    if (el && masked) el.innerText = masked;
+                });
+            });
         }
     </script>
 </asp:Content>
