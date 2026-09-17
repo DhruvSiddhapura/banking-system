@@ -1029,8 +1029,8 @@ public class CardService
 
         // 3. Insert the application
         var insertCmd = new SqlCommand(
-            "INSERT INTO CreditFacilities (CustomerId, TotalLimit, AvailableLimit, Status, Employment, Income, SourceOfIncome, Purpose) " +
-            "VALUES (@CustomerId, @RequestedLimit, 0, 'Pending', @Employment, @Income, @SourceOfIncome, @Purpose)", conn);
+            "INSERT INTO CreditFacilities (CustomerId, TotalLimit, AvailableLimit, OutstandingBalance, Status, Employment, Income, SourceOfIncome, Purpose, AppliedDate) " +
+            "VALUES (@CustomerId, @RequestedLimit, 0, 0, 'Pending', @Employment, @Income, @SourceOfIncome, @Purpose, SYSUTCDATETIME())", conn);
         insertCmd.Parameters.AddWithValue("@CustomerId", customerId);
         insertCmd.Parameters.AddWithValue("@RequestedLimit", requestedLimit);
         insertCmd.Parameters.AddWithValue("@Employment", employment);
@@ -1172,7 +1172,7 @@ public class CardService
 
         // 4. Insert the request
         var insertCmd = new SqlCommand(
-            "INSERT INTO CreditCardApplications (CustomerId, FacilityId, Status) VALUES (@CustomerId, @FacilityId, 'Pending')", conn);
+            "INSERT INTO CreditCardApplications (CustomerId, FacilityId, Status, AppliedDate) VALUES (@CustomerId, @FacilityId, 'Pending', SYSUTCDATETIME())", conn);
         insertCmd.Parameters.AddWithValue("@CustomerId", customerId);
         insertCmd.Parameters.AddWithValue("@FacilityId", facilityId);
         await insertCmd.ExecuteNonQueryAsync();

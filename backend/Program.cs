@@ -53,6 +53,52 @@ builder.Services.AddAuthentication(options =>
 ServiceManager.Initialize(builder.Configuration);
 ControllerManager.Initialize();
 
+// Ensure CreditFacilities and CreditCardApplications tables have DEFAULT constraints
+try
+{
+    using var dbConn = new Microsoft.Data.SqlClient.SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection"));
+    dbConn.Open();
+    using var dbCmd = dbConn.CreateCommand();
+    dbCmd.CommandText = @"
+        IF EXISTS (SELECT * FROM sys.tables WHERE name = 'CreditFacilities')
+        BEGIN
+            IF NOT EXISTS (
+                SELECT * FROM sys.default_constraints 
+                WHERE parent_object_id = OBJECT_ID('CreditFacilities') 
+                AND col_name(parent_object_id, parent_column_id) = 'OutstandingBalance'
+            )
+            BEGIN
+                ALTER TABLE CreditFacilities ADD CONSTRAINT DF_CreditFacilities_OutstandingBalance DEFAULT 0.00 FOR OutstandingBalance;
+            END
+
+            IF NOT EXISTS (
+                SELECT * FROM sys.default_constraints 
+                WHERE parent_object_id = OBJECT_ID('CreditFacilities') 
+                AND col_name(parent_object_id, parent_column_id) = 'AppliedDate'
+            )
+            BEGIN
+                ALTER TABLE CreditFacilities ADD CONSTRAINT DF_CreditFacilities_AppliedDate DEFAULT SYSUTCDATETIME() FOR AppliedDate;
+            END
+        END
+
+        IF EXISTS (SELECT * FROM sys.tables WHERE name = 'CreditCardApplications')
+        BEGIN
+            IF NOT EXISTS (
+                SELECT * FROM sys.default_constraints 
+                WHERE parent_object_id = OBJECT_ID('CreditCardApplications') 
+                AND col_name(parent_object_id, parent_column_id) = 'AppliedDate'
+            )
+            BEGIN
+                ALTER TABLE CreditCardApplications ADD CONSTRAINT DF_CreditCardApplications_AppliedDate DEFAULT SYSUTCDATETIME() FOR AppliedDate;
+            END
+        END";
+    dbCmd.ExecuteNonQuery();
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"DB Migration Notice: {ex.Message}");
+}
+
 var app = builder.Build();
 
 app.UseRouting();

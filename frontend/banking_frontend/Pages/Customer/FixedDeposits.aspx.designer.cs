@@ -456,6 +456,36 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvFDGeneralError;
 
         /// <summary>
+        /// btnOpenCreateFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnOpenCreateFDModal;
+
+        /// <summary>
+        /// btnOpenCreateFDModalEmpty control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnOpenCreateFDModalEmpty;
+
+        /// <summary>
+        /// btnCloseCreateFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseCreateFDModal;
+
+        /// <summary>
+        /// btnCancelCreateFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelCreateFDModal;
+
+        /// <summary>
+        /// litLiveRate control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litLiveRate;
+
+        /// <summary>
+        /// litLiveMaturity control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litLiveMaturity;
+
+        /// <summary>
         /// btnCreateFD control.
         /// </summary>
         /// <remarks>

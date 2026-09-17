@@ -342,7 +342,67 @@ namespace banking_frontend.Customer
             {
                 Session["SelectedFDId"] = e.CommandArgument.ToString();
                 LoadFDsList();
-                updFDWorkspace.Update();
+            }
+        }
+
+        protected void btnOpenCreateFDModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            cvFDGeneralError.IsValid = true;
+            cvFDGeneralError.ErrorMessage = "";
+            UpdateLiveFDCalculator();
+            btnCreateFD.Enabled = chkTerms.Checked;
+            pnlCreateFDModal.Visible = true;
+            updCreateFDModal.Update();
+        }
+
+        protected void btnCancelCreateFDModal_Click(object sender, EventArgs e)
+        {
+            pnlCreateFDModal.Visible = false;
+            updCreateFDModal.Update();
+        }
+
+        protected void ddlFDTenure_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateLiveFDCalculator();
+            updCreateFDModal.Update();
+        }
+
+        protected void txtFDPrincipal_TextChanged(object sender, EventArgs e)
+        {
+            UpdateLiveFDCalculator();
+            updCreateFDModal.Update();
+        }
+
+        protected void chkTerms_CheckedChanged(object sender, EventArgs e)
+        {
+            btnCreateFD.Enabled = chkTerms.Checked;
+            updCreateFDModal.Update();
+        }
+
+        private void UpdateLiveFDCalculator()
+        {
+            string principalStr = txtFDPrincipal.Text.Trim();
+            string tenureStr = ddlFDTenure.SelectedValue;
+
+            int tenure = int.TryParse(tenureStr, out var t) ? t : 12;
+            decimal rate = 6.50m;
+            if (tenure == 24) rate = 7.00m;
+            else if (tenure == 36) rate = 7.50m;
+            else if (tenure == 60) rate = 8.00m;
+
+            litLiveRate.Text = $"{rate:F2}% APY";
+
+            if (decimal.TryParse(principalStr, out decimal principal) && principal > 0)
+            {
+                decimal interest = principal * rate * (tenure / 12.0m) / 100.0m;
+                decimal maturityValue = principal + interest;
+                litLiveMaturity.Text = $"\u20B9{maturityValue:N2}";
+            }
+            else
+            {
+                litLiveMaturity.Text = "\u20B90.00";
             }
         }
 
@@ -522,8 +582,8 @@ namespace banking_frontend.Customer
                 if (ddlFundingAccount.Items.Count > 0) ddlFundingAccount.SelectedIndex = 0;
                 if (ddlFDTenure.Items.Count > 0) ddlFDTenure.SelectedIndex = 0;
 
-                // Close modal via JavaScript
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseCreateFDModalScript", "closeCreateFDModal();", true);
+                // Close modal via C# Visible property
+                pnlCreateFDModal.Visible = false;
 
                 LoadFundingAccounts();
                 LoadFDsList();

@@ -510,6 +510,36 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvApplyGeneralError;
 
         /// <summary>
+        /// btnClosePayEmiModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnClosePayEmiModal;
+
+        /// <summary>
+        /// btnCancelPayEmiModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelPayEmiModal;
+
+        /// <summary>
+        /// btnCloseApplyLoanModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseApplyLoanModal;
+
+        /// <summary>
+        /// litLiveLoanRate control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litLiveLoanRate;
+
+        /// <summary>
+        /// litLiveLoanEMI control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litLiveLoanEMI;
+
+        /// <summary>
+        /// btnCancelApplyLoanModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelApplyLoanModal;
+
+        /// <summary>
         /// btnApplyLoan control.
         /// </summary>
         /// <remarks>

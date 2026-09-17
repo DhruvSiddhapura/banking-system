@@ -15,9 +15,7 @@
                     <p style="color: var(--text-secondary); font-size: 0.95rem;">Grow your funds with guaranteed high-yield investment contracts.</p>
                 </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
-                    <button type="button" class="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" onclick="openCreateFDModal();">
-                        <i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Open Fixed Deposit
-                    </button>
+                    <asp:Button ID="btnOpenCreateFDModal" runat="server" Text="+ Open Fixed Deposit" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClick="btnOpenCreateFDModal_Click" data-no-loader="true" />
                     <span class="counter-pill" style="border-color: rgba(16,185,129,0.2);"><i class="fa-solid fa-chart-line" style="color: var(--accent-success); margin-right: 6px;"></i>Guaranteed Returns</span>
                 </div>
             </div>
@@ -37,9 +35,7 @@
                 <i class="fa-solid fa-seedling" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1.25rem;"></i>
                 <h3 style="color: var(--text-primary); font-size: 1.25rem; margin-bottom: 0.5rem;">No Active Fixed Deposits</h3>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Start growing your savings with up to 8.00% APY guaranteed returns. Create your first contract below.</p>
-                <button type="button" class="btn-auth-submit" style="padding: 10px 20px; width: auto; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); margin: 0 auto; cursor: pointer;" onclick="openCreateFDModal();">
-                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Open Fixed Deposit
-                </button>
+                <asp:Button ID="btnOpenCreateFDModalEmpty" runat="server" Text="+ Open Fixed Deposit" CssClass="btn-auth-submit" style="padding: 10px 20px; width: auto; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); margin: 0 auto; cursor: pointer;" OnClick="btnOpenCreateFDModal_Click" data-no-loader="true" />
             </asp:Panel>
 
             <asp:Panel ID="pnlFDWorkspace" runat="server">
@@ -260,14 +256,14 @@
     </asp:UpdatePanel>
 
     <!-- Open New Fixed Deposit Modal Dialogue Box -->
-    <asp:Panel ID="pnlCreateFDModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 540px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
-            <asp:UpdatePanel ID="updCreateFDModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
+    <asp:UpdatePanel ID="updCreateFDModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlCreateFDModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 540px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
                     <!-- Close Button -->
-                    <button type="button" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeCreateFDModal();">
+                    <asp:LinkButton ID="btnCloseCreateFDModal" runat="server" OnClick="btnCancelCreateFDModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-seedling" style="color: var(--accent-primary); font-size: 1.35rem;"></i>
@@ -297,7 +293,7 @@
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Investment Principal (&#x20B9;)</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-dollar-sign input-icon"></i>
-                                <asp:TextBox ID="txtFDPrincipal" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;1,000" ClientIDMode="Static" onkeyup="updateLiveFDCalculator();" autocomplete="off"></asp:TextBox>
+                                <asp:TextBox ID="txtFDPrincipal" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;1,000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtFDPrincipal_TextChanged" autocomplete="off"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvFDPrincipal" runat="server" 
                                 ControlToValidate="txtFDPrincipal"
@@ -323,10 +319,10 @@
 
                         <!-- Tenure / Rate Option -->
                         <div class="form-group-custom" style="margin-bottom:0;">
-                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Tenure / Rate Option</label>
+                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Tenure Period / Yield Rate</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-hourglass-half input-icon"></i>
-                                <uc:DropDown ID="ddlFDTenure" runat="server" />
+                                <uc:DropDown ID="ddlFDTenure" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlFDTenure_SelectedIndexChanged" />
                             </div>
                             <asp:CustomValidator ID="cvFDTenure" runat="server" 
                                 ValidationGroup="CreateFDGroup" 
@@ -341,7 +337,7 @@
                                 <asp:CheckBox ID="chkAutoRenewal" runat="server" Text="Enable Auto-Renewal at Maturity" />
                             </div>
                             <div class="checkbox-custom">
-                                <asp:CheckBox ID="chkTerms" runat="server" Text="I accept the early liquidation penalty rules & conditions." ClientIDMode="Static" onclick="updateFDSubmitButtonState();" />
+                                <asp:CheckBox ID="chkTerms" runat="server" Text="I accept the early liquidation penalty rules & conditions." ClientIDMode="Static" AutoPostBack="true" OnCheckedChanged="chkTerms_CheckedChanged" />
                             </div>
                             <asp:CustomValidator ID="cvTerms" runat="server" 
                                 ValidationGroup="CreateFDGroup" 
@@ -354,11 +350,11 @@
                         <div class="live-preview-fd" style="margin-top:0.25rem;">
                             <div>
                                 <span style="color:var(--text-secondary); font-size:0.75rem; display:block;">ESTIMATED YIELD RATE</span>
-                                <strong id="spanLiveRate" style="color:var(--accent-primary); font-size:0.95rem;">6.50% APY</strong>
+                                <strong id="spanLiveRate" style="color:var(--accent-primary); font-size:0.95rem;"><asp:Literal ID="litLiveRate" runat="server">6.50% APY</asp:Literal></strong>
                             </div>
                             <div style="text-align:right;">
                                 <span style="color:var(--text-secondary); font-size:0.75rem; display:block;">ESTIMATED MATURITY TOTAL</span>
-                                <strong id="spanLiveMaturity" style="color:var(--accent-primary); font-size:1.15rem;">&#x20B9;0.00</strong>
+                                <strong id="spanLiveMaturity" style="color:var(--accent-primary); font-size:1.15rem;"><asp:Literal ID="litLiveMaturity" runat="server">&#x20B9;0.00</asp:Literal></strong>
                             </div>
                         </div>
 
@@ -371,13 +367,13 @@
 
                     <!-- Submit Action -->
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                        <button type="button" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" onclick="closeCreateFDModal();">Cancel</button>
+                        <asp:Button ID="btnCancelCreateFDModal" runat="server" Text="Cancel" OnClick="btnCancelCreateFDModal_Click" CausesValidation="false" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" />
                         <asp:Button ID="btnCreateFD" runat="server" Text="Create Fixed Deposit" CssClass="btn-auth-submit" ClientIDMode="Static" ValidationGroup="CreateFDGroup" data-no-loader="true" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" OnClick="btnCreateFD_Click" />
                     </div>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <!-- 6. Deposit Rules Informational Card -->
     <div style="margin-top: 2rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; border-radius: 12px; font-size: 0.92rem; color: var(--text-secondary);">
@@ -392,101 +388,6 @@
 
 <asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
     <script type="text/javascript">
-        function openCreateFDModal() {
-            if (typeof Page_BlockSubmit !== 'undefined') {
-                Page_BlockSubmit = false;
-            }
-            var modal = document.getElementById('pnlCreateFDModal');
-            if (modal) {
-                modal.style.display = 'flex';
-            }
-            updateLiveFDCalculator();
-            updateFDSubmitButtonState();
-            return false;
-        }
-
-        function closeCreateFDModal() {
-            var modal = document.getElementById('pnlCreateFDModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            return false;
-        }
-
-        // Live client-side yield rate calculator
-        function updateLiveFDCalculator() {
-            var principalInput = document.getElementById("txtFDPrincipal");
-            var tenureInput = document.querySelector('[id$="ddlFDTenure_internalDropdown"]') || document.getElementById("ddlFDTenure_internalDropdown") || document.getElementById("ddlFDTenure");
-            
-            if (!principalInput || !tenureInput) return;
-
-            var principal = parseFloat(principalInput.value);
-            var tenure = parseInt(tenureInput.value) || 12;
-            
-            var rate = 6.50;
-            if (tenure === 24) rate = 7.00;
-            else if (tenure === 36) rate = 7.50;
-            else if (tenure === 60) rate = 8.00;
-
-            var spanRate = document.getElementById("spanLiveRate");
-            var spanMaturity = document.getElementById("spanLiveMaturity");
-
-            if (spanRate) spanRate.innerText = rate.toFixed(2) + "% APY";
-
-            if (!isNaN(principal) && principal > 0) {
-                var interest = principal * rate * (tenure / 12.0) / 100.0;
-                var maturityValue = principal + interest;
-                if (spanMaturity) {
-                    spanMaturity.innerText = "\u20B9" + maturityValue.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    });
-                }
-            } else {
-                if (spanMaturity) spanMaturity.innerText = "\u20B90.00";
-            }
-        }
-
-        function bindTenureChangeListener() {
-            var tenureInput = document.querySelector('[id$="ddlFDTenure_internalDropdown"]') || document.getElementById("ddlFDTenure_internalDropdown") || document.getElementById("ddlFDTenure");
-            if (tenureInput) {
-                tenureInput.removeEventListener("change", updateLiveFDCalculator);
-                tenureInput.addEventListener("change", updateLiveFDCalculator);
-            }
-        }
-
-        function updateFDSubmitButtonState() {
-            var chkTerms = document.getElementById("chkTerms");
-            var btnCreateFD = document.getElementById("btnCreateFD");
-            if (chkTerms && btnCreateFD) {
-                if (chkTerms.checked) {
-                    btnCreateFD.disabled = false;
-                    btnCreateFD.style.background = "linear-gradient(135deg, var(--accent-primary), var(--accent-hover))";
-                    btnCreateFD.style.cursor = "pointer";
-                    btnCreateFD.style.opacity = "1";
-                } else {
-                    btnCreateFD.disabled = true;
-                    btnCreateFD.style.background = "var(--bg-tertiary)";
-                    btnCreateFD.style.cursor = "not-allowed";
-                    btnCreateFD.style.opacity = "0.6";
-                }
-            }
-        }
-
-        // Trigger live calculation on document load
-        window.addEventListener("load", function() {
-            bindTenureChangeListener();
-            updateLiveFDCalculator();
-            updateFDSubmitButtonState();
-        });
-
-        // Trigger on UpdatePanel async postbacks
-        if (window.Sys && window.Sys.WebForms) {
-            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function() {
-                bindTenureChangeListener();
-                updateLiveFDCalculator();
-                updateFDSubmitButtonState();
-            });
-        }
+        // All Fixed Deposit modal operations and live yield calculations are handled server-side in C# (FixedDeposits.aspx.cs).
     </script>
 </asp:Content>

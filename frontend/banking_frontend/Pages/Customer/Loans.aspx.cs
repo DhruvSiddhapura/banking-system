@@ -331,18 +331,79 @@ namespace banking_frontend.Customer
             }
         }
 
+        protected void btnOpenApplyModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            cvApplyGeneralError.IsValid = true;
+            cvApplyGeneralError.ErrorMessage = "";
+            UpdateLiveLoanCalculator();
+            pnlApplyLoanModal.Visible = true;
+            updApplyLoanModal.Update();
+        }
+
+        protected void btnCancelApplyLoanModal_Click(object sender, EventArgs e)
+        {
+            pnlApplyLoanModal.Visible = false;
+            updApplyLoanModal.Update();
+        }
+
+        protected void ddlApplyType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateLiveLoanCalculator();
+            updApplyLoanModal.Update();
+        }
+
+        protected void ddlApplyTenure_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateLiveLoanCalculator();
+            updApplyLoanModal.Update();
+        }
+
+        protected void txtApplyAmount_TextChanged(object sender, EventArgs e)
+        {
+            UpdateLiveLoanCalculator();
+            updApplyLoanModal.Update();
+        }
+
+        private void UpdateLiveLoanCalculator()
+        {
+            string amountStr = txtApplyAmount.Text.Trim();
+            string type = ddlApplyType.SelectedValue;
+            string tenureStr = ddlApplyTenure.SelectedValue;
+
+            decimal rate = 10.50m;
+            if (type == "Vehicle") rate = 8.50m;
+            else if (type == "Education") rate = 6.00m;
+
+            litLiveLoanRate.Text = $"{rate:F2}% p.a.";
+
+            if (decimal.TryParse(amountStr, out decimal amount) && amount > 0 && int.TryParse(tenureStr, out int tenure) && tenure > 0)
+            {
+                decimal totalInterest = amount * rate * (tenure / 12.0m) / 100.0m;
+                decimal totalDebt = amount + totalInterest;
+                decimal emi = totalDebt / tenure;
+                litLiveLoanEMI.Text = $"\u20B9{emi:N2}/mo";
+            }
+            else
+            {
+                litLiveLoanEMI.Text = "\u20B90.00/mo";
+            }
+        }
+
         protected void btnOpenPayEmiModal_Click(object sender, EventArgs e)
         {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
             LoadFundingAccounts();
-            ScriptManager.RegisterStartupScript(this, GetType(), "OpenPayEmiModalScript", "openPayEmiModal();", true);
+            pnlPayEmiModal.Visible = true;
             updPayEmiModal.Update();
         }
 
         protected void btnCancelPayEmiModal_Click(object sender, EventArgs e)
         {
-            ScriptManager.RegisterStartupScript(this, GetType(), "ClosePayEmiModalScript", "closePayEmiModal();", true);
+            pnlPayEmiModal.Visible = false;
+            updPayEmiModal.Update();
         }
 
         protected void btnPayEMI_Click(object sender, EventArgs e)
@@ -446,7 +507,7 @@ namespace banking_frontend.Customer
             if (response.Success)
             {
                 ShowSuccessMessage($"EMI Repayment installment of \u20B9{amount:N2} processed successfully!");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ClosePayEmiModalScript", "closePayEmiModal();", true);
+                pnlPayEmiModal.Visible = false;
                 LoadLoansList();
                 LoadFundingAccounts();
                 updLoansWorkspace.Update();
@@ -624,8 +685,8 @@ namespace banking_frontend.Customer
                 if (ddlApplyTenure.Items.Count > 0) ddlApplyTenure.SelectedIndex = 0;
                 if (ddlApplyDisbursementAccount.Items.Count > 0) ddlApplyDisbursementAccount.SelectedIndex = 0;
 
-                // Close modal via JavaScript
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseApplyLoanModalScript", "closeApplyLoanModal();", true);
+                // Close modal via C# Visible property
+                pnlApplyLoanModal.Visible = false;
 
                 LoadLoansList();
                 LoadApplyDisbursementAccounts();

@@ -15,7 +15,7 @@
                     <p style="color: var(--text-secondary); font-size: 0.95rem;">Review loan portfolios, process EMI payments, or request new financial facilities.</p>
                 </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
-                    <asp:Button ID="btnOpenApplyModal" runat="server" Text="+ Apply for Loan" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClientClick="return openApplyLoanModal();" />
+                    <asp:Button ID="btnOpenApplyModal" runat="server" Text="+ Apply for Loan" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClick="btnOpenApplyModal_Click" data-no-loader="true" />
                     <span class="counter-pill" style="border-color: rgba(37,99,235,0.2);"><i class="fa-solid fa-hand-holding-dollar" style="color: var(--accent-primary); margin-right: 6px;"></i>Credit Active</span>
                 </div>
             </div>
@@ -35,7 +35,7 @@
                 <i class="fa-solid fa-building-columns" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1.25rem;"></i>
                 <h3 style="color: var(--text-primary); font-size: 1.25rem; margin-bottom: 0.5rem;">No Active Loans</h3>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">You do not have any credit lines or loan accounts active right now. Apply for a personal or vehicle loan facility below.</p>
-                <asp:Button ID="btnOpenApplyModalEmpty" runat="server" Text="Apply for New Loan" CssClass="btn-auth-submit" style="padding: 10px 20px; width: auto; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); margin: 0 auto; cursor: pointer;" OnClientClick="return openApplyLoanModal();" />
+                <asp:Button ID="btnOpenApplyModalEmpty" runat="server" Text="Apply for New Loan" CssClass="btn-auth-submit" style="padding: 10px 20px; width: auto; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); margin: 0 auto; cursor: pointer;" OnClick="btnOpenApplyModal_Click" data-no-loader="true" />
             </asp:Panel>
 
             <asp:Panel ID="pnlLoansWorkspace" runat="server">
@@ -136,7 +136,7 @@
 
                                 <!-- Pay EMI Trigger Button -->
                                 <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
-                                    <asp:Button ID="btnOpenPayEmiModal" runat="server" Text="Pay EMI" CssClass="btn-auth-submit" style="padding: 8px 20px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClientClick="return openPayEmiModal();" />
+                                    <asp:Button ID="btnOpenPayEmiModal" runat="server" Text="Pay EMI" CssClass="btn-auth-submit" style="padding: 8px 20px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClick="btnOpenPayEmiModal_Click" data-no-loader="true" />
                                 </div>
                             </div>
 
@@ -192,14 +192,14 @@
     </asp:UpdatePanel>
 
     <!-- Pay EMI Modal Dialogue Box -->
-    <asp:Panel ID="pnlPayEmiModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
-            <asp:UpdatePanel ID="updPayEmiModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
+    <asp:UpdatePanel ID="updPayEmiModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlPayEmiModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
                     <!-- Close Button -->
-                    <button type="button" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closePayEmiModal();">
+                    <asp:LinkButton ID="btnClosePayEmiModal" runat="server" OnClick="btnCancelPayEmiModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-cash-register" style="color: var(--accent-primary); font-size: 1.35rem;"></i>
@@ -258,23 +258,23 @@
 
                     <!-- Action buttons -->
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                        <button type="button" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" onclick="closePayEmiModal();">Cancel</button>
+                        <asp:Button ID="btnCancelPayEmiModal" runat="server" Text="Cancel" OnClick="btnCancelPayEmiModal_Click" CausesValidation="false" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" />
                         <asp:Button ID="btnPayEMI" runat="server" Text="Pay EMI" CssClass="btn-auth-submit" ClientIDMode="Static" ValidationGroup="PayEmiGroup" data-no-loader="true" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClick="btnPayEMI_Click" />
                     </div>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <!-- Apply for New Loan Modal Dialogue Box -->
-    <asp:Panel ID="pnlApplyLoanModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
-            <asp:UpdatePanel ID="updApplyLoanModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
+    <asp:UpdatePanel ID="updApplyLoanModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlApplyLoanModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
                     <!-- Close Button -->
-                    <button type="button" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeApplyLoanModal();">
+                    <asp:LinkButton ID="btnCloseApplyLoanModal" runat="server" OnClick="btnCancelApplyLoanModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-hand-holding-dollar" style="color: var(--accent-primary); font-size: 1.35rem;"></i>
@@ -290,7 +290,7 @@
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Facility Classification</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-layer-group input-icon"></i>
-                                <uc:DropDown ID="ddlApplyType" runat="server" />
+                                <uc:DropDown ID="ddlApplyType" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlApplyType_SelectedIndexChanged" />
                             </div>
                             <asp:CustomValidator ID="cvApplyType" runat="server" 
                                 ValidationGroup="ApplyLoanGroup" 
@@ -304,7 +304,7 @@
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Required Principal Amount (&#x20B9;)</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-dollar-sign input-icon"></i>
-                                <asp:TextBox ID="txtApplyAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 50000" Text="10000" ClientIDMode="Static" onkeyup="updateLiveLoanCalculator();" autocomplete="off"></asp:TextBox>
+                                <asp:TextBox ID="txtApplyAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 50000" Text="10000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtApplyAmount_TextChanged" autocomplete="off"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvApplyAmount" runat="server" 
                                 ControlToValidate="txtApplyAmount" 
@@ -333,7 +333,7 @@
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Tenure Period</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-calendar-days input-icon"></i>
-                                <uc:DropDown ID="ddlApplyTenure" runat="server" />
+                                <uc:DropDown ID="ddlApplyTenure" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlApplyTenure_SelectedIndexChanged" />
                             </div>
                             <asp:CustomValidator ID="cvApplyTenure" runat="server" 
                                 ValidationGroup="ApplyLoanGroup" 
@@ -360,11 +360,11 @@
                         <div class="live-preview-fd" style="margin-top:0.25rem; display:flex; justify-content:space-between; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.2); border-radius:10px; padding:12px 16px;">
                             <div>
                                 <span style="color:var(--text-secondary); font-size:0.75rem; display:block; font-weight:600;">INTEREST RATE</span>
-                                <strong id="spanLiveLoanRate" style="color:var(--accent-primary); font-size:0.95rem;">10.50% p.a.</strong>
+                                <strong id="spanLiveLoanRate" style="color:var(--accent-primary); font-size:0.95rem;"><asp:Literal ID="litLiveLoanRate" runat="server">10.50% p.a.</asp:Literal></strong>
                             </div>
                             <div style="text-align:right;">
                                 <span style="color:var(--text-secondary); font-size:0.75rem; display:block; font-weight:600;">ESTIMATED MONTHLY EMI</span>
-                                <strong id="spanLiveLoanEMI" style="color:var(--accent-primary); font-size:1.15rem;">&#x20B9;0.00/mo</strong>
+                                <strong id="spanLiveLoanEMI" style="color:var(--accent-primary); font-size:1.15rem;"><asp:Literal ID="litLiveLoanEMI" runat="server">&#x20B9;0.00/mo</asp:Literal></strong>
                             </div>
                         </div>
 
@@ -377,13 +377,13 @@
 
                     <!-- Submit Action -->
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                        <button type="button" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" onclick="closeApplyLoanModal();">Cancel</button>
+                        <asp:Button ID="btnCancelApplyLoanModal" runat="server" Text="Cancel" OnClick="btnCancelApplyLoanModal_Click" CausesValidation="false" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" />
                         <asp:Button ID="btnApplyLoan" runat="server" Text="Submit Application" CssClass="btn-auth-submit" ClientIDMode="Static" ValidationGroup="ApplyLoanGroup" data-no-loader="true" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer;" OnClick="btnApplyLoan_Click" />
                     </div>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <!-- Loan Regulatory Guidelines -->
     <div style="margin-top: 2rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; border-radius: 12px; font-size: 0.92rem; color: var(--text-secondary);">
@@ -398,104 +398,6 @@
 
 <asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
     <script type="text/javascript">
-        function openApplyLoanModal() {
-            if (typeof Page_BlockSubmit !== 'undefined') {
-                Page_BlockSubmit = false;
-            }
-            var modal = document.getElementById('pnlApplyLoanModal');
-            if (modal) {
-                modal.style.display = 'flex';
-            }
-            updateLiveLoanCalculator();
-            return false;
-        }
-
-        function closeApplyLoanModal() {
-            var modal = document.getElementById('pnlApplyLoanModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            return false;
-        }
-
-        function openPayEmiModal() {
-            if (typeof Page_BlockSubmit !== 'undefined') {
-                Page_BlockSubmit = false;
-            }
-            var modal = document.getElementById('pnlPayEmiModal');
-            if (modal) {
-                modal.style.display = 'flex';
-            }
-            return false;
-        }
-
-        function closePayEmiModal() {
-            var modal = document.getElementById('pnlPayEmiModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            return false;
-        }
-
-        function updateLiveLoanCalculator() {
-            var amountInput = document.getElementById("txtApplyAmount");
-            var typeInput = document.querySelector('[id$="ddlApplyType_internalDropdown"]') || document.getElementById("ddlApplyType_internalDropdown") || document.getElementById("ddlApplyType");
-            var tenureInput = document.querySelector('[id$="ddlApplyTenure_internalDropdown"]') || document.getElementById("ddlApplyTenure_internalDropdown") || document.getElementById("ddlApplyTenure");
-
-            if (!amountInput) return;
-
-            var amount = parseFloat(amountInput.value);
-            var type = typeInput ? typeInput.value : "Personal";
-            var tenure = tenureInput ? (parseInt(tenureInput.value) || 12) : 12;
-
-            var rate = 10.50;
-            if (type === "Vehicle") rate = 8.50;
-            else if (type === "Education") rate = 6.00;
-
-            var spanRate = document.getElementById("spanLiveLoanRate");
-            var spanEMI = document.getElementById("spanLiveLoanEMI");
-
-            if (spanRate) spanRate.innerText = rate.toFixed(2) + "% p.a.";
-
-            if (!isNaN(amount) && amount > 0 && tenure > 0) {
-                var totalInterest = amount * rate * (tenure / 12.0) / 100.0;
-                var totalDebt = amount + totalInterest;
-                var emi = totalDebt / tenure;
-                if (spanEMI) {
-                    spanEMI.innerText = "\u20B9" + emi.toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                    }) + "/mo";
-                }
-            } else {
-                if (spanEMI) spanEMI.innerText = "\u20B90.00/mo";
-            }
-        }
-
-        function bindLoanChangeListeners() {
-            var typeInput = document.querySelector('[id$="ddlApplyType_internalDropdown"]') || document.getElementById("ddlApplyType_internalDropdown") || document.getElementById("ddlApplyType");
-            var tenureInput = document.querySelector('[id$="ddlApplyTenure_internalDropdown"]') || document.getElementById("ddlApplyTenure_internalDropdown") || document.getElementById("ddlApplyTenure");
-
-            if (typeInput) {
-                typeInput.removeEventListener("change", updateLiveLoanCalculator);
-                typeInput.addEventListener("change", updateLiveLoanCalculator);
-            }
-            if (tenureInput) {
-                tenureInput.removeEventListener("change", updateLiveLoanCalculator);
-                tenureInput.addEventListener("change", updateLiveLoanCalculator);
-            }
-        }
-
-        window.addEventListener("load", function() {
-            bindLoanChangeListeners();
-            updateLiveLoanCalculator();
-        });
-
-        if (window.Sys && window.Sys.WebForms) {
-            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function() {
-                bindLoanChangeListeners();
-                updateLiveLoanCalculator();
-            });
-        }
+        // All loan workspace modal and live loan calculator operations are handled server-side in C# (Loans.aspx.cs).
     </script>
 </asp:Content>
