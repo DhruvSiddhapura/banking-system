@@ -184,14 +184,82 @@ document.addEventListener('DOMContentLoaded', function () {
     startSessionTimer();
 });
 
-// Session timer logic
+// --- SESSION TOAST NOTIFICATION ---
+function showSessionToast(message, type, title) {
+    // Inject styles once into the document head
+    if (!document.getElementById('apex-toast-styles')) {
+        var style = document.createElement('style');
+        style.id = 'apex-toast-styles';
+        style.textContent = [
+            '#apex-toast-container{position:fixed;bottom:24px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}',
+            '.apex-toast{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;background:var(--bg-secondary,#0c0c0e);border:1px solid var(--glass-border,rgba(255,255,255,0.08));box-shadow:0 24px 48px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.04);min-width:280px;max-width:370px;pointer-events:all;position:relative;overflow:hidden;transform:translateX(calc(100% + 32px));opacity:0;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s ease;font-family:var(--font-sans,"Inter",sans-serif);}',
+            '.apex-toast.apex-toast-show{transform:translateX(0);opacity:1;}',
+            '.apex-toast.apex-toast-hide{transform:translateX(calc(100% + 32px));opacity:0;transition:transform 0.35s ease,opacity 0.35s ease;}',
+            '.apex-toast-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}',
+            '.apex-toast-warning .apex-toast-icon{background:rgba(245,158,11,0.15);color:#f59e0b;}',
+            '.apex-toast-error .apex-toast-icon{background:rgba(220,38,38,0.15);color:#dc2626;}',
+            '.apex-toast-info .apex-toast-icon{background:rgba(37,99,235,0.15);color:#2563eb;}',
+            '.apex-toast-body{flex:1;min-width:0;}',
+            '.apex-toast-title{font-size:0.82rem;font-weight:600;color:var(--text-primary,#f5f5f7);margin-bottom:3px;letter-spacing:-0.01em;}',
+            '.apex-toast-msg{font-size:0.76rem;color:var(--text-secondary,#a1a1aa);line-height:1.5;}',
+            '.apex-toast-bar{position:absolute;bottom:0;left:0;height:2px;width:100%;transform-origin:left;animation:apexToastBar 2.5s linear forwards;}',
+            '.apex-toast-warning .apex-toast-bar{background:#f59e0b;}',
+            '.apex-toast-error .apex-toast-bar{background:#dc2626;}',
+            '.apex-toast-info .apex-toast-bar{background:#2563eb;}',
+            '@keyframes apexToastBar{from{transform:scaleX(1);}to{transform:scaleX(0);}}'
+        ].join('');
+        document.head.appendChild(style);
+    }
+
+    // Get or create toast container
+    var container = document.getElementById('apex-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'apex-toast-container';
+        document.body.appendChild(container);
+    }
+
+    var icons = { warning: 'fa-triangle-exclamation', error: 'fa-circle-xmark', info: 'fa-circle-info' };
+    var icon = icons[type] || 'fa-circle-info';
+    var toastTitle = title || (type === 'warning' ? 'Session Warning' : type === 'error' ? 'Session Expired' : 'Notice');
+
+    var toast = document.createElement('div');
+    toast.className = 'apex-toast apex-toast-' + (type || 'info');
+    toast.innerHTML =
+        '<div class="apex-toast-icon"><i class="fa-solid ' + icon + '"></i></div>' +
+        '<div class="apex-toast-body">' +
+            '<div class="apex-toast-title">' + toastTitle + '</div>' +
+            '<div class="apex-toast-msg">' + message + '</div>' +
+        '</div>' +
+        '<div class="apex-toast-bar"></div>';
+
+    container.appendChild(toast);
+
+    // Trigger slide-in animation (double RAF ensures transition fires)
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            toast.classList.add('apex-toast-show');
+        });
+    });
+
+    // Auto-dismiss (synced with 2.5s redirect delay)
+    setTimeout(function() {
+        toast.classList.remove('apex-toast-show');
+        toast.classList.add('apex-toast-hide');
+        setTimeout(function() {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 400);
+    }, 2500);
+}
+
+// --- SESSION TIMER ---
 function startSessionTimer() {
     var timerDisplay = document.getElementById('sessionTimer');
     if (!timerDisplay) return;
 
     // 1. Inactivity tracking
     var lastActivityTime = Date.now();
-    
+
     function resetInactivity() {
         lastActivityTime = Date.now();
     }
@@ -203,18 +271,17 @@ function startSessionTimer() {
     window.addEventListener('scroll', resetInactivity);
     window.addEventListener('touchstart', resetInactivity);
 
-    // 2. JWT expiration tracking
+    // 2. JWT expiration tracking (display only — actual refresh handled server-side on next navigation)
     var storedTime = sessionStorage.getItem('token_remaining_seconds');
     var setAt = sessionStorage.getItem('token_timer_set_at');
-    var jwtRemainingSeconds = 900; // default 15 minutes in seconds
-    var isRefreshing = false;
+    var jwtRemainingSeconds = 900; // default 15 minutes
 
     if (storedTime && setAt) {
         var elapsed = Math.floor((Date.now() - parseInt(setAt)) / 1000);
         jwtRemainingSeconds = parseInt(storedTime) - elapsed;
     }
 
-    if (jwtRemainingSeconds <= 0) {
+    if (jwtRemainingSeconds < 0) {
         jwtRemainingSeconds = 0;
     }
 
@@ -223,82 +290,41 @@ function startSessionTimer() {
     function updateDisplay() {
         var now = Date.now();
 
-        // 1. Check behind-the-scenes Inactivity Timeout (5 minutes = 300 seconds)
+        // 1. Check Inactivity Timeout (2 minutes = 120 seconds)
         var inactiveElapsed = Math.floor((now - lastActivityTime) / 1000);
-        if (inactiveElapsed >= 300) {
+        if (inactiveElapsed >= 120) {
             clearInterval(interval);
             timerDisplay.textContent = "00:00";
             sessionStorage.removeItem('token_remaining_seconds');
             sessionStorage.removeItem('token_timer_set_at');
-            alert("Session expired due to inactivity. Redirecting to Login.");
-            window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
+            showSessionToast(
+                "You've been inactive. Redirecting to login...",
+                "warning",
+                "Inactivity Timeout"
+            );
+            setTimeout(function() {
+                window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
+            }, 2500);
             return;
         }
 
         // 2. Calculate JWT Token Time Remaining
+        //    When the token expires, the server will transparently refresh it on the next
+        //    page navigation — the user stays on their requested page without any redirect.
         var jwtElapsed = Math.floor((now - jwtSetAt) / 1000);
         var currentJwtRemaining = jwtRemainingSeconds - jwtElapsed;
 
-        // A. If JWT expires (safety backup check)
-        if (currentJwtRemaining <= 0) {
-            clearInterval(interval);
-            timerDisplay.textContent = "00:00";
-            sessionStorage.removeItem('token_remaining_seconds');
-            sessionStorage.removeItem('token_timer_set_at');
-            alert("Session expired due to inactivity. Redirecting to Login.");
-            window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
-            return;
-        }
-
-        // B. Trigger silent refresh 2 minutes (120 seconds) before token expiration, ONLY if the user is active (not timed out yet)
-        if (currentJwtRemaining <= 120 && inactiveElapsed < 300 && !isRefreshing) {
-            isRefreshing = true;
-            console.log("Active user session. Token expiring in less than 2 minutes. Triggering silent refresh...");
-            
-            var refreshUrl = (window.appRootPath || "/") + 'Pages/Auth/RefreshSession.ashx';
-            fetch(refreshUrl)
-                .then(function(res) {
-                    if (res.status === 401) {
-                        clearInterval(interval);
-                        timerDisplay.textContent = "00:00";
-                        sessionStorage.removeItem('token_remaining_seconds');
-                        sessionStorage.removeItem('token_timer_set_at');
-                        alert("Your secure session has expired. Redirecting to Login.");
-                        window.location.href = (window.appRootPath || "/") + "Pages/Auth/Login.aspx?reason=timeout";
-                        return null;
-                    }
-                    return res.json();
-                })
-                .then(function(data) {
-                    isRefreshing = false;
-                    if (data && data.success) {
-                        console.log("Silent refresh successful. New token lifetime: " + data.remainingSeconds + " seconds.");
-                        
-                        // Reset JWT baseline variables
-                        jwtRemainingSeconds = Math.floor(data.remainingSeconds);
-                        jwtSetAt = Date.now();
-                        
-                        sessionStorage.setItem('token_remaining_seconds', jwtRemainingSeconds);
-                        sessionStorage.setItem('token_timer_set_at', jwtSetAt);
-                    }
-                })
-                .catch(function(err) {
-                    isRefreshing = false;
-                    console.error("Silent refresh failed: ", err);
-                });
-        }
-
-        // C. Update the visual timer badge in the header with the Access Token expiration countdown
+        // 3. Update the visual timer badge in the header (clamp to 00:00, no redirect)
         var displayTime = Math.max(0, currentJwtRemaining);
         var minutes = Math.floor(displayTime / 60);
         var seconds = displayTime % 60;
-        
+
         minutes = minutes < 10 ? '0' + minutes : minutes;
         seconds = seconds < 10 ? '0' + seconds : seconds;
 
         timerDisplay.textContent = minutes + ":" + seconds;
-        
-        // Save current JWT parameters back to sessionStorage for cross-page persistence
+
+        // 4. Save current JWT parameters to sessionStorage for cross-page persistence
         sessionStorage.setItem('token_remaining_seconds', currentJwtRemaining);
         sessionStorage.setItem('token_timer_set_at', now);
     }

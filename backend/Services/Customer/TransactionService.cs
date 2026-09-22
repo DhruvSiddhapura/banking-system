@@ -84,6 +84,8 @@ public class TransactionService
                 $"A deposit of \u20B9{amount:N2} has been credited to your account. Transaction No: {transNo}."
             );
 
+            _ = ServiceManager.Audit.LogAuditAsync(null, "Transaction", "Deposit", "Account", accountId.ToString(), "Success", $"Deposited \u20B9{amount:N2}. TransNo: {transNo}");
+
             return new TransactionResult(true, "Deposit successful.", transNo, newBal);
         }
         catch (Exception ex)
@@ -180,6 +182,8 @@ public class TransactionService
                 "Transaction", 
                 $"A withdrawal of \u20B9{amount:N2} was processed from your account. Transaction No: {transNo}."
             );
+
+            _ = ServiceManager.Audit.LogAuditAsync(null, "Transaction", "Withdraw", "Account", accountId.ToString(), "Success", $"Withdrew \u20B9{amount:N2}. TransNo: {transNo}");
 
             return new TransactionResult(true, "Withdrawal successful.", transNo, balance - amount);
         }
@@ -296,6 +300,8 @@ public class TransactionService
                 "Transfer", 
                 $"You have received \u20B9{amount:N2} from Account ID {fromAccountId}. Transaction No: {transNo}."
             );
+
+            _ = ServiceManager.Audit.LogAuditAsync(null, "Transaction", "Transfer", "Account", fromAccountId.ToString(), "Success", $"Transferred \u20B9{amount:N2} from Account #{fromAccountId} to Account #{toAccountId}. TransNo: {transNo}");
 
             return new TransactionResult(true, "Transfer completed successfully.", transNo, fromBalance - amount);
         }

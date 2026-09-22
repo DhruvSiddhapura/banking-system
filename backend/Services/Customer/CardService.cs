@@ -111,6 +111,8 @@ public class CardService
         string notifMsg = $"A new Debit card ending in {last4} has been successfully issued for your account.";
         await ServiceManager.Notification.SendNotificationToCustomerAsync(actualCustomerId, "Card", notifMsg);
 
+        _ = ServiceManager.Audit.LogAuditAsync(actualCustomerId > 0 ? actualCustomerId : null, "Cards", "IssueCard", "Card", cardId.ToString(), "Success", $"Card issued ending in {last4}");
+
         return new CardResult(true, $"Card issued successfully. Masked Card Number: {maskedCardNum}", cardId);
     }
 
@@ -171,6 +173,9 @@ public class CardService
         {
             await ServiceManager.Notification.SendNotificationToCustomerAsync(customerId, "Card", notifMsg);
         }
+
+        string auditAction = (status == "Blocked") ? "BlockCard" : (status == "Replaced" ? "ReplaceCard" : "UpdateStatus");
+        _ = ServiceManager.Audit.LogAuditAsync(customerId > 0 ? customerId : null, "Cards", auditAction, "Card", cardId.ToString(), "Success", $"Card status updated to {status}");
 
         return new CardResult(true, $"Card status updated to {status}.");
     }

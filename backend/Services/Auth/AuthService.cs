@@ -220,16 +220,19 @@ public class AuthService
 
         if (passwordHash == null)
         {
+            _ = ServiceManager.Audit.LogAuditAsync(null, "Auth", "Login", "User", username, "Failed", "User not found.");
             return new AuthResult(false, "Invalid username or password.");
         }
 
         if (!isActive)
         {
+            _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "Login", "User", username, "Failed", "Account deactivated.");
             return new AuthResult(false, "Account is deactivated.");
         }
 
         if (isLocked)
         {
+            _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "Login", "User", username, "Failed", "Account locked.");
             return new AuthResult(false, "Account is locked due to too many failed login attempts.");
         }
 
@@ -241,6 +244,7 @@ public class AuthService
             var isCustActive = (bool)(await custCheck.ExecuteScalarAsync() ?? false);
             if (!isCustActive)
             {
+                _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "Login", "User", username, "Failed", "Linked customer record deactivated.");
                 return new AuthResult(false, "Linked customer record is deactivated. Login blocked.");
             }
         }
@@ -257,6 +261,8 @@ public class AuthService
             updateFailed.Parameters.AddWithValue("@UserId", userId);
             await updateFailed.ExecuteNonQueryAsync();
 
+            _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "Login", "User", username, "Failed", $"Invalid password attempt ({failedLoginCount}/5).");
+
             if (failedLoginCount >= 5)
             {
                 return new AuthResult(false, "Account locked due to 5 consecutive failed login attempts.");
@@ -268,6 +274,8 @@ public class AuthService
         var resetCmd = new SqlCommand("UPDATE Users SET FailedLoginCount = 0, LastLoginAt = SYSUTCDATETIME() WHERE UserId = @UserId", conn);
         resetCmd.Parameters.AddWithValue("@UserId", userId);
         await resetCmd.ExecuteNonQueryAsync();
+
+        _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "Login", "User", userId.ToString(), "Success", $"User '{username}' logged in successfully.");
 
         // Get permissions
         var perms = new List<string>();
@@ -420,6 +428,7 @@ public class AuthService
         try
         {
             await ServiceManager.Notification.SendNotificationAsync(userId, "Profile", "Your profile login password has been successfully updated.");
+            _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "ChangePassword", "User", userId.ToString(), "Success", "User updated password successfully.");
         }
         catch { }
 
@@ -508,6 +517,7 @@ public class AuthService
             await revokeCmd.ExecuteNonQueryAsync();
 
             await transaction.CommitAsync();
+            _ = ServiceManager.Audit.LogAuditAsync(userId, "Auth", "ResetPassword", "User", userId.ToString(), "Success", "Password reset using OTP token.");
             return new AuthResult(true, "Password reset successful. All active sessions invalidated.");
         }
         catch (Exception ex)
