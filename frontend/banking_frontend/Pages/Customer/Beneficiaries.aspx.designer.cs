@@ -294,6 +294,11 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.UpdatePanel updAddBeneficiaryModal;
 
         /// <summary>
+        /// btnCloseAddModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseAddModal;
+
+        /// <summary>
         /// txtAddIFSC control.
         /// </summary>
         /// <remarks>

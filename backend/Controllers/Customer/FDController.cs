@@ -27,6 +27,18 @@ public class FDController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    public async Task<IActionResult> Settle(int id)
+    {
+        var result = await _fd.CloseFDAsync(id);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    public async Task<IActionResult> Renew(int id)
+    {
+        var result = await _fd.RenewFDAsync(id);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
     public async Task<IActionResult> ListForCustomer(int customerId)
     {
         var fds = await _fd.ListCustomerFDsAsync(customerId);

@@ -755,7 +755,7 @@ select.form-control-custom {
     border: 1px solid var(--glass-border);
     border-radius: 10px;
     box-shadow: var(--shadow-lg);
-    z-index: 100;
+    z-index: 1050;
     max-height: 220px;
     overflow-y: auto;
     display: none;
@@ -763,7 +763,7 @@ select.form-control-custom {
     backdrop-filter: blur(16px);
 }
 .custom-select-wrapper.open .custom-select-options-list {
-    display: block;
+    display: block !important;
 }
 .custom-select-option-item {
     padding: 10px 14px;

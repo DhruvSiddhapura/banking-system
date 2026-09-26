@@ -1,4 +1,4 @@
-﻿.beneficiary-cards-grid {
+.beneficiary-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
     gap: 1.5rem;
@@ -230,5 +230,26 @@
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 1rem;
 }
-body {
+
+.btn-reveal-hold {
+    background: transparent;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+    color: var(--text-muted, #94a3b8);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.btn-reveal-hold:hover {
+    color: var(--text-main, #f8fafc);
+    border-color: var(--border-hover, rgba(255, 255, 255, 0.3));
 }

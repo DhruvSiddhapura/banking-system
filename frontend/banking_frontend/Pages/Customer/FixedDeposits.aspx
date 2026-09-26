@@ -180,7 +180,7 @@
                                 <!-- Active Status Actions -->
                                 <asp:PlaceHolder ID="phActiveActions" runat="server">
                                     <asp:Button ID="btnToggleAutoRenewal" runat="server" Text="Toggle Auto Renewal" CssClass="btn-auth-submit" style="padding:10px; width:100%; background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.2); color:var(--accent-warning); margin-top:0;" OnClick="btnToggleAutoRenewal_Click" />
-                                    <asp:Button ID="btnLiquidateFD" runat="server" Text="Liquidate Fixed Deposit" CssClass="btn-auth-submit" style="padding:10px; width:100%; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.2); color:var(--accent-danger); margin-top:0;" OnClick="btnLiquidateFD_Click" OnClientClick="return confirm('Early liquidation forfeits accrued high-yield returns. Are you sure you want to proceed?');" />
+                                    <asp:Button ID="btnLiquidateFD" runat="server" Text="Liquidate Fixed Deposit" CssClass="btn-auth-submit" style="padding:10px; width:100%; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.2); color:var(--accent-danger); margin-top:0;" OnClick="btnLiquidateFD_Click" />
                                 </asp:PlaceHolder>
 
                                 <!-- Matured Status Actions -->
@@ -369,6 +369,72 @@
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
                         <asp:Button ID="btnCancelCreateFDModal" runat="server" Text="Cancel" OnClick="btnCancelCreateFDModal_Click" CausesValidation="false" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" />
                         <asp:Button ID="btnCreateFD" runat="server" Text="Create Fixed Deposit" CssClass="btn-auth-submit" ClientIDMode="Static" ValidationGroup="CreateFDGroup" data-no-loader="true" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));" OnClick="btnCreateFD_Click" />
+                    </div>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
+
+    <!-- Close / Liquidate Fixed Deposit Destination Account Modal Dialogue Box -->
+    <asp:UpdatePanel ID="updCloseFDModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlCloseFDModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2.25rem 2rem 2.5rem; width: 100%; max-width: 540px; box-shadow: var(--shadow-lg); position: relative; overflow: visible;">
+                    <!-- Close Button -->
+                    <asp:LinkButton ID="btnCloseCloseFDModal" runat="server" OnClick="btnCancelCloseFDModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </asp:LinkButton>
+
+                    <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-money-bill-transfer" style="color: var(--accent-primary); font-size: 1.35rem;"></i>
+                        <asp:Literal ID="litCloseModalHeading" runat="server">Liquidate Fixed Deposit</asp:Literal>
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Select the destination bank account where your current fixed deposit payout should be credited.</p>
+                    
+                    <div style="border-bottom: 4px solid rgba(37, 99, 235, 0.25); padding-bottom: 0.6rem; margin-bottom: 1.5rem;"></div>
+
+                    <!-- FD Details Summary Card -->
+                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                            <span style="color: var(--text-muted);">Contract ID:</span>
+                            <span style="font-weight: 600; color: var(--text-primary);"><asp:Literal ID="litCloseModalFDId" runat="server">FD-000000</asp:Literal></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.85rem;">
+                            <span style="color: var(--text-muted);">Principal Investment:</span>
+                            <span style="font-weight: 600; color: var(--text-primary);"><asp:Literal ID="litCloseModalPrincipal" runat="server">&#x20B9;0.00</asp:Literal></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.95rem; border-top: 1px solid var(--glass-border); padding-top: 0.5rem; margin-top: 0.5rem;">
+                            <span style="color: var(--accent-success); font-weight: 600;">Current Maturity Payout:</span>
+                            <span style="font-weight: 700; color: var(--accent-success);"><asp:Literal ID="litCloseModalPayout" runat="server">&#x20B9;0.00</asp:Literal></span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
+                        <!-- Destination Account Selection Dropdown -->
+                        <div class="form-group-custom" style="margin-bottom:0;">
+                            <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Select Destination Credit Account</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-wallet input-icon"></i>
+                                <uc:DropDown ID="ddlCloseDestinationAccount" runat="server" />
+                            </div>
+                            <asp:CustomValidator ID="cvCloseDestinationAccount" runat="server" 
+                                ValidationGroup="CloseFDGroup" 
+                                CssClass="error-message" 
+                                Display="Dynamic" 
+                                EnableClientScript="false"></asp:CustomValidator>
+                        </div>
+
+                        <asp:CustomValidator ID="cvCloseFDGeneralError" runat="server" 
+                            ValidationGroup="CloseFDGroup" 
+                            CssClass="error-message" 
+                            Display="Dynamic" 
+                            EnableClientScript="false"></asp:CustomValidator>
+                    </div>
+
+                    <!-- Submit Action Buttons -->
+                    <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
+                        <asp:Button ID="btnCancelCloseFDModal" runat="server" Text="Cancel" OnClick="btnCancelCloseFDModal_Click" CausesValidation="false" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" />
+                        <asp:Button ID="btnConfirmCloseFD" runat="server" Text="Confirm Payout & Close" CssClass="btn-auth-submit" ValidationGroup="CloseFDGroup" data-no-loader="true" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: linear-gradient(135deg, var(--accent-success), #059669);" OnClick="btnConfirmCloseFD_Click" />
                     </div>
                 </div>
             </asp:Panel>

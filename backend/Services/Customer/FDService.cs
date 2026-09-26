@@ -25,14 +25,15 @@ public class FDService
         using var conn = _db.CreateConnection() as SqlConnection;
         await conn!.OpenAsync();
 
-        // 1. Verify funding account details, ownership and status
-        var accCmd = new SqlCommand("SELECT CustomerId, Balance, Status, MinimumBalance FROM Accounts WHERE AccountId = @AccId", conn);
+        // 1. Verify funding account details, ownership, branch and status
+        var accCmd = new SqlCommand("SELECT CustomerId, Balance, Status, MinimumBalance, BranchId FROM Accounts WHERE AccountId = @AccId", conn);
         accCmd.Parameters.AddWithValue("@AccId", fundingAccountId);
 
         int ownerId = 0;
         decimal balance = 0;
         string? status = null;
         decimal minBal = 0;
+        int accBranchId = 0;
 
         using (var reader = await accCmd.ExecuteReaderAsync())
         {
@@ -42,6 +43,7 @@ public class FDService
                 balance = reader.GetDecimal(1);
                 status = reader.GetString(2);
                 minBal = reader.GetDecimal(3);
+                accBranchId = reader.IsDBNull(4) ? 0 : reader.GetInt32(4);
             }
         }
 
@@ -52,20 +54,30 @@ public class FDService
         // Balance Check
         if (balance < principalAmount)
         {
-            return new FDResult(false, $"Insufficient funds in account. Available: {balance}. Required: {principalAmount}.");
+            return new FDResult(false, $"Insufficient funds in account. Available: \u20B9{balance:N2}. Required: \u20B9{principalAmount:N2}.");
         }
 
         if (balance - principalAmount < minBal)
         {
-            return new FDResult(false, $"Creating FD would drop funding account balance below the required minimum of {minBal}.");
+            return new FDResult(false, $"Creating FD would drop funding account balance below the required minimum of \u20B9{minBal:N2}.");
         }
 
-        // 2. Validate branch
+        // 2. Validate branch (use passed branch, account's branch or fallback to active branch)
+        int effectiveBranchId = branchId > 0 ? branchId : accBranchId;
         var checkBranch = new SqlCommand("SELECT COUNT(1) FROM Branches WHERE BranchId = @BranchId AND IsActive = 1", conn);
-        checkBranch.Parameters.AddWithValue("@BranchId", branchId);
+        checkBranch.Parameters.AddWithValue("@BranchId", effectiveBranchId);
         if ((int)(await checkBranch.ExecuteScalarAsync() ?? 0) == 0)
         {
-            return new FDResult(false, "Active branch not found.");
+            var getBranchCmd = new SqlCommand("SELECT TOP 1 BranchId FROM Branches WHERE IsActive = 1", conn);
+            var res = await getBranchCmd.ExecuteScalarAsync();
+            if (res != null && res != DBNull.Value)
+            {
+                effectiveBranchId = Convert.ToInt32(res);
+            }
+            else
+            {
+                return new FDResult(false, "No active branch found in the system.");
+            }
         }
 
         // 3. Calculation (Rule 15.9)
@@ -99,7 +111,7 @@ public class FDService
                 "SELECT CAST(scope_identity() AS int);", conn, transaction);
             fdCmd.Parameters.AddWithValue("@CustomerId", customerId);
             fdCmd.Parameters.AddWithValue("@FundingAccountId", fundingAccountId);
-            fdCmd.Parameters.AddWithValue("@BranchId", branchId);
+            fdCmd.Parameters.AddWithValue("@BranchId", effectiveBranchId);
             fdCmd.Parameters.AddWithValue("@PrincipalAmount", principalAmount);
             fdCmd.Parameters.AddWithValue("@InterestRate", interestRate);
             fdCmd.Parameters.AddWithValue("@Tenure", tenureMonths);
@@ -110,7 +122,7 @@ public class FDService
             var fdId = (int)await fdCmd.ExecuteScalarAsync()!;
             await transaction.CommitAsync();
 
-            await ServiceManager.Notification.SendNotificationToCustomerAsync(customerId, "FD", $"Your Fixed Deposit of \u20B9{principalAmount:N2} has been successfully created. Maturity Date: {maturityDate:yyyy-MM-dd}.");
+            await ServiceManager.Notification.SendNotificationToCustomerAsync(customerId, "FD", $"Your Fixed Deposit of \u20B9{principalAmount:N2} has been successfully created. Maturity Date: {maturityDate:yyyy-MM-dd}. Maturity Payout: \u20B9{maturityAmount:N2}.");
 
             return new FDResult(true, $"Fixed Deposit successfully created. Maturity Date: {maturityDate:yyyy-MM-dd}. Maturity Amount: \u20B9{maturityAmount:N2}.", fdId);
         }
@@ -156,13 +168,13 @@ public class FDService
         return null;
     }
 
-    public async Task<FDResult> CloseFDAsync(int fdId)
+    public async Task<FDResult> CloseFDAsync(int fdId, int? destinationAccountId = null)
     {
         using var conn = _db.CreateConnection() as SqlConnection;
         await conn!.OpenAsync();
 
         // 1. Fetch FD info
-        var getCmd = new SqlCommand("SELECT Status, PrincipalAmount, MaturityAmount, MaturityDate, FundingAccountId FROM FixedDeposits WHERE FDId = @FDId", conn);
+        var getCmd = new SqlCommand("SELECT Status, PrincipalAmount, MaturityAmount, MaturityDate, FundingAccountId, CustomerId, CreatedAt FROM FixedDeposits WHERE FDId = @FDId", conn);
         getCmd.Parameters.AddWithValue("@FDId", fdId);
 
         string? status = null;
@@ -170,6 +182,8 @@ public class FDService
         decimal maturityAmount = 0;
         DateTime maturityDate = DateTime.MinValue;
         int fundingAccountId = 0;
+        int customerId = 0;
+        DateTime createdAt = DateTime.MinValue;
 
         using (var reader = await getCmd.ExecuteReaderAsync())
         {
@@ -180,15 +194,52 @@ public class FDService
                 maturityAmount = reader.GetDecimal(2);
                 maturityDate = reader.GetDateTime(3);
                 fundingAccountId = reader.GetInt32(4);
+                customerId = reader.GetInt32(5);
+                createdAt = reader.GetDateTime(6);
             }
         }
 
         if (status == null) return new FDResult(false, "Fixed Deposit not found.");
         if (status != "Active") return new FDResult(false, $"Fixed Deposit is not Active. Status: {status}.");
 
-        // 2. Early closure check (Rule 15.9). If closed before maturity, reduce interest rate (e.g. payout principal only or minor interest)
-        var isPreMatured = DateTime.UtcNow.Date < maturityDate.Date;
-        var payoutAmount = isPreMatured ? principal : maturityAmount; // In real life, early closing has minor penalties, let's refund principal only if early
+        // Calculate Current Maturity Value:
+        // Same day of opening: stays as entered principal amount.
+        // On or after maturity date: full maturity amount.
+        // In between: principal + accrued interest.
+        decimal payoutAmount = principal;
+        var totalDays = (maturityDate.Date - createdAt.Date).TotalDays;
+        var elapsedDays = (DateTime.UtcNow.Date - createdAt.Date).TotalDays;
+
+        if (elapsedDays <= 0)
+        {
+            payoutAmount = principal;
+        }
+        else if (DateTime.UtcNow.Date >= maturityDate.Date || elapsedDays >= totalDays)
+        {
+            payoutAmount = maturityAmount;
+        }
+        else if (totalDays > 0)
+        {
+            decimal totalInterest = maturityAmount - principal;
+            decimal accruedInterest = Math.Round(totalInterest * (decimal)(elapsedDays / totalDays), 2);
+            payoutAmount = principal + accruedInterest;
+        }
+
+        // Target payout destination account (selected account or original funding account)
+        int targetAccountId = (destinationAccountId.HasValue && destinationAccountId.Value > 0) 
+            ? destinationAccountId.Value 
+            : fundingAccountId;
+
+        if (targetAccountId <= 0)
+        {
+            var findAccCmd = new SqlCommand("SELECT TOP 1 AccountId FROM Accounts WHERE CustomerId = @CustId AND AccountType != 'Fixed Deposit' AND Status = 'Active' ORDER BY AccountId ASC", conn);
+            findAccCmd.Parameters.AddWithValue("@CustId", customerId);
+            var accRes = await findAccCmd.ExecuteScalarAsync();
+            if (accRes != null && accRes != DBNull.Value)
+            {
+                targetAccountId = Convert.ToInt32(accRes);
+            }
+        }
 
         var transaction = conn.BeginTransaction();
         try
@@ -198,34 +249,31 @@ public class FDService
             updateCmd.Parameters.AddWithValue("@FDId", fdId);
             await updateCmd.ExecuteNonQueryAsync();
 
-            // Payout to funding account
-            var payoutCmd = new SqlCommand("UPDATE Accounts SET Balance = Balance + @Amount WHERE AccountId = @AccountId", conn, transaction);
-            payoutCmd.Parameters.AddWithValue("@Amount", payoutAmount);
-            payoutCmd.Parameters.AddWithValue("@AccountId", fundingAccountId);
-            await payoutCmd.ExecuteNonQueryAsync();
+            // Payout current maturity amount to destination account
+            if (targetAccountId > 0 && payoutAmount > 0)
+            {
+                var payoutCmd = new SqlCommand("UPDATE Accounts SET Balance = Balance + @Amount WHERE AccountId = @AccountId", conn, transaction);
+                payoutCmd.Parameters.AddWithValue("@Amount", payoutAmount);
+                payoutCmd.Parameters.AddWithValue("@AccountId", targetAccountId);
+                await payoutCmd.ExecuteNonQueryAsync();
 
-            // Log deposit transaction in funding account
-            var transNo = "TXN-FD-PAY-" + Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
-            var logTrans = new SqlCommand(
-                "INSERT INTO Transactions (TransactionNumber, FromAccountId, ToAccountId, TransactionType, Amount, Status, Remarks, CreatedAt) " +
-                "VALUES (@TransNo, NULL, @AccountId, 'Deposit', @Amount, 'Success', @Remarks, SYSUTCDATETIME())", conn, transaction);
-            logTrans.Parameters.AddWithValue("@TransNo", transNo);
-            logTrans.Parameters.AddWithValue("@AccountId", fundingAccountId);
-            logTrans.Parameters.AddWithValue("@Amount", payoutAmount);
-            logTrans.Parameters.AddWithValue("@Remarks", isPreMatured ? "Fixed Deposit Early Closure Refund" : "Fixed Deposit Maturity Payout");
-            await logTrans.ExecuteNonQueryAsync();
+                // Log deposit transaction in destination account
+                var transNo = "TXN-FD-PAY-" + Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
+                var logTrans = new SqlCommand(
+                    "INSERT INTO Transactions (TransactionNumber, FromAccountId, ToAccountId, TransactionType, Amount, Status, Remarks, CreatedAt) " +
+                    "VALUES (@TransNo, NULL, @AccountId, 'Deposit', @Amount, 'Success', 'Fixed Deposit Closure Payout Settlement', SYSUTCDATETIME())", conn, transaction);
+                logTrans.Parameters.AddWithValue("@TransNo", transNo);
+                logTrans.Parameters.AddWithValue("@AccountId", targetAccountId);
+                logTrans.Parameters.AddWithValue("@Amount", payoutAmount);
+                await logTrans.ExecuteNonQueryAsync();
+            }
 
             await transaction.CommitAsync();
 
-            string msg = isPreMatured 
-                ? $"FD closed early. Refund of Principal only ({principal}) credited to funding account." 
-                : $"FD closed on maturity. Total payout of {maturityAmount} credited to funding account.";
+            string msg = $"Fixed Deposit successfully closed. Current maturity payout of \u20B9{payoutAmount:N2} credited to your selected account.";
+            string notifMsg = $"Your Fixed Deposit (FD-{fdId.ToString().PadLeft(6, '0')}) has been closed. The current maturity payout of \u20B9{payoutAmount:N2} has been credited to your account.";
 
-            string notifMsg = isPreMatured 
-                ? $"Your Fixed Deposit of \u20B9{principal:N2} was closed early. Principal refund of \u20B9{payoutAmount:N2} has been credited to your funding account."
-                : $"Your Fixed Deposit has matured! The payout of \u20B9{payoutAmount:N2} has been credited to your funding account.";
-
-            await ServiceManager.Notification.SendNotificationToAccountAsync(fundingAccountId, "FD", notifMsg);
+            await ServiceManager.Notification.SendNotificationToCustomerAsync(customerId, "FD", notifMsg);
 
             return new FDResult(true, msg);
         }
@@ -307,6 +355,79 @@ public class FDService
         await updateCmd.ExecuteNonQueryAsync();
 
         return new FDResult(true, $"Auto-Renewal has been successfully {(!currentAuto ? "Enabled" : "Disabled")}.");
+    }
+
+    public async Task<FDResult> RenewFDAsync(int fdId)
+    {
+        using var conn = _db.CreateConnection() as SqlConnection;
+        await conn!.OpenAsync();
+
+        var getCmd = new SqlCommand("SELECT CustomerId, FundingAccountId, PrincipalAmount, InterestRate, TenureMonths, MaturityAmount, Status FROM FixedDeposits WHERE FDId = @FDId", conn);
+        getCmd.Parameters.AddWithValue("@FDId", fdId);
+
+        int customerId = 0;
+        int fundingAccountId = 0;
+        decimal principal = 0;
+        decimal rate = 0;
+        int tenure = 0;
+        decimal maturityAmount = 0;
+        string? status = null;
+
+        using (var reader = await getCmd.ExecuteReaderAsync())
+        {
+            if (await reader.ReadAsync())
+            {
+                customerId = reader.GetInt32(0);
+                fundingAccountId = reader.GetInt32(1);
+                principal = reader.GetDecimal(2);
+                rate = reader.GetDecimal(3);
+                tenure = reader.GetInt32(4);
+                maturityAmount = reader.GetDecimal(5);
+                status = reader.GetString(6);
+            }
+        }
+
+        if (status == null) return new FDResult(false, "Fixed Deposit not found.");
+        if (status == "Closed") return new FDResult(false, "Cannot renew an already closed Fixed Deposit.");
+
+        var newPrincipal = maturityAmount > 0 ? maturityAmount : principal;
+        var totalInterest = newPrincipal * rate * (tenure / 12.0m) / 100.0m;
+        var newMaturityAmount = Math.Round(newPrincipal + totalInterest, 2);
+        var newMaturityDate = DateTime.UtcNow.AddMonths(tenure).Date;
+
+        var transaction = conn.BeginTransaction();
+        try
+        {
+            var renewCmd = new SqlCommand(
+                "UPDATE FixedDeposits SET PrincipalAmount = @NewPrincipal, MaturityAmount = @NewMaturityAmount, " +
+                "MaturityDate = @NewMaturityDate, Status = 'Active', CreatedAt = SYSUTCDATETIME(), ClosedDate = NULL WHERE FDId = @FDId", conn, transaction);
+            renewCmd.Parameters.AddWithValue("@NewPrincipal", newPrincipal);
+            renewCmd.Parameters.AddWithValue("@NewMaturityAmount", newMaturityAmount);
+            renewCmd.Parameters.AddWithValue("@NewMaturityDate", newMaturityDate);
+            renewCmd.Parameters.AddWithValue("@FDId", fdId);
+            await renewCmd.ExecuteNonQueryAsync();
+
+            var transNo = "TXN-FD-RNW-" + Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
+            var logTrans = new SqlCommand(
+                "INSERT INTO Transactions (TransactionNumber, FromAccountId, ToAccountId, TransactionType, Amount, Status, Remarks, CreatedAt) " +
+                "VALUES (@TransNo, @AccountId, NULL, 'Withdraw', @Amount, 'Success', 'Fixed Deposit Reinvestment Rollover', SYSUTCDATETIME())", conn, transaction);
+            logTrans.Parameters.AddWithValue("@TransNo", transNo);
+            logTrans.Parameters.AddWithValue("@AccountId", fundingAccountId);
+            logTrans.Parameters.AddWithValue("@Amount", newPrincipal);
+            await logTrans.ExecuteNonQueryAsync();
+
+            await transaction.CommitAsync();
+
+            string notifMsg = $"Your Fixed Deposit (FD-{fdId}) has been successfully renewed. New principal: \u20B9{newPrincipal:N2}. Maturity Date: {newMaturityDate:yyyy-MM-dd}. Maturity Payout: \u20B9{newMaturityAmount:N2}.";
+            await ServiceManager.Notification.SendNotificationToCustomerAsync(customerId, "FD", notifMsg);
+
+            return new FDResult(true, $"Fixed Deposit renewed successfully. New principal: \u20B9{newPrincipal:N2}. Maturity Date: {newMaturityDate:yyyy-MM-dd}.");
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return new FDResult(false, "FD renewal failed: " + ex.Message);
+        }
     }
 
     public async Task ProcessAllMaturedFDsAsync()

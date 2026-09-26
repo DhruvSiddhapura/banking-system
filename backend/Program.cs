@@ -589,6 +589,14 @@ app.MapPost("/api/fds/{id}/close", async (int id) =>
     (await ControllerManager.FD.Close(id)).ToResult())
    .RequireAuthorization();
 
+app.MapPost("/api/fds/{id}/settle", async (int id) => 
+    (await ControllerManager.FD.Settle(id)).ToResult())
+   .RequireAuthorization();
+
+app.MapPost("/api/fds/{id}/renew", async (int id) => 
+    (await ControllerManager.FD.Renew(id)).ToResult())
+   .RequireAuthorization();
+
 app.MapGet("/api/fds/customer/{customerId}", async (int customerId) => 
     (await ControllerManager.FD.ListForCustomer(customerId)).ToResult())
    .RequireAuthorization();

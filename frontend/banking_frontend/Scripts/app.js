@@ -308,21 +308,26 @@ function startSessionTimer() {
 }
 
 // --- CUSTOM DROPDOWN SELECTOR INIT LOGIC ---
-function initCustomDropdown(clientId) {
-    var wrapper = document.getElementById(clientId + "_wrapper");
+function initCustomDropdown(clientIdOrElement) {
+    var wrapper = typeof clientIdOrElement === 'string'
+        ? (document.getElementById(clientIdOrElement + "_wrapper") || document.getElementById(clientIdOrElement))
+        : clientIdOrElement;
+
     if (!wrapper) return;
-    
+
     var select = wrapper.querySelector("select");
-    var trigger = document.getElementById(clientId + "_trigger");
-    var optionsList = document.getElementById(clientId + "_options");
+    var trigger = wrapper.querySelector(".custom-select-trigger");
+    var optionsList = wrapper.querySelector(".custom-select-options-list");
+    if (!trigger || !optionsList) return;
+
     var textSpan = trigger.querySelector(".custom-select-text");
-    
-    if (!select || !trigger || !optionsList) return;
-    
-    // Clear old options
+
+    if (!select) return;
+
+    // Clear and populate custom options from hidden select tag
     optionsList.innerHTML = "";
-    
-    // Populate custom options from hidden select tag
+    var selectedOptionText = null;
+
     Array.from(select.options).forEach(function (option) {
         var optDiv = document.createElement("div");
         optDiv.className = "custom-select-option-item";
@@ -330,54 +335,249 @@ function initCustomDropdown(clientId) {
         optDiv.setAttribute("data-value", option.value);
         if (option.selected) {
             optDiv.classList.add("selected");
-            textSpan.textContent = option.text;
+            selectedOptionText = option.text;
         }
-        
-        optDiv.addEventListener("click", function () {
+
+        optDiv.addEventListener("click", function (e) {
+            e.stopPropagation();
             select.value = option.value;
-            textSpan.textContent = option.text;
-            
+            if (textSpan) textSpan.textContent = option.text;
+
             // Toggle selected class
             optionsList.querySelectorAll(".custom-select-option-item").forEach(function (item) {
                 item.classList.remove("selected");
             });
             optDiv.classList.add("selected");
-            
+
             // Close dropdown
             wrapper.classList.remove("open");
-            
-            // Trigger change event and postback if needed
+
+            // Trigger change event
             var event = new Event('change', { bubbles: true });
             select.dispatchEvent(event);
-            
+
             if (select.getAttribute("onchange") || select.onchange) {
                 if (typeof __doPostBack === 'function') {
                     __doPostBack(select.name, '');
-                } else {
+                } else if (typeof select.onchange === 'function') {
                     select.onchange();
                 }
             }
         });
-        
+
         optionsList.appendChild(optDiv);
     });
-    
-    // Toggle dropdown open/close on trigger click
-    trigger.addEventListener("click", function (e) {
-        e.stopPropagation();
-        
-        // Close all other custom dropdowns
-        document.querySelectorAll(".custom-select-wrapper").forEach(function (w) {
-            if (w !== wrapper) w.classList.remove("open");
-        });
-        
-        wrapper.classList.toggle("open");
-    });
-    
-    // Close dropdown on click outside
-    document.addEventListener("click", function (e) {
-        if (!wrapper.contains(e.target)) {
-            wrapper.classList.remove("open");
+
+    if (textSpan) {
+        if (selectedOptionText) {
+            textSpan.textContent = selectedOptionText;
+        } else if (select.options.length > 0 && select.selectedIndex >= 0) {
+            textSpan.textContent = select.options[select.selectedIndex].text;
+        } else if (select.options.length > 0) {
+            textSpan.textContent = select.options[0].text;
+        } else {
+            textSpan.textContent = "Select option...";
         }
+    }
+
+    if (!trigger._customDropdownBound) {
+        trigger._customDropdownBound = true;
+        trigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+
+            if (select.options.length !== optionsList.children.length) {
+                initCustomDropdown(wrapper);
+            }
+
+            var wasOpen = wrapper.classList.contains("open");
+
+            // Close all other open custom dropdowns
+            document.querySelectorAll(".custom-select-wrapper.open").forEach(function (w) {
+                if (w !== wrapper) w.classList.remove("open");
+            });
+
+            if (!wasOpen) {
+                wrapper.classList.add("open");
+            } else {
+                wrapper.classList.remove("open");
+            }
+        });
+    }
+}
+
+function initAllCustomDropdowns() {
+    var wrappers = document.querySelectorAll(".custom-select-wrapper");
+    wrappers.forEach(function (wrapper) {
+        initCustomDropdown(wrapper);
     });
 }
+
+// Global delegated click handler for robust opening & outside-click closing
+document.addEventListener("click", function (e) {
+    var trigger = e.target.closest(".custom-select-trigger");
+    if (trigger) {
+        var wrapper = trigger.closest(".custom-select-wrapper");
+        if (wrapper) {
+            e.stopPropagation();
+            var optionsList = wrapper.querySelector(".custom-select-options-list");
+            var select = wrapper.querySelector("select");
+            if (!trigger._customDropdownBound || (select && select.options.length > 0 && (!optionsList || optionsList.children.length === 0))) {
+                initCustomDropdown(wrapper);
+            }
+            var wasOpen = wrapper.classList.contains("open");
+            document.querySelectorAll(".custom-select-wrapper.open").forEach(function (w) {
+                if (w !== wrapper) w.classList.remove("open");
+            });
+            if (!wasOpen) {
+                wrapper.classList.add("open");
+            } else {
+                wrapper.classList.remove("open");
+            }
+            return;
+        }
+    }
+
+    if (!e.target.closest(".custom-select-wrapper")) {
+        document.querySelectorAll(".custom-select-wrapper.open").forEach(function (w) {
+            w.classList.remove("open");
+        });
+    }
+});
+
+// Auto-run on DOM ready
+document.addEventListener("DOMContentLoaded", function () {
+    initAllCustomDropdowns();
+});
+
+// Auto-run on ASP.NET AJAX partial postbacks (UpdatePanels)
+function bindDropdownPageRequestManager() {
+    if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        if (!prm._dropdownInitialized) {
+            prm._dropdownInitialized = true;
+            prm.add_pageLoaded(function () {
+                initAllCustomDropdowns();
+            });
+            prm.add_endRequest(function () {
+                initAllCustomDropdowns();
+            });
+        }
+    }
+}
+
+if (document.readyState === "complete" || document.readyState === "interactive") {
+    bindDropdownPageRequestManager();
+} else {
+    document.addEventListener("DOMContentLoaded", bindDropdownPageRequestManager);
+}
+
+// --- GLOBAL HOLD-TO-REVEAL HANDLERS ---
+function findRevealButton(el) {
+    while (el && el !== document) {
+        if (el.classList && el.classList.contains('btn-reveal-hold')) {
+            return el;
+        }
+        el = el.parentElement;
+    }
+    return null;
+}
+
+function getRevealTarget(btn) {
+    if (!btn) return null;
+    var targetId = btn.getAttribute('data-target');
+    if (targetId) {
+        var el = document.getElementById(targetId);
+        if (el) return el;
+    }
+    var parent = btn.parentElement;
+    if (parent) {
+        var sibling = parent.querySelector('.maskable-number');
+        if (sibling) return sibling;
+    }
+    return null;
+}
+
+function revealMaskedText(btn) {
+    var target = getRevealTarget(btn);
+    var unmasked = btn.getAttribute('data-unmasked');
+    if (target && unmasked) {
+        target.innerText = unmasked;
+    }
+}
+
+function restoreMaskedText(btn) {
+    var target = getRevealTarget(btn);
+    var masked = btn.getAttribute('data-masked');
+    if (target && masked) {
+        target.innerText = masked;
+    }
+}
+
+function maskAllRevealButtons() {
+    var btns = document.querySelectorAll('.btn-reveal-hold');
+    btns.forEach(function (b) { restoreMaskedText(b); });
+}
+
+window.addEventListener('mouseup', maskAllRevealButtons);
+window.addEventListener('touchend', maskAllRevealButtons);
+window.addEventListener('touchcancel', maskAllRevealButtons);
+
+document.addEventListener('mousedown', function (e) {
+    var btn = findRevealButton(e.target);
+    if (btn) {
+        e.preventDefault();
+        revealMaskedText(btn);
+    }
+});
+
+document.addEventListener('mouseup', function (e) {
+    var btn = findRevealButton(e.target);
+    if (btn) {
+        restoreMaskedText(btn);
+    }
+});
+
+document.addEventListener('mouseleave', function (e) {
+    var btn = findRevealButton(e.target);
+    if (btn) {
+        restoreMaskedText(btn);
+    } else {
+        maskAllRevealButtons();
+    }
+}, true);
+
+document.addEventListener('touchstart', function (e) {
+    var btn = findRevealButton(e.target);
+    if (btn) {
+        e.preventDefault();
+        revealMaskedText(btn);
+    }
+}, { passive: false });
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+        var btn = findRevealButton(e.target);
+        if (btn) {
+            e.preventDefault();
+            revealMaskedText(btn);
+        }
+    }
+});
+
+document.addEventListener('keyup', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+        var btn = findRevealButton(e.target);
+        if (btn) {
+            restoreMaskedText(btn);
+        }
+    }
+});
+
+document.addEventListener('contextmenu', function (e) {
+    var btn = findRevealButton(e.target);
+    if (btn) {
+        e.preventDefault();
+        restoreMaskedText(btn);
+    }
+});
+

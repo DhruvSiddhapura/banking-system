@@ -12,9 +12,7 @@
             <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage trusted recipients for secure fund transfers.</p>
         </div>
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="btn-auth-submit no-loader" data-no-loader="true" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); border: none; cursor: pointer;" onclick="openAddRecipientModal();">
-                + Add Recipient
-            </button>
+            <asp:Button ID="btnOpenAddModal" runat="server" Text="+ Add Recipient" CssClass="btn-auth-submit no-loader" data-no-loader="true" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); border: none; cursor: pointer;" OnClick="btnOpenAddModal_Click" CausesValidation="false" />
             <div class="counter-badges-row">
                 <div class="counter-pill" style="border-color: rgba(37,99,235,0.2);"><i class="fa-solid fa-users" style="color: var(--accent-primary); margin-right: 6px;"></i><asp:Literal ID="litTotalCountHeader" runat="server">0 Beneficiaries</asp:Literal></div>
                 <div class="counter-pill" style="border-color: rgba(16,185,129,0.2);"><i class="fa-solid fa-circle-check" style="color: var(--accent-success); margin-right: 6px;"></i><asp:Literal ID="litActiveCountHeader" runat="server">0 Active</asp:Literal></div>
@@ -189,14 +187,14 @@
     </asp:PlaceHolder>
 
     <!-- Add Beneficiary Modal Dialogue Box -->
-    <asp:Panel ID="pnlAddBeneficiaryModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; max-height: 90vh; overflow-y: auto;">
-            <asp:UpdatePanel ID="updAddBeneficiaryModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
+    <asp:UpdatePanel ID="updAddBeneficiaryModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlAddBeneficiaryModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); position: relative; max-height: 90vh; overflow-y: auto;">
                     <!-- Close Button -->
-                    <button type="button" class="no-loader" data-no-loader="true" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeAddRecipientModal();">
+                    <asp:LinkButton ID="btnCloseAddModal" runat="server" OnClick="btnCloseAddModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-user-plus" style="color: var(--accent-primary);"></i>
@@ -305,10 +303,10 @@
                             <strong style="color: var(--accent-success);"><asp:Literal ID="litPreviewStatus" runat="server"></asp:Literal></strong>
                         </div>
                     </asp:Panel>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <!-- 7. Beneficiary Information Guidelines -->
     <div style="margin-top: 2rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; border-radius: 12px; font-size: 0.92rem; color: var(--text-secondary);">
@@ -323,186 +321,7 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
-    <style>
-        .btn-reveal-hold {
-            background: transparent;
-            border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
-            color: var(--text-muted, #94a3b8);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            user-select: none;
-            -webkit-user-select: none;
-            outline: none;
-            transition: all 0.2s ease;
-        }
-        .btn-reveal-hold:hover {
-            color: var(--text-main, #f8fafc);
-            border-color: var(--border-hover, rgba(255, 255, 255, 0.3));
-        }
-    </style>
     <script type="text/javascript">
-        function openAddRecipientModal() {
-            if (typeof Page_BlockSubmit !== 'undefined') {
-                Page_BlockSubmit = false;
-            }
-            var modal = document.getElementById('pnlAddBeneficiaryModal');
-            if (modal) {
-                modal.style.display = 'flex';
-            }
-            if (typeof hideGlobalLoader === 'function') {
-                hideGlobalLoader();
-            }
-            return false;
-        }
-
-        function closeAddRecipientModal() {
-            var modal = document.getElementById('pnlAddBeneficiaryModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            return false;
-        }
-
-        // Helper to bind card container clicks to select button triggers
-        function selectCard(beneficiaryId) {
-            var btn = document.getElementById("btnDetails_" + beneficiaryId);
-            if (btn) btn.click();
-        }
-
-        // Hold to reveal masking logic
-        function setupHoldToReveal() {
-            function findRevealButton(el) {
-                while (el && el !== document) {
-                    if (el.classList && el.classList.contains('btn-reveal-hold')) {
-                        return el;
-                    }
-                    el = el.parentElement;
-                }
-                return null;
-            }
-
-            function getTarget(btn) {
-                if (!btn) return null;
-                var targetId = btn.getAttribute('data-target');
-                if (targetId) {
-                    var el = document.getElementById(targetId);
-                    if (el) return el;
-                }
-                var parent = btn.parentElement;
-                if (parent) {
-                    var sibling = parent.querySelector('.maskable-number');
-                    if (sibling) return sibling;
-                }
-                return null;
-            }
-
-            function reveal(btn) {
-                var target = getTarget(btn);
-                var unmasked = btn.getAttribute('data-unmasked');
-                if (target && unmasked) {
-                    target.innerText = unmasked;
-                }
-            }
-
-            function mask(btn) {
-                var target = getTarget(btn);
-                var masked = btn.getAttribute('data-masked');
-                if (target && masked) {
-                    target.innerText = masked;
-                }
-            }
-
-            function maskAll() {
-                var btns = document.querySelectorAll('.btn-reveal-hold');
-                btns.forEach(function(b) { mask(b); });
-            }
-
-            window.addEventListener('mouseup', maskAll);
-            window.addEventListener('touchend', maskAll);
-            window.addEventListener('touchcancel', maskAll);
-
-            document.addEventListener('mousedown', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    e.preventDefault();
-                    reveal(btn);
-                }
-            });
-
-            document.addEventListener('mouseup', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    mask(btn);
-                }
-            });
-
-            document.addEventListener('mouseleave', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    mask(btn);
-                } else {
-                    maskAll();
-                }
-            }, true);
-
-            document.addEventListener('touchstart', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    e.preventDefault();
-                    reveal(btn);
-                }
-            }, { passive: false });
-
-            document.addEventListener('keydown', function(e) {
-                if (e.key === ' ' || e.key === 'Enter') {
-                    var btn = findRevealButton(e.target);
-                    if (btn) {
-                        e.preventDefault();
-                        reveal(btn);
-                    }
-                }
-            });
-
-            document.addEventListener('keyup', function(e) {
-                if (e.key === ' ' || e.key === 'Enter') {
-                    var btn = findRevealButton(e.target);
-                    if (btn) {
-                        mask(btn);
-                    }
-                }
-            });
-
-            document.addEventListener('contextmenu', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    e.preventDefault();
-                    mask(btn);
-                }
-            });
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', setupHoldToReveal);
-        } else {
-            setupHoldToReveal();
-        }
-
-        if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function() {
-                var btns = document.querySelectorAll('.btn-reveal-hold');
-                btns.forEach(function(b) {
-                    var masked = b.getAttribute('data-masked');
-                    var targetId = b.getAttribute('data-target');
-                    var el = targetId ? document.getElementById(targetId) : (b.parentElement ? b.parentElement.querySelector('.maskable-number') : null);
-                    if (el && masked) el.innerText = masked;
-                });
-            });
-        }
+        // All Beneficiary modal operations, verifications, and hold-to-reveal events are managed server-side in C# (Beneficiaries.aspx.cs) and global app.js.
     </script>
 </asp:Content>

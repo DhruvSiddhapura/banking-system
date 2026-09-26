@@ -493,5 +493,65 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCreateFD;
+
+        /// <summary>
+        /// updCloseFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.UpdatePanel updCloseFDModal;
+
+        /// <summary>
+        /// pnlCloseFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlCloseFDModal;
+
+        /// <summary>
+        /// btnCloseCloseFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseCloseFDModal;
+
+        /// <summary>
+        /// litCloseModalHeading control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litCloseModalHeading;
+
+        /// <summary>
+        /// litCloseModalFDId control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litCloseModalFDId;
+
+        /// <summary>
+        /// litCloseModalPrincipal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litCloseModalPrincipal;
+
+        /// <summary>
+        /// litCloseModalPayout control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Literal litCloseModalPayout;
+
+        /// <summary>
+        /// ddlCloseDestinationAccount control.
+        /// </summary>
+        protected global::banking_frontend.Controls.DropDown ddlCloseDestinationAccount;
+
+        /// <summary>
+        /// cvCloseDestinationAccount control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.CustomValidator cvCloseDestinationAccount;
+
+        /// <summary>
+        /// cvCloseFDGeneralError control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.CustomValidator cvCloseFDGeneralError;
+
+        /// <summary>
+        /// btnCancelCloseFDModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelCloseFDModal;
+
+        /// <summary>
+        /// btnConfirmCloseFD control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnConfirmCloseFD;
     }
 }

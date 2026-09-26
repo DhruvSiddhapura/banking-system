@@ -618,7 +618,7 @@ namespace banking_frontend.Customer
             Page.Validate("OpenAccGroup");
             if (!Page.IsValid)
             {
-                updOpenAccountModal.Update();
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -632,7 +632,7 @@ namespace banking_frontend.Customer
             {
                 lblNewAccDepositError.Text = "Initial deposit amount is required.";
                 lblNewAccDepositError.Visible = true;
-                updOpenAccountModal.Update();
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -640,7 +640,7 @@ namespace banking_frontend.Customer
             {
                 lblNewAccDepositError.Text = "Initial deposit must be a valid positive number.";
                 lblNewAccDepositError.Visible = true;
-                updOpenAccountModal.Update();
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -649,7 +649,7 @@ namespace banking_frontend.Customer
             {
                 lblNewAccDepositError.Text = $"The minimum initial deposit to open a {type} account is \u20B9{minRequired:N2}.";
                 lblNewAccDepositError.Visible = true;
-                updOpenAccountModal.Update();
+                updAccountsWorkspace.Update();
                 return;
             }
 
@@ -667,20 +667,19 @@ namespace banking_frontend.Customer
 
             if (response.Success)
             {
+                pnlOpenAccountModal.Visible = false;
                 ShowSuccessMessage(response.Message ?? "Your request to open a new account has been successfully submitted to the admin for approval.");
                 txtNewAccDeposit.Text = "";
                 lblNewAccDepositError.Visible = false;
                 lblNewAccDepositError.Text = "";
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseOpenAccountModalScript", "closeNewAccountModal();", true);
                 LoadAccountsList();
                 updAccountsWorkspace.Update();
-                updOpenAccountModal.Update();
             }
             else
             {
                 lblNewAccDepositError.Text = response.Message ?? "Failed to submit account request.";
                 lblNewAccDepositError.Visible = true;
-                updOpenAccountModal.Update();
+                updAccountsWorkspace.Update();
             }
         }
 
@@ -1146,18 +1145,20 @@ namespace banking_frontend.Customer
 
         protected void btnShowOpenAccountModal_Click(object sender, EventArgs e)
         {
+            pnlOpenAccountModal.Visible = true;
             txtNewAccDeposit.Text = "";
             lblNewAccDepositError.Visible = false;
             lblNewAccDepositError.Text = "";
-            updOpenAccountModal.Update();
+            updAccountsWorkspace.Update();
         }
 
         protected void btnCancelOpenAccount_Click(object sender, EventArgs e)
         {
+            pnlOpenAccountModal.Visible = false;
             txtNewAccDeposit.Text = "";
             lblNewAccDepositError.Visible = false;
             lblNewAccDepositError.Text = "";
-            updOpenAccountModal.Update();
+            updAccountsWorkspace.Update();
         }
 
 

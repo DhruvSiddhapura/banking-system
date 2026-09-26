@@ -86,14 +86,25 @@ namespace banking_frontend.Customer
                     bool isSel = (f.FDId.ToString() == selectedFDIdStr);
 
                     // Estimate Current Value based on elapsed time: Principal + Interest accrued today
-                    double totalDays = (f.MaturityDate - f.CreatedAt).TotalDays;
-                    double elapsedDays = Math.Min(totalDays, (DateTime.UtcNow - f.CreatedAt).TotalDays);
-                    if (elapsedDays < 0) elapsedDays = 0;
-
+                    // Same-day rule: If closed on the same day it was opened, value remains strictly the principal amount.
+                    // Maturity interest starts accruing only from the next day (elapsedDays > 0).
+                    double totalDays = (f.MaturityDate.Date - f.CreatedAt.Date).TotalDays;
+                    double elapsedDays = (DateTime.UtcNow.Date - f.CreatedAt.Date).TotalDays;
                     decimal totalInterest = f.MaturityAmount - f.PrincipalAmount;
-                    decimal interestAccrued = totalDays > 0
-                        ? Math.Round(totalInterest * (decimal)(elapsedDays / totalDays), 2)
-                        : 0m;
+                    decimal interestAccrued = 0m;
+
+                    if (elapsedDays <= 0)
+                    {
+                        interestAccrued = 0m;
+                    }
+                    else if (DateTime.UtcNow.Date >= f.MaturityDate.Date || elapsedDays >= totalDays)
+                    {
+                        interestAccrued = totalInterest;
+                    }
+                    else if (totalDays > 0)
+                    {
+                        interestAccrued = Math.Round(totalInterest * (decimal)(elapsedDays / totalDays), 2);
+                    }
 
                     decimal currentValue = f.PrincipalAmount + interestAccrued;
 
@@ -600,29 +611,7 @@ namespace banking_frontend.Customer
 
         protected void btnLiquidateFD_Click(object sender, EventArgs e)
         {
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-
-            string selectedFDIdStr = Session["SelectedFDId"]?.ToString();
-            if (string.IsNullOrEmpty(selectedFDIdStr)) return;
-
-            int fdId = Convert.ToInt32(selectedFDIdStr);
-            string token = Session["Token"].ToString();
-
-            var response = ApiClient.PostAsync<object, object>($"fds/{fdId}/close", null, token).GetAwaiter().GetResult();
-
-            if (response.Success)
-            {
-                ShowSuccessMessage("Fixed Deposit liquidated. Principal & earned interest credited back to savings account.");
-                LoadFundingAccounts();
-                LoadFDsList();
-                updFDWorkspace.Update();
-            }
-            else
-            {
-                ShowErrorMessage(response.Message ?? "Failed to close Fixed Deposit early.");
-                updFDWorkspace.Update();
-            }
+            OpenCloseFDModal(isSettlement: false);
         }
 
         protected void btnRenewMatured_Click(object sender, EventArgs e)
@@ -640,7 +629,7 @@ namespace banking_frontend.Customer
 
             if (response.Success)
             {
-                ShowSuccessMessage("Fixed Deposit matured principal and interest successfully reinvested!");
+                ShowSuccessMessage(response.Message ?? "Fixed Deposit matured principal and interest successfully reinvested!");
                 LoadFundingAccounts();
                 LoadFDsList();
                 updFDWorkspace.Update();
@@ -654,8 +643,99 @@ namespace banking_frontend.Customer
 
         protected void btnSettleMatured_Click(object sender, EventArgs e)
         {
+            OpenCloseFDModal(isSettlement: true);
+        }
+
+        private void OpenCloseFDModal(bool isSettlement)
+        {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+            cvCloseDestinationAccount.IsValid = true;
+            cvCloseDestinationAccount.ErrorMessage = "";
+            cvCloseFDGeneralError.IsValid = true;
+            cvCloseFDGeneralError.ErrorMessage = "";
+
+            string selectedFDIdStr = Session["SelectedFDId"]?.ToString();
+            if (string.IsNullOrEmpty(selectedFDIdStr)) return;
+
+            int fdId = Convert.ToInt32(selectedFDIdStr);
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+
+            var fdResp = ApiClient.GetAsync<FDDto>($"fds/{fdId}", token).GetAwaiter().GetResult();
+            if (!fdResp.Success || fdResp.Data == null)
+            {
+                ShowErrorMessage("Unable to fetch fixed deposit details for closure.");
+                updFDWorkspace.Update();
+                return;
+            }
+
+            var fd = fdResp.Data;
+
+            // Calculate current maturity payout value based on same-day rule
+            double totalDays = (fd.MaturityDate.Date - fd.CreatedAt.Date).TotalDays;
+            double elapsedDays = (DateTime.UtcNow.Date - fd.CreatedAt.Date).TotalDays;
+            decimal totalInterest = fd.MaturityAmount - fd.PrincipalAmount;
+            decimal payoutAmount = fd.PrincipalAmount;
+
+            if (elapsedDays <= 0)
+            {
+                // Same day rule: stays strictly principal
+                payoutAmount = fd.PrincipalAmount;
+            }
+            else if (DateTime.UtcNow.Date >= fd.MaturityDate.Date || elapsedDays >= totalDays)
+            {
+                payoutAmount = fd.MaturityAmount;
+            }
+            else if (totalDays > 0)
+            {
+                decimal accrued = Math.Round(totalInterest * (decimal)(elapsedDays / totalDays), 2);
+                payoutAmount = fd.PrincipalAmount + accrued;
+            }
+
+            litCloseModalHeading.Text = (isSettlement || fd.Status == "Matured") ? "Settle Fixed Deposit Payout" : "Liquidate Fixed Deposit";
+            litCloseModalFDId.Text = $"FD-{fd.FDId:D6}";
+            litCloseModalPrincipal.Text = $"\u20B9{fd.PrincipalAmount:N2}";
+            litCloseModalPayout.Text = $"\u20B9{payoutAmount:N2}";
+
+            // Populate destination accounts dropdown
+            ddlCloseDestinationAccount.Items.Clear();
+            ddlCloseDestinationAccount.Items.Add(new ListItem("-- Select Destination Credit Account --", ""));
+
+            var accResp = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            if (accResp.Success && accResp.Data != null)
+            {
+                foreach (var acc in accResp.Data)
+                {
+                    if (acc.Status == "Active" && acc.AccountType != "Fixed Deposit")
+                    {
+                        string text = $"{acc.AccountType} Account ({acc.AccountNumber}) - Balance: \u20B9{acc.Balance:N2}";
+                        var item = new ListItem(text, acc.AccountId.ToString());
+                        if (acc.AccountId == fd.FundingAccountId)
+                        {
+                            item.Selected = true;
+                        }
+                        ddlCloseDestinationAccount.Items.Add(item);
+                    }
+                }
+            }
+
+            pnlCloseFDModal.Visible = true;
+            updCloseFDModal.Update();
+        }
+
+        protected void btnCancelCloseFDModal_Click(object sender, EventArgs e)
+        {
+            pnlCloseFDModal.Visible = false;
+            updCloseFDModal.Update();
+        }
+
+        protected void btnConfirmCloseFD_Click(object sender, EventArgs e)
+        {
+            cvCloseDestinationAccount.IsValid = true;
+            cvCloseDestinationAccount.ErrorMessage = "";
+            cvCloseFDGeneralError.IsValid = true;
+            cvCloseFDGeneralError.ErrorMessage = "";
 
             string selectedFDIdStr = Session["SelectedFDId"]?.ToString();
             if (string.IsNullOrEmpty(selectedFDIdStr)) return;
@@ -663,19 +743,36 @@ namespace banking_frontend.Customer
             int fdId = Convert.ToInt32(selectedFDIdStr);
             string token = Session["Token"].ToString();
 
-            var response = ApiClient.PostAsync<object, object>($"fds/{fdId}/settle", null, token).GetAwaiter().GetResult();
+            string destVal = ddlCloseDestinationAccount.SelectedValue;
+            if (string.IsNullOrEmpty(destVal) || !int.TryParse(destVal, out int destinationAccountId) || destinationAccountId <= 0)
+            {
+                cvCloseDestinationAccount.ErrorMessage = "Please select a valid destination account to receive the payout.";
+                cvCloseDestinationAccount.IsValid = false;
+                updCloseFDModal.Update();
+                return;
+            }
+
+            var payload = new
+            {
+                destinationAccountId = destinationAccountId
+            };
+
+            var response = ApiClient.PostAsync<object, object>($"fds/{fdId}/close", payload, token).GetAwaiter().GetResult();
 
             if (response.Success)
             {
-                ShowSuccessMessage("Fixed Deposit payout settled and credited to savings account.");
+                ShowSuccessMessage(response.Message ?? "Fixed Deposit closed and current maturity value successfully credited to your selected account.");
+                pnlCloseFDModal.Visible = false;
                 LoadFundingAccounts();
                 LoadFDsList();
                 updFDWorkspace.Update();
+                updCloseFDModal.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to settle matured Fixed Deposit.");
-                updFDWorkspace.Update();
+                cvCloseFDGeneralError.ErrorMessage = response.Message ?? "Failed to close Fixed Deposit.";
+                cvCloseFDGeneralError.IsValid = false;
+                updCloseFDModal.Update();
             }
         }
 

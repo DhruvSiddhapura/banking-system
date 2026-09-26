@@ -187,29 +187,6 @@ namespace banking_frontend.Customer
             }
         }
 
-        protected void btnOpenAddModal_Click(object sender, EventArgs e)
-        {
-            ClearModalErrors();
-            pnlAddBeneficiaryModal.Visible = true;
-
-            // Clear inputs for clean new entry
-            txtAddAccountNumber.Text = "";
-            txtAddConfirmAccountNumber.Text = "";
-            txtAddNickname.Text = "";
-            txtAddFullName.Text = "";
-            txtAddIFSC.Text = "";
-            pnlBranchDetailsDisplay.Visible = false;
-            pnlVerifyPreview.Visible = false;
-            btnConfirmAdd.Visible = false;
-            btnVerifyAccount.Visible = true;
-            ViewState["VerifiedAccountNumber"] = null;
-        }
-
-        protected void btnCancelAddModal_Click(object sender, EventArgs e)
-        {
-            ClearModalErrors();
-            pnlAddBeneficiaryModal.Visible = false;
-        }
 
         private void ClearModalErrors()
         {
@@ -249,6 +226,32 @@ namespace banking_frontend.Customer
                 lblIfscError.Text = "Invalid IFSC Code. No matching branch found.";
                 lblIfscError.Visible = true;
             }
+        }
+
+        protected void btnOpenAddModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            ClearModalErrors();
+            txtAddAccountNumber.Text = "";
+            txtAddConfirmAccountNumber.Text = "";
+            txtAddNickname.Text = "";
+            txtAddFullName.Text = "";
+            txtAddIFSC.Text = "";
+            pnlBranchDetailsDisplay.Visible = false;
+            pnlVerifyPreview.Visible = false;
+            btnConfirmAdd.Visible = false;
+            btnVerifyAccount.Visible = true;
+            ViewState["VerifiedAccountNumber"] = null;
+
+            pnlAddBeneficiaryModal.Visible = true;
+            updAddBeneficiaryModal.Update();
+        }
+
+        protected void btnCloseAddModal_Click(object sender, EventArgs e)
+        {
+            pnlAddBeneficiaryModal.Visible = false;
+            updAddBeneficiaryModal.Update();
         }
 
         protected void btnVerifyAccount_Click(object sender, EventArgs e)
@@ -521,7 +524,8 @@ namespace banking_frontend.Customer
                 btnConfirmAdd.Visible = false;
                 btnVerifyAccount.Visible = true;
                 ViewState["VerifiedAccountNumber"] = null;
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseAddModal", "closeAddRecipientModal();", true);
+                pnlAddBeneficiaryModal.Visible = false;
+                updAddBeneficiaryModal.Update();
                 LoadBeneficiariesList();
             }
             else
