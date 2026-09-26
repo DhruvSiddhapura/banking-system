@@ -312,6 +312,9 @@ public class AccountService
             }
         }
 
+        string auditAction = (status == "Frozen") ? "FreezeAccount" : (status == "Closed" ? "CloseAccount" : "UpdateAccountStatus");
+        _ = ServiceManager.Audit.LogAuditAsync(customerId > 0 ? customerId : null, "Account", auditAction, "Account", accountId.ToString(), "Success", $"Account status updated to {status}");
+
         return new AccountResult(true, $"Account status successfully updated to '{status}'.");
     }
 

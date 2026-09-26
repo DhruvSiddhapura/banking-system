@@ -109,8 +109,8 @@ namespace banking_frontend.Layouts
                     {
                         long exp = Convert.ToInt64(dict["exp"]);
                         DateTime expTime = DateTimeOffset.FromUnixTimeSeconds(exp).UtcDateTime;
-                        // Expired if expiring within the next 2 minutes
-                        return expTime < DateTime.UtcNow.AddMinutes(2);
+                        // Expired if token has actually passed its expiry time
+                        return expTime < DateTime.UtcNow;
                     }
                 }
             }

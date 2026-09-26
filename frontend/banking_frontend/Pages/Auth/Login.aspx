@@ -48,12 +48,11 @@
             EnableClientScript="false"></asp:RequiredFieldValidator>
     </div>
 
-    <div class="auth-options">
-        <label class="checkbox-custom">
-            <asp:CheckBox ID="chkRememberMe" runat="server" /> Remember me
-        </label>
+
+    <div class="auth-forgot-link">
         <a href="ForgotPassword.aspx">Forgot password?</a>
     </div>
+
 
     <asp:Button ID="btnLogin" runat="server" Text="Sign In Securely" CssClass="btn-auth-submit" OnClick="btnLogin_Click" formnovalidate="formnovalidate" />
 
