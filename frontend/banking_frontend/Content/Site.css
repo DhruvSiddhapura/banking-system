@@ -783,15 +783,26 @@ select.form-control-custom {
 }
 
 /* --- RESPONSIVE ADJUSTMENTS --- */
+.mobile-menu-btn {
+    display: none;
+}
+
 @media screen and (max-width: 1024px) {
+    .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
     .sidebar {
         transform: translateX(-100%);
+        z-index: 999;
     }
     .content-wrapper {
         margin-left: 0;
     }
     .sidebar.open {
         transform: translateX(0);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
     }
 }
 

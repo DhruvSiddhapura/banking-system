@@ -155,10 +155,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var sidebar = document.querySelector('.sidebar');
     var headerLeft = document.querySelector('.brand-section');
     
-    if (sidebar && headerLeft) {
-        // Can add mobile menu icon toggle dynamically if mobile sizing matches
+    if (sidebar && headerLeft && !headerLeft.querySelector('.mobile-menu-btn')) {
         var toggleBtn = document.createElement('button');
-        toggleBtn.className = 'notification-trigger mobile-menu-btn d-lg-none';
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'notification-trigger mobile-menu-btn';
         toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
         toggleBtn.style.marginRight = '10px';
         toggleBtn.style.border = 'none';
@@ -169,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
         headerLeft.insertBefore(toggleBtn, headerLeft.firstChild);
 
         toggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
             e.stopPropagation();
             sidebar.classList.toggle('open');
         });
@@ -606,4 +607,47 @@ document.addEventListener('contextmenu', function (e) {
         restoreMaskedText(btn);
     }
 });
+
+// --- GLOBAL PORTAL THEME HANDLER ---
+function setPortalTheme(theme) {
+    localStorage.setItem("theme", theme);
+    document.documentElement.setAttribute("data-theme", theme);
+
+    // Toggle active classes
+    document.querySelectorAll(".theme-select-btn").forEach(function (btn) {
+        btn.classList.remove("active");
+    });
+    if (theme === 'dark') {
+        var darkBtn = document.querySelector(".dark-theme-btn");
+        if (darkBtn) darkBtn.classList.add("active");
+    } else {
+        var lightBtn = document.querySelector(".light-theme-btn");
+        if (lightBtn) lightBtn.classList.add("active");
+    }
+}
+
+function initPortalTheme() {
+    var theme = localStorage.getItem("theme") || "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    if (theme === 'dark') {
+        var darkBtn = document.querySelector(".dark-theme-btn");
+        if (darkBtn) darkBtn.classList.add("active");
+    } else {
+        var lightBtn = document.querySelector(".light-theme-btn");
+        if (lightBtn) lightBtn.classList.add("active");
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPortalTheme);
+} else {
+    initPortalTheme();
+}
+
+if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+    Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+        initPortalTheme();
+    });
+}
+
 

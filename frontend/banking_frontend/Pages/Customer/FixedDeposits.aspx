@@ -293,7 +293,7 @@
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Investment Principal (&#x20B9;)</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-dollar-sign input-icon"></i>
-                                <asp:TextBox ID="txtFDPrincipal" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;1,000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtFDPrincipal_TextChanged" autocomplete="off"></asp:TextBox>
+                                <asp:TextBox ID="txtFDPrincipal" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;1,000 - Max &#x20B9;1,00,00,000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtFDPrincipal_TextChanged" autocomplete="off"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvFDPrincipal" runat="server" 
                                 ControlToValidate="txtFDPrincipal"
@@ -445,7 +445,7 @@
     <div style="margin-top: 2rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; border-radius: 12px; font-size: 0.92rem; color: var(--text-secondary);">
         <h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 6px; font-size: 1.35rem;"><i class="fa-solid fa-circle-question" style="color: var(--accent-primary);"></i> Fixed Deposit Regulatory Rules</h4>
         <ul style="padding-left: 1.25rem; line-height: 1.6;">
-            <li><strong>Minimum Principal investment</strong> is restricted to **&#x20B9;1,000.00** per contract.</li>
+            <li><strong>Principal Investment Limits:</strong> Minimum investment is **&#x20B9;1,000.00** and maximum contract cap is **&#x20B9;10,000,000.00 (&#x20B9;1 Crore)** per Fixed Deposit.</li>
             <li><strong>Premature Liquidation:</strong> Early terminations are allowed but forfeit the high-yield rate, adjusting payout interest down to the standard savings rate.</li>
             <li>Lock-in periods prevent any liquidation requests within **30 days** of contract provisioning.</li>
         </ul>

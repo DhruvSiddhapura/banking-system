@@ -65,6 +65,11 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.Literal litOverKYC;
 
         /// <summary>
+        /// btnOpenProfileModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenProfileModal;
+
+        /// <summary>
         /// litPersName control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Literal litPersName;
@@ -240,6 +245,11 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.Literal litAddrType;
 
         /// <summary>
+        /// btnOpenAddressModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenAddressModal;
+
+        /// <summary>
         /// litContEmail control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Literal litContEmail;
@@ -258,6 +268,11 @@ namespace banking_frontend.Auth
         /// litContRecovery control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Literal litContRecovery;
+
+        /// <summary>
+        /// btnOpenContactModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenContactModal;
 
         /// <summary>
         /// litActSince control.
@@ -285,14 +300,19 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.Literal litActRecentFailed;
 
         /// <summary>
+        /// updAddressModal control.
+        /// </summary>
+        protected global::System.Web.UI.UpdatePanel updAddressModal;
+
+        /// <summary>
         /// pnlAddressModal control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Panel pnlAddressModal;
 
         /// <summary>
-        /// updAddressModal control.
+        /// btnCloseAddressModal control.
         /// </summary>
-        protected global::System.Web.UI.UpdatePanel updAddressModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseAddressModal;
 
         /// <summary>
         /// txtAddrLine1 control.
@@ -355,9 +375,19 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.CustomValidator cvAddrError;
 
         /// <summary>
+        /// btnCancelAddressModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelAddressModal;
+
+        /// <summary>
         /// btnSaveAddress control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Button btnSaveAddress;
+
+        /// <summary>
+        /// updProfileModal control.
+        /// </summary>
+        protected global::System.Web.UI.UpdatePanel updProfileModal;
 
         /// <summary>
         /// pnlProfileModal control.
@@ -365,9 +395,9 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.Panel pnlProfileModal;
 
         /// <summary>
-        /// updProfileModal control.
+        /// btnCloseProfileModal control.
         /// </summary>
-        protected global::System.Web.UI.UpdatePanel updProfileModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseProfileModal;
 
         /// <summary>
         /// txtProfFirstName control.
@@ -425,9 +455,19 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.CustomValidator cvProfError;
 
         /// <summary>
+        /// btnCancelProfileModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelProfileModal;
+
+        /// <summary>
         /// btnSaveProfile control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Button btnSaveProfile;
+
+        /// <summary>
+        /// updContactModal control.
+        /// </summary>
+        protected global::System.Web.UI.UpdatePanel updContactModal;
 
         /// <summary>
         /// pnlContactModal control.
@@ -435,9 +475,9 @@ namespace banking_frontend.Auth
         protected global::System.Web.UI.WebControls.Panel pnlContactModal;
 
         /// <summary>
-        /// updContactModal control.
+        /// btnCloseContactModal control.
         /// </summary>
-        protected global::System.Web.UI.UpdatePanel updContactModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseContactModal;
 
         /// <summary>
         /// txtContEmailInput control.
@@ -473,6 +513,11 @@ namespace banking_frontend.Auth
         /// cvContError control.
         /// </summary>
         protected global::System.Web.UI.WebControls.CustomValidator cvContError;
+
+        /// <summary>
+        /// btnCancelContactModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancelContactModal;
 
         /// <summary>
         /// btnSaveContact control.

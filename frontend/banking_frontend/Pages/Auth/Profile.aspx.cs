@@ -174,6 +174,42 @@ namespace banking_frontend.Auth
             }
         }
 
+        protected void btnOpenAddressModal_Click(object sender, EventArgs e)
+        {
+            pnlAddressModal.Visible = true;
+            updAddressModal.Update();
+        }
+
+        protected void btnCancelAddressModal_Click(object sender, EventArgs e)
+        {
+            pnlAddressModal.Visible = false;
+            updAddressModal.Update();
+        }
+
+        protected void btnOpenProfileModal_Click(object sender, EventArgs e)
+        {
+            pnlProfileModal.Visible = true;
+            updProfileModal.Update();
+        }
+
+        protected void btnCancelProfileModal_Click(object sender, EventArgs e)
+        {
+            pnlProfileModal.Visible = false;
+            updProfileModal.Update();
+        }
+
+        protected void btnOpenContactModal_Click(object sender, EventArgs e)
+        {
+            pnlContactModal.Visible = true;
+            updContactModal.Update();
+        }
+
+        protected void btnCancelContactModal_Click(object sender, EventArgs e)
+        {
+            pnlContactModal.Visible = false;
+            updContactModal.Update();
+        }
+
         protected void btnSaveAddress_Click(object sender, EventArgs e)
         {
             Page.Validate("AddressGroup");
@@ -212,9 +248,9 @@ namespace banking_frontend.Auth
             if (response.Success)
             {
                 LoadAddressesList();
+                pnlAddressModal.Visible = false;
                 updProfileDisplay.Update();
                 updAddressModal.Update();
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseAddressModal", "closeProfileModal('pnlAddressModal');", true);
             }
             else
             {
@@ -272,9 +308,9 @@ namespace banking_frontend.Auth
             if (response.Success)
             {
                 LoadCustomerProfile();
+                pnlProfileModal.Visible = false;
                 updProfileDisplay.Update();
                 updProfileModal.Update();
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseProfileModal", "closeProfileModal('pnlProfileModal');", true);
             }
             else
             {
@@ -335,9 +371,9 @@ namespace banking_frontend.Auth
             if (response.Success)
             {
                 LoadCustomerProfile();
+                pnlContactModal.Visible = false;
                 updProfileDisplay.Update();
                 updContactModal.Update();
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseContactModal", "closeProfileModal('pnlContactModal');", true);
             }
             else
             {

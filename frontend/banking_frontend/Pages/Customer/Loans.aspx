@@ -304,7 +304,7 @@
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Required Principal Amount (&#x20B9;)</label>
                             <div class="input-group-custom">
                                 <i class="fa-solid fa-dollar-sign input-icon"></i>
-                                <asp:TextBox ID="txtApplyAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 50000" Text="10000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtApplyAmount_TextChanged" autocomplete="off"></asp:TextBox>
+                                <asp:TextBox ID="txtApplyAmount" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;10,000 - Max &#x20B9;50,00,000" Text="10000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtApplyAmount_TextChanged" autocomplete="off"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvApplyAmount" runat="server" 
                                 ControlToValidate="txtApplyAmount" 
@@ -389,6 +389,7 @@
     <div style="margin-top: 2rem; background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; border-radius: 12px; font-size: 0.92rem; color: var(--text-secondary);">
         <h4 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 6px; font-size: 1.35rem;"><i class="fa-solid fa-circle-exclamation" style="color: var(--accent-primary);"></i> Regulatory Credit Disclosures</h4>
         <ul style="padding-left: 1.25rem; line-height: 1.6;">
+            <li><strong>Principal Borrowing Limits:</strong> Minimum loan application amount is **&#x20B9;10,000.00** and maximum facility cap is **&#x20B9;5,000,000.00 (&#x20B9;50 Lakhs)**.</li>
             <li><strong>Repayment Default:</strong> Failure to service EMI schedules within 5 working days of the due date will initiate recovery proceedings on the linked funding account.</li>
             <li>All applications are logged instantly and subject to administrative credit audits prior to payout approvals.</li>
             <li>Early closures or overpayments are supported without processing fees. Set custom amounts inside the <strong>Pay EMI</strong> form to accelerate amortization.</li>

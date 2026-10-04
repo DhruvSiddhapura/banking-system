@@ -14,743 +14,116 @@ namespace banking_frontend.Customer
     public partial class Cards
     {
         protected global::System.Web.UI.WebControls.PlaceHolder phHeaderGetDebitCard;
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenDebitModal;
         protected global::System.Web.UI.WebControls.PlaceHolder phHeaderApplyCreditFacility;
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenFacilityModal;
 
-        /// <summary>
-        /// pnlLockedWarning control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlLockedWarning;
-
-        /// <summary>
-        /// pnlCardsContent control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCardsContent;
-
-        /// <summary>
-        /// pnlSuccess control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlSuccess;
-
-        /// <summary>
-        /// litSuccessMsg control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litSuccessMsg;
-
-        /// <summary>
-        /// pnlError control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlError;
-
-        /// <summary>
-        /// litErrorMsg control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litErrorMsg;
-
-        /// <summary>
-        /// pnlEmptyState control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlEmptyState;
-
-        /// <summary>
-        /// pnlCardsWorkspace control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlCardsWorkspace;
-
-        /// <summary>
-        /// rptCards control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptCards;
-
-        /// <summary>
-        /// updCardsWorkspace control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.UpdatePanel updCardsWorkspace;
 
-        /// <summary>
-        /// litSelCardNum control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSuccess;
+        protected global::System.Web.UI.WebControls.Literal litSuccessMsg;
+        protected global::System.Web.UI.WebControls.Panel pnlError;
+        protected global::System.Web.UI.WebControls.Literal litErrorMsg;
+
+        protected global::System.Web.UI.WebControls.Panel pnlEmptyState;
+        protected global::System.Web.UI.WebControls.Panel pnlCardsWorkspace;
+        protected global::System.Web.UI.WebControls.Repeater rptCards;
+
+        protected global::System.Web.UI.WebControls.LinkButton lnkToggleReveal;
+        protected global::System.Web.UI.WebControls.Literal litRevealText;
+
         protected global::System.Web.UI.WebControls.Literal litSelCardNum;
-
-        /// <summary>
-        /// litSelCVV control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelCVV;
-
-        /// <summary>
-        /// litSelPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelPin;
-
-        /// <summary>
-        /// lnkRevealDetails control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton lnkRevealDetails;
-
-        /// <summary>
-        /// litSelCardType control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelCardType;
-
-        /// <summary>
-        /// litSelLinkedAccount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelLinkedAccount;
-
-        /// <summary>
-        /// litSelCardHolder control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelCardHolder;
-
-        /// <summary>
-        /// litSelExpiry control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelExpiry;
-
-        /// <summary>
-        /// litSelStatus control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelStatus;
 
-        /// <summary>
-        /// phDebitDetailsOnly control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.PlaceHolder phDebitDetailsOnly;
-
-        /// <summary>
-        /// litSelLimit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelLimit;
 
-        /// <summary>
-        /// pnlCreditCardDetails control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCreditCardDetails;
-
-        /// <summary>
-        /// litSelCreditLimit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelCreditLimit;
-
-        /// <summary>
-        /// litSelOutstanding control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelOutstanding;
-
-        /// <summary>
-        /// litSelAvailableCredit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litSelAvailableCredit;
 
-        /// <summary>
-        /// divRevealSection control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divRevealSection;
-
-        /// <summary>
-        /// txtRevealPassword control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtRevealPassword;
-
-        /// <summary>
-        /// btnVerifyReveal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnVerifyReveal;
-
-        /// <summary>
-        /// lblRevealError control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRevealError;
-
-        /// <summary>
-        /// divRevealedDetails control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divRevealedDetails;
-
-        /// <summary>
-        /// litRevealedCardNo control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litRevealedCardNo;
-
-        /// <summary>
-        /// litRevealedCvv control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litRevealedCvv;
-
-        /// <summary>
-        /// btnToggleBlock control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnToggleBlock;
-
-        /// <summary>
-        /// btnReplaceCard control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnReplaceCard;
 
-        /// <summary>
-        /// pnlPinSuccess control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlPinSuccess;
-
-        /// <summary>
-        /// litPinSuccessMsg control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litPinSuccessMsg;
 
-        /// <summary>
-        /// txtOldPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtOldPin;
-
-        /// <summary>
-        /// rfvOldPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvOldPin;
-
-        /// <summary>
-        /// revOldPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.RegularExpressionValidator revOldPin;
-
-        /// <summary>
-        /// lblOldPinError control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblOldPinError;
 
-        /// <summary>
-        /// txtNewPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtNewPin;
-
-        /// <summary>
-        /// rfvNewPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvNewPin;
-
-        /// <summary>
-        /// revNewPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.RegularExpressionValidator revNewPin;
 
-        /// <summary>
-        /// txtConfirmPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtConfirmPin;
-
-        /// <summary>
-        /// rfvConfirmPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvConfirmPin;
-
-        /// <summary>
-        /// cvConfirmPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.CompareValidator cvConfirmPin;
 
-        /// <summary>
-        /// btnUpdatePin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnUpdatePin;
 
-        /// <summary>
-        /// pnlPayBillModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlPayBillModal;
-
-        /// <summary>
-        /// litModalOutstanding control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litModalOutstanding;
-
-        /// <summary>
-        /// hdnModalOutstanding control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hdnModalOutstanding;
-
-        /// <summary>
-        /// hdnAccountBalancesJson control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hdnAccountBalancesJson;
-
-        /// <summary>
-        /// ddlPayBillSource control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::banking_frontend.Controls.DropDown ddlPayBillSource;
-
-        /// <summary>
-        /// txtPayBillAmount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtPayBillAmount;
-
-        /// <summary>
-        /// rfvPayBillAmount control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPayBillAmount;
-
-        /// <summary>
-        /// btnPayBill control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnPayBill;
-
-        /// <summary>
-        /// txtDebitHolderName control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtDebitHolderName;
-
-        /// <summary>
-        /// txtDebitPin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtDebitPin;
-
-        /// <summary>
-        /// rfvDebitHolderName control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDebitHolderName;
-
-        /// <summary>
-        /// rfvDebitPin control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDebitPin;
-
-        /// <summary>
-        /// revDebitPin control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revDebitPin;
-
-        /// <summary>
-        /// txtConfirmDebitPin control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.TextBox txtConfirmDebitPin;
-
-        /// <summary>
-        /// rfvConfirmDebitPin control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvConfirmDebitPin;
-
-        /// <summary>
-        /// revConfirmDebitPin control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revConfirmDebitPin;
-
-        /// <summary>
-        /// cvConfirmDebitPin control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.CompareValidator cvConfirmDebitPin;
-
-        /// <summary>
-        /// btnIssueDebit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnIssueDebit;
-
-        /// <summary>
-        /// pnlCreditHub control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCreditHub;
-
-        /// <summary>
-        /// pnlDebitCardModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlDebitCardModal;
-
-        /// <summary>
-        /// pnlCreditFacilityModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlCreditFacilityModal;
-
-        /// <summary>
-        /// txtFacilityLimit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtFacilityLimit;
-
-        /// <summary>
-        /// ddlFacilityEmployment control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlFacilityEmployment;
-
-        /// <summary>
-        /// txtFacilityIncome control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtFacilityIncome;
-
-        /// <summary>
-        /// txtFacilitySource control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtFacilitySource;
-
-        /// <summary>
-        /// txtFacilityPurpose control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtFacilityPurpose;
-
-        /// <summary>
-        /// btnSubmitFacility control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSubmitFacility;
-
-        /// <summary>
-        /// btnCancelFacility control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCancelFacility;
-
-        /// <summary>
-        /// pnlCreditFacilityReview control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCreditFacilityReview;
-
-        /// <summary>
-        /// litReviewLimit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litReviewLimit;
 
-        /// <summary>
-        /// pnlCreditFacilityActive control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCreditFacilityActive;
-
-        /// <summary>
-        /// litHubTotalLimit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litHubTotalLimit;
-
-        /// <summary>
-        /// litHubAvailableLimit control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litHubAvailableLimit;
-
-        /// <summary>
-        /// litHubOutstanding control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litHubOutstanding;
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenPayBillModal;
 
-        /// <summary>
-        /// pnlCCRequestControls control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCCRequestControls;
-
-        /// <summary>
-        /// btnRequestCreditCard control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnRequestCreditCard;
-
-        /// <summary>
-        /// pnlCCRequestPending control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCCRequestPending;
-
-        /// <summary>
-        /// pnlCCLimitReached control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCCLimitReached;
+
+        protected global::System.Web.UI.WebControls.Panel pnlDebitCardModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseDebitX;
+        protected global::System.Web.UI.WebControls.TextBox txtDebitHolderName;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDebitHolderName;
+        protected global::System.Web.UI.WebControls.TextBox txtDebitPin;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDebitPin;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revDebitPin;
+        protected global::System.Web.UI.WebControls.TextBox txtConfirmDebitPin;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvConfirmDebitPin;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revConfirmDebitPin;
+        protected global::System.Web.UI.WebControls.CompareValidator cvConfirmDebitPin;
+        protected global::System.Web.UI.WebControls.Button btnIssueDebit;
+        protected global::System.Web.UI.WebControls.Button btnCancelDebitModal;
+
+        protected global::System.Web.UI.WebControls.Panel pnlCreditFacilityModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseFacilityX;
+        protected global::System.Web.UI.WebControls.TextBox txtFacilityLimit;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilityLimit;
+        protected global::System.Web.UI.WebControls.RangeValidator rvFacilityLimit;
+        protected global::System.Web.UI.WebControls.DropDownList ddlFacilityEmployment;
+        protected global::System.Web.UI.WebControls.TextBox txtFacilityIncome;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilityIncome;
+        protected global::System.Web.UI.WebControls.RangeValidator rvFacilityIncome;
+        protected global::System.Web.UI.WebControls.TextBox txtFacilitySource;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilitySource;
+        protected global::System.Web.UI.WebControls.TextBox txtFacilityPurpose;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilityPurpose;
+        protected global::System.Web.UI.WebControls.Button btnSubmitFacility;
+        protected global::System.Web.UI.WebControls.Button btnCancelFacilityModal;
+
+        protected global::System.Web.UI.WebControls.Panel pnlPayBillModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnClosePayBillX;
+        protected global::System.Web.UI.WebControls.Literal litModalOutstanding;
+        protected global::banking_frontend.Controls.DropDown ddlPayBillSource;
+        protected global::System.Web.UI.WebControls.TextBox txtPayBillAmount;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPayBillAmount;
+        protected global::System.Web.UI.WebControls.Button btnPayBill;
+        protected global::System.Web.UI.WebControls.Button btnCancelPayBillModal;
     }
 }

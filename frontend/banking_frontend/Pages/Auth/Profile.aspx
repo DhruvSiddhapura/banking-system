@@ -36,9 +36,9 @@
                     </div>
                 </div>
                 <div style="display: flex; gap: 0.5rem;">
-                    <button type="button" class="btn-action-primary-custom" onclick="openProfileModal('pnlProfileModal');">
+                    <asp:LinkButton ID="btnOpenProfileModal" runat="server" CssClass="btn-action-primary-custom" OnClick="btnOpenProfileModal_Click" CausesValidation="false">
                         <i class="fa-solid fa-pen-to-square"></i> Edit Profile Data
-                    </button>
+                    </asp:LinkButton>
                 </div>
             </div>
 
@@ -240,9 +240,9 @@
                                 <span class="profile-value"><asp:Literal ID="litAddrType" runat="server">Permanent</asp:Literal></span>
                             </div>
                             <div style="margin-top: 1.5rem; text-align: right;">
-                                <button type="button" class="btn-action-primary-custom" onclick="openProfileModal('pnlAddressModal');">
+                                <asp:LinkButton ID="btnOpenAddressModal" runat="server" CssClass="btn-action-primary-custom" OnClick="btnOpenAddressModal_Click" CausesValidation="false">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit Address Details
-                                </button>
+                                </asp:LinkButton>
                             </div>
                         </asp:Panel>
                     </div>
@@ -269,9 +269,9 @@
                             <span class="profile-value"><asp:Literal ID="litContRecovery" runat="server"><span style="color: var(--text-muted); font-style: italic;">Not Provided</span></asp:Literal></span>
                         </div>
                         <div style="margin-top: 1rem; text-align: right;">
-                            <button type="button" class="btn-action-primary-custom" onclick="openProfileModal('pnlContactModal');">
+                            <asp:LinkButton ID="btnOpenContactModal" runat="server" CssClass="btn-action-primary-custom" OnClick="btnOpenContactModal_Click" CausesValidation="false">
                                 <i class="fa-solid fa-pen-to-square"></i> Change Phone or Email
-                            </button>
+                            </asp:LinkButton>
                         </div>
                     </div>
 
@@ -322,14 +322,14 @@
     </asp:UpdatePanel>
 
     <!-- Address Editing Modal Dialogue Box -->
-    <asp:Panel ID="pnlAddressModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
-            <asp:UpdatePanel ID="updAddressModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
+    <asp:UpdatePanel ID="updAddressModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlAddressModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
                     <!-- Close Button -->
-                    <button type="button" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeProfileModal('pnlAddressModal');">
+                    <asp:LinkButton ID="btnCloseAddressModal" runat="server" OnClick="btnCancelAddressModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-map-location-dot" style="color: var(--accent-primary);"></i>
@@ -410,22 +410,22 @@
                     </div>
 
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                        <button type="button" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" onclick="closeProfileModal('pnlAddressModal');">Cancel</button>
+                        <asp:Button ID="btnCancelAddressModal" runat="server" Text="Cancel" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" OnClick="btnCancelAddressModal_Click" CausesValidation="false" />
                         <asp:Button ID="btnSaveAddress" runat="server" Text="Save Changes" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0;" OnClick="btnSaveAddress_Click" ValidationGroup="AddressGroup" data-no-loader="true" />
                     </div>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <!-- Personal Profile Data Editing Modal Dialogue Box -->
-    <asp:Panel ID="pnlProfileModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
-            <asp:UpdatePanel ID="updProfileModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
-                    <button type="button" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeProfileModal('pnlProfileModal');">
+    <asp:UpdatePanel ID="updProfileModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlProfileModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
+                    <asp:LinkButton ID="btnCloseProfileModal" runat="server" OnClick="btnCancelProfileModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-user-pen" style="color: var(--accent-primary);"></i>
@@ -511,22 +511,22 @@
                     </div>
 
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                        <button type="button" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" onclick="closeProfileModal('pnlProfileModal');">Cancel</button>
+                        <asp:Button ID="btnCancelProfileModal" runat="server" Text="Cancel" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" OnClick="btnCancelProfileModal_Click" CausesValidation="false" />
                         <asp:Button ID="btnSaveProfile" runat="server" Text="Save Changes" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: #2563eb;" OnClick="btnSaveProfile_Click" ValidationGroup="ProfileGroup" data-no-loader="true" />
                     </div>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <!-- Contact Credentials Editing Modal Dialogue Box -->
-    <asp:Panel ID="pnlContactModal" runat="server" ClientIDMode="Static" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center;">
-        <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
-            <asp:UpdatePanel ID="updContactModal" runat="server" UpdateMode="Conditional">
-                <ContentTemplate>
-                    <button type="button" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;" onclick="closeProfileModal('pnlContactModal');">
+    <asp:UpdatePanel ID="updContactModal" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <asp:Panel ID="pnlContactModal" runat="server" Visible="false" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-lg); position: relative;">
+                    <asp:LinkButton ID="btnCloseContactModal" runat="server" OnClick="btnCancelContactModal_Click" CausesValidation="false" style="position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-secondary); font-size: 1.2rem; background: none; border: none; cursor: pointer;">
                         <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
                         <i class="fa-solid fa-envelope-open-text" style="color: var(--accent-primary);"></i>
@@ -581,261 +581,17 @@
                     </div>
 
                     <div style="display:flex; justify-content:flex-end; gap:0.75rem; align-items: center; margin-top: 1rem;">
-                        <button type="button" class="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" onclick="closeProfileModal('pnlContactModal');">Cancel</button>
+                        <asp:Button ID="btnCancelContactModal" runat="server" Text="Cancel" CssClass="action-btn-dashboard" style="background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid var(--glass-border); padding: 10px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; margin: 0; width: auto; cursor: pointer;" OnClick="btnCancelContactModal_Click" CausesValidation="false" />
                         <asp:Button ID="btnSaveContact" runat="server" Text="Save Changes" CssClass="btn-auth-submit" style="padding: 10px 24px; font-size: 0.85rem; width: auto; margin: 0; background: #2563eb;" OnClick="btnSaveContact_Click" ValidationGroup="ContactGroup" data-no-loader="true" />
                     </div>
-                </ContentTemplate>
-            </asp:UpdatePanel>
-        </div>
-    </asp:Panel>
+                </div>
+            </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="CustomerScripts" runat="server">
     <script type="text/javascript">
-        function validatePasswordChange() {
-            var oldPassInput = document.getElementById('<%= txtOldPassword.ClientID %>');
-            var newPassInput = document.getElementById('<%= txtNewPassword.ClientID %>');
-            var confirmPassInput = document.getElementById('<%= txtConfirmPassword.ClientID %>');
-
-            var errOld = document.getElementById('clientErrOldPass');
-            var errNew = document.getElementById('clientErrNewPass');
-            var errConfirm = document.getElementById('clientErrConfirmPass');
-
-            var oldVal = oldPassInput ? oldPassInput.value : '';
-            var newVal = newPassInput ? newPassInput.value : '';
-            var confirmVal = confirmPassInput ? confirmPassInput.value : '';
-
-            var isValid = true;
-
-            // Reset error messages
-            if (errOld) { errOld.style.display = 'none'; errOld.innerText = ''; }
-            if (errNew) { errNew.style.display = 'none'; errNew.innerText = ''; }
-            if (errConfirm) { errConfirm.style.display = 'none'; errConfirm.innerText = ''; }
-
-            // Validate Current Password
-            if (!oldVal || oldVal.trim() === '') {
-                if (errOld) { errOld.innerText = 'Current password is required.'; errOld.style.display = 'block'; }
-                isValid = false;
-            }
-
-            // Validate New Password
-            if (!newVal || newVal.trim() === '') {
-                if (errNew) { errNew.innerText = 'New password is required.'; errNew.style.display = 'block'; }
-                isValid = false;
-            } else if (newVal.length < 8 || !/[A-Z]/.test(newVal) || !/[0-9]/.test(newVal)) {
-                if (errNew) { errNew.innerText = 'Password must be at least 8 characters with 1 uppercase letter and 1 digit.'; errNew.style.display = 'block'; }
-                isValid = false;
-            }
-
-            // Validate Confirm Password
-            if (!confirmVal || confirmVal.trim() === '') {
-                if (errConfirm) { errConfirm.innerText = 'Confirm password is required.'; errConfirm.style.display = 'block'; }
-                isValid = false;
-            } else if (newVal && newVal !== confirmVal) {
-                if (errConfirm) { errConfirm.innerText = 'Passwords do not match.'; errConfirm.style.display = 'block'; }
-                isValid = false;
-            }
-
-            return isValid;
-        }
-
-        function openProfileModal(modalId) {
-            if (typeof Page_BlockSubmit !== 'undefined') {
-                Page_BlockSubmit = false;
-            }
-            var modal = document.getElementById(modalId);
-            if (modal) {
-                modal.style.display = 'flex';
-            }
-            return false;
-        }
-
-        function closeProfileModal(modalId) {
-            var modal = document.getElementById(modalId);
-            if (modal) {
-                modal.style.display = 'none';
-            }
-            return false;
-        }
-
-        function setPortalTheme(theme) {
-            localStorage.setItem("theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-
-            // Toggle active classes
-            document.querySelectorAll(".theme-select-btn").forEach(function (btn) {
-                btn.classList.remove("active");
-            });
-            if (theme === 'dark') {
-                var darkBtn = document.querySelector(".dark-theme-btn");
-                if (darkBtn) darkBtn.classList.add("active");
-            } else {
-                var lightBtn = document.querySelector(".light-theme-btn");
-                if (lightBtn) lightBtn.classList.add("active");
-            }
-        }
-
-        // Match active theme state on render
-        document.addEventListener("DOMContentLoaded", function () {
-            var theme = localStorage.getItem("theme") || "dark";
-            if (theme === 'dark') {
-                var darkBtn = document.querySelector(".dark-theme-btn");
-                if (darkBtn) darkBtn.classList.add("active");
-            } else {
-                var lightBtn = document.querySelector(".light-theme-btn");
-                if (lightBtn) lightBtn.classList.add("active");
-            }
-        });
-
-        // Hold-To-Reveal Client Handler (Zero page reload, zero postback, zero loader)
-        function setupHoldToReveal() {
-            function findRevealButton(target) {
-                if (!target) return null;
-                if (target.nodeType === 3) target = target.parentElement;
-                if (target && typeof target.closest === 'function') {
-                    return target.closest('.btn-reveal-hold');
-                }
-                return null;
-            }
-
-            function getTarget(btn) {
-                if (!btn) return null;
-                var targetId = btn.getAttribute('data-target');
-                if (targetId) {
-                    var el = document.getElementById(targetId);
-                    if (el) return el;
-                }
-                var parent = btn.parentElement;
-                if (parent) {
-                    var sibling = parent.querySelector('.maskable-number');
-                    if (sibling) return sibling;
-                }
-                return null;
-            }
-
-            function reveal(btn) {
-                var target = getTarget(btn);
-                var unmasked = btn.getAttribute('data-unmasked');
-                if (target && unmasked) {
-                    target.innerText = unmasked;
-                }
-            }
-
-            function mask(btn) {
-                var target = getTarget(btn);
-                var masked = btn.getAttribute('data-masked');
-                if (target && masked) {
-                    target.innerText = masked;
-                }
-            }
-
-            function maskAll() {
-                var btns = document.querySelectorAll('.btn-reveal-hold');
-                btns.forEach(function(b) { mask(b); });
-            }
-
-            window.addEventListener('mouseup', maskAll);
-            window.addEventListener('touchend', maskAll);
-            window.addEventListener('touchcancel', maskAll);
-
-            document.addEventListener('mousedown', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    e.preventDefault();
-                    reveal(btn);
-                }
-            });
-
-            document.addEventListener('mouseup', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    mask(btn);
-                }
-            });
-
-            document.addEventListener('mouseleave', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    mask(btn);
-                } else {
-                    maskAll();
-                }
-            }, true);
-
-            document.addEventListener('touchstart', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    e.preventDefault();
-                    reveal(btn);
-                }
-            }, { passive: false });
-
-            document.addEventListener('keydown', function(e) {
-                if (e.key === ' ' || e.key === 'Enter') {
-                    var btn = findRevealButton(e.target);
-                    if (btn) {
-                        e.preventDefault();
-                        reveal(btn);
-                    }
-                }
-            });
-
-            document.addEventListener('keyup', function(e) {
-                if (e.key === ' ' || e.key === 'Enter') {
-                    var btn = findRevealButton(e.target);
-                    if (btn) {
-                        mask(btn);
-                    }
-                }
-            });
-
-            document.addEventListener('contextmenu', function(e) {
-                var btn = findRevealButton(e.target);
-                if (btn) {
-                    e.preventDefault();
-                    mask(btn);
-                }
-            });
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', setupHoldToReveal);
-        } else {
-            setupHoldToReveal();
-        }
-
-        if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function() {
-                var btns = document.querySelectorAll('.btn-reveal-hold');
-                btns.forEach(function(b) {
-                    var masked = b.getAttribute('data-masked');
-                    var targetId = b.getAttribute('data-target');
-                    var el = targetId ? document.getElementById(targetId) : (b.parentElement ? b.parentElement.querySelector('.maskable-number') : null);
-                    if (el && masked) el.innerText = masked;
-                });
-            });
-        }
+        // All Profile modal operations, password validation, theme toggling, and hold-to-reveal events are managed server-side in C# (Profile.aspx.cs) and global app.js.
     </script>
-    <style>
-        .btn-reveal-hold {
-            background: transparent;
-            border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
-            color: var(--text-muted, #94a3b8);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            user-select: none;
-            -webkit-user-select: none;
-            outline: none;
-        }
-        .btn-reveal-hold:hover {
-            color: var(--text-main, #f8fafc);
-            border-color: var(--border-hover, rgba(255, 255, 255, 0.3));
-        }
-    </style>
 </asp:Content>

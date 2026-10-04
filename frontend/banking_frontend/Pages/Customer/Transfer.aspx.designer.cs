@@ -42,6 +42,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Panel pnlTransferForm;
 
         /// <summary>
+        /// updTransferWorkspace control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.UpdatePanel updTransferWorkspace;
+
+        /// <summary>
         /// litSourceAcc control.
         /// </summary>
         /// <remarks>
@@ -87,6 +96,24 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.HiddenField hfActiveTab;
 
         /// <summary>
+        /// btnTabNetBanking control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnTabNetBanking;
+
+        /// <summary>
+        /// btnTabCardPayment control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnTabCardPayment;
+
+        /// <summary>
         /// pnlSuccess control.
         /// </summary>
         /// <remarks>
@@ -123,6 +150,33 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Literal litErrorMsg;
 
         /// <summary>
+        /// pnlSecNetBanking control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSecNetBanking;
+
+        /// <summary>
+        /// rbNetRegistered control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RadioButton rbNetRegistered;
+
+        /// <summary>
+        /// rbNetManual control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RadioButton rbNetManual;
+
+        /// <summary>
         /// hfNetPayeeType control.
         /// </summary>
         /// <remarks>
@@ -130,6 +184,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfNetPayeeType;
+
+        /// <summary>
+        /// pnlNetRegisteredPayee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNetRegisteredPayee;
 
         /// <summary>
         /// ddlBeneficiary control.
@@ -141,6 +204,24 @@ namespace banking_frontend.Customer
         protected global::banking_frontend.Controls.DropDown ddlBeneficiary;
 
         /// <summary>
+        /// errNetBeneficiary control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errNetBeneficiary;
+
+        /// <summary>
+        /// pnlNetManualPayee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNetManualPayee;
+
+        /// <summary>
         /// txtNetDestAccount control.
         /// </summary>
         /// <remarks>
@@ -148,6 +229,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtNetDestAccount;
+
+        /// <summary>
+        /// errNetDestAccount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errNetDestAccount;
 
         /// <summary>
         /// txtNetDestAccountConfirm control.
@@ -159,6 +249,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtNetDestAccountConfirm;
 
         /// <summary>
+        /// errNetDestAccountConfirm control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errNetDestAccountConfirm;
+
+        /// <summary>
         /// txtNetDestName control.
         /// </summary>
         /// <remarks>
@@ -168,6 +267,60 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtNetDestName;
 
         /// <summary>
+        /// errNetDestName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errNetDestName;
+
+        /// <summary>
+        /// pnlNetRecipientCard control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNetRecipientCard;
+
+        /// <summary>
+        /// litRecName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRecName;
+
+        /// <summary>
+        /// litRecNickname control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRecNickname;
+
+        /// <summary>
+        /// litRecBank control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRecBank;
+
+        /// <summary>
+        /// litRecAccount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRecAccount;
+
+        /// <summary>
         /// txtAmount control.
         /// </summary>
         /// <remarks>
@@ -175,6 +328,42 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtAmount;
+
+        /// <summary>
+        /// errNetAmount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errNetAmount;
+
+        /// <summary>
+        /// litRuleLimitTop control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRuleLimitTop;
+
+        /// <summary>
+        /// litRemainingToday control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRemainingToday;
+
+        /// <summary>
+        /// litExpectedDebit control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litExpectedDebit;
 
         /// <summary>
         /// litLimitNote control.
@@ -195,6 +384,123 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtRemarks;
 
         /// <summary>
+        /// pnlCheckActive control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCheckActive;
+
+        /// <summary>
+        /// litCheckActiveIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCheckActiveIcon;
+
+        /// <summary>
+        /// pnlCheckVerified control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCheckVerified;
+
+        /// <summary>
+        /// litCheckVerifiedIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCheckVerifiedIcon;
+
+        /// <summary>
+        /// pnlCheckBalance control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCheckBalance;
+
+        /// <summary>
+        /// litCheckBalanceIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCheckBalanceIcon;
+
+        /// <summary>
+        /// pnlCheckLimit control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCheckLimit;
+
+        /// <summary>
+        /// litCheckLimitIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCheckLimitIcon;
+
+        /// <summary>
+        /// pnlCheckMinBal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCheckMinBal;
+
+        /// <summary>
+        /// litCheckMinBalIcon control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCheckMinBalIcon;
+
+        /// <summary>
+        /// errNetChecklist control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errNetChecklist;
+
+        /// <summary>
+        /// btnInitiateNetTransfer control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnInitiateNetTransfer;
+
+        /// <summary>
+        /// pnlSecCardPayment control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSecCardPayment;
+
+        /// <summary>
         /// txtCardNumber control.
         /// </summary>
         /// <remarks>
@@ -202,6 +508,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtCardNumber;
+
+        /// <summary>
+        /// errCardNumber control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardNumber;
 
         /// <summary>
         /// txtExpiryDate control.
@@ -213,6 +528,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtExpiryDate;
 
         /// <summary>
+        /// errCardExpiry control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardExpiry;
+
+        /// <summary>
         /// txtCvv control.
         /// </summary>
         /// <remarks>
@@ -220,6 +544,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtCvv;
+
+        /// <summary>
+        /// errCardCvv control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardCvv;
 
         /// <summary>
         /// txtCardPin control.
@@ -231,6 +564,33 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtCardPin;
 
         /// <summary>
+        /// errCardPin control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardPin;
+
+        /// <summary>
+        /// rbCardRegistered control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RadioButton rbCardRegistered;
+
+        /// <summary>
+        /// rbCardManual control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RadioButton rbCardManual;
+
+        /// <summary>
         /// hfCardPayeeType control.
         /// </summary>
         /// <remarks>
@@ -238,6 +598,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfCardPayeeType;
+
+        /// <summary>
+        /// pnlCardRegisteredPayee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCardRegisteredPayee;
 
         /// <summary>
         /// ddlCardBeneficiary control.
@@ -249,6 +618,24 @@ namespace banking_frontend.Customer
         protected global::banking_frontend.Controls.DropDown ddlCardBeneficiary;
 
         /// <summary>
+        /// errCardBeneficiary control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardBeneficiary;
+
+        /// <summary>
+        /// pnlCardManualPayee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCardManualPayee;
+
+        /// <summary>
         /// txtCardDestAccount control.
         /// </summary>
         /// <remarks>
@@ -256,6 +643,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtCardDestAccount;
+
+        /// <summary>
+        /// errCardDestAccount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardDestAccount;
 
         /// <summary>
         /// txtCardDestAccountConfirm control.
@@ -267,6 +663,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtCardDestAccountConfirm;
 
         /// <summary>
+        /// errCardDestAccountConfirm control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardDestAccountConfirm;
+
+        /// <summary>
         /// txtCardDestName control.
         /// </summary>
         /// <remarks>
@@ -274,6 +679,60 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtCardDestName;
+
+        /// <summary>
+        /// errCardDestName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardDestName;
+
+        /// <summary>
+        /// pnlCardRecipientCard control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCardRecipientCard;
+
+        /// <summary>
+        /// litCardRecName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCardRecName;
+
+        /// <summary>
+        /// litCardRecNickname control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCardRecNickname;
+
+        /// <summary>
+        /// litCardRecBank control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCardRecBank;
+
+        /// <summary>
+        /// litCardRecAccount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litCardRecAccount;
 
         /// <summary>
         /// txtCardAmount control.
@@ -285,6 +744,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtCardAmount;
 
         /// <summary>
+        /// errCardAmount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label errCardAmount;
+
+        /// <summary>
         /// txtCardRemarks control.
         /// </summary>
         /// <remarks>
@@ -294,21 +762,111 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtCardRemarks;
 
         /// <summary>
-        /// btnExecuteTransfer control.
+        /// btnInitiateCardTransfer control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnExecuteTransfer;
+        protected global::System.Web.UI.WebControls.Button btnInitiateCardTransfer;
 
         /// <summary>
-        /// btnExecuteCardTransfer control.
+        /// litRulesLimitBottom control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnExecuteCardTransfer;
+        protected global::System.Web.UI.WebControls.Literal litRulesLimitBottom;
+
+        /// <summary>
+        /// litRulesMinBottom control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRulesMinBottom;
+
+        /// <summary>
+        /// pnlReviewModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlReviewModal;
+
+        /// <summary>
+        /// litModalFrom control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litModalFrom;
+
+        /// <summary>
+        /// litModalTo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litModalTo;
+
+        /// <summary>
+        /// litModalAmount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litModalAmount;
+
+        /// <summary>
+        /// litModalRemarks control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litModalRemarks;
+
+        /// <summary>
+        /// litModalExpected control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litModalExpected;
+
+        /// <summary>
+        /// litModalType control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litModalType;
+
+        /// <summary>
+        /// btnCancelReviewModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnCancelReviewModal;
+
+        /// <summary>
+        /// btnConfirmExecuteTransfer control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnConfirmExecuteTransfer;
     }
 }

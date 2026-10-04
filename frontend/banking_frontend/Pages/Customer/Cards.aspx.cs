@@ -122,38 +122,17 @@ namespace banking_frontend.Customer
                     string maskedPIN = "****";
                     string unmaskedPIN = GetCardPIN(selected.CardId, selected.Pin);
 
-                    litSelCardNum.Text = $@"<span style=""display: inline-flex; align-items: center; gap: 8px;"">
-    <span id=""lblDisplayCardNumber"" class=""maskable-number"" style=""font-family: monospace; letter-spacing: 0.5px;"">{HttpUtility.HtmlEncode(maskedCard)}</span>
-    <button type=""button"" class=""btn-reveal-hold"" 
-        data-target=""lblDisplayCardNumber""
-        data-masked=""{HttpUtility.HtmlEncode(maskedCard)}"" 
-        data-unmasked=""{HttpUtility.HtmlEncode(unmaskedCard)}"" 
-        title=""Click and hold to reveal card number"">
-        <i class=""fa-solid fa-eye""></i> <span class=""reveal-text"">Reveal</span>
-    </button>
-</span>";
+                    bool isRevealed = ViewState["IsCardRevealed"] != null && (bool)ViewState["IsCardRevealed"];
+                    litRevealText.Text = isRevealed ? "Hide Details" : "Reveal Details";
 
-                    litSelCVV.Text = $@"<span style=""display: inline-flex; align-items: center; gap: 8px;"">
-    <span id=""lblDisplayCVV"" class=""maskable-number"" style=""font-family: monospace; letter-spacing: 0.5px;"">{HttpUtility.HtmlEncode(maskedCVV)}</span>
-    <button type=""button"" class=""btn-reveal-hold"" 
-        data-target=""lblDisplayCVV""
-        data-masked=""{HttpUtility.HtmlEncode(maskedCVV)}"" 
-        data-unmasked=""{HttpUtility.HtmlEncode(unmaskedCVV)}"" 
-        title=""Click and hold to reveal CVV"">
-        <i class=""fa-solid fa-eye""></i> <span class=""reveal-text"">Reveal</span>
-    </button>
-</span>";
+                    string displayCard = isRevealed ? unmaskedCard : maskedCard;
+                    string displayCVV = isRevealed ? unmaskedCVV : maskedCVV;
+                    string displayPIN = isRevealed ? unmaskedPIN : maskedPIN;
 
-                    litSelPin.Text = $@"<span style=""display: inline-flex; align-items: center; gap: 8px;"">
-    <span id=""lblDisplayPin"" class=""maskable-number"" style=""font-family: monospace; letter-spacing: 0.5px;"">{HttpUtility.HtmlEncode(maskedPIN)}</span>
-    <button type=""button"" class=""btn-reveal-hold"" 
-        data-target=""lblDisplayPin""
-        data-masked=""{HttpUtility.HtmlEncode(maskedPIN)}"" 
-        data-unmasked=""{HttpUtility.HtmlEncode(unmaskedPIN)}"" 
-        title=""Click and hold to reveal PIN"">
-        <i class=""fa-solid fa-eye""></i> <span class=""reveal-text"">Reveal</span>
-    </button>
-</span>";
+                    litSelCardNum.Text = $"<span style=\"font-family: monospace; letter-spacing: 0.5px;\">{HttpUtility.HtmlEncode(displayCard)}</span>";
+                    litSelCVV.Text = $"<span style=\"font-family: monospace; letter-spacing: 0.5px;\">{HttpUtility.HtmlEncode(displayCVV)}</span>";
+                    litSelPin.Text = $"<span style=\"font-family: monospace; letter-spacing: 0.5px;\">{HttpUtility.HtmlEncode(displayPIN)}</span>";
+
                     litSelCardType.Text = selected.CardType;
 
                     if (selected.CardType == "Credit Card" || selected.CardType == "Credit")
@@ -185,259 +164,272 @@ namespace banking_frontend.Customer
 
                         litSelLinkedAccount.Text = displayNickname;
                     }
+
                     litSelCardHolder.Text = selected.CardHolderName;
                     litSelExpiry.Text = selected.ExpiryDate.ToString("MM/yy");
-                    litSelStatus.Text = selected.Status;
-                    litSelLimit.Text = $"\u20B9{selected.DailyLimit:N2}";
 
-                    if (selected.CardType == "Credit Card")
+                    if (selected.Status == "Replaced")
+                    {
+                        litSelStatus.Text = "<span class=\"account-type-badge badge-closed\" style=\"background: rgba(239,68,68,0.25); color: #fca5a5;\">Replaced</span>";
+                    }
+                    else if (selected.Status == "Blocked")
+                    {
+                        litSelStatus.Text = "<span class=\"account-type-badge badge-closed\" style=\"background: rgba(245,158,11,0.25); color: #fde68a;\">Blocked</span>";
+                    }
+                    else if (selected.IsReplacementPending)
+                    {
+                        litSelStatus.Text = "<span class=\"account-type-badge badge-savings\" style=\"background: rgba(59,130,246,0.25); color: #93c5fd;\">Replacement Pending</span>";
+                    }
+                    else
+                    {
+                        litSelStatus.Text = "<span class=\"account-type-badge badge-current\">Active</span>";
+                    }
+
+                    // Toggle Debit vs Credit Specific panels
+                    if (selected.CardType == "Credit Card" || selected.CardType == "Credit")
                     {
                         phDebitDetailsOnly.Visible = false;
                         pnlCreditCardDetails.Visible = true;
-
                         litSelCreditLimit.Text = $"\u20B9{selected.CreditLimit:N2}";
                         litSelOutstanding.Text = $"\u20B9{selected.OutstandingBalance:N2}";
-                        litSelAvailableCredit.Text = $"\u20B9{(selected.CreditLimit - selected.OutstandingBalance):N2}";
-                        Session["SelectedCardOutstanding"] = selected.OutstandingBalance;
+                        decimal available = Math.Max(0m, selected.CreditLimit - selected.OutstandingBalance);
+                        litSelAvailableCredit.Text = $"\u20B9{available:N2}";
                     }
                     else
                     {
                         phDebitDetailsOnly.Visible = true;
                         pnlCreditCardDetails.Visible = false;
+                        litSelLimit.Text = $"\u20B9{selected.DailyLimit:N2}";
                     }
 
-                    if (selected.Status == "Active")
-                    {
-                        btnToggleBlock.Enabled = true;
-                        btnToggleBlock.Text = "Block Card";
-                        btnToggleBlock.CssClass = "btn-auth-submit";
-                        btnToggleBlock.Style["background"] = "rgba(239, 68, 68, 0.1)";
-                        btnToggleBlock.Style["color"] = "var(--accent-danger)";
-                        btnToggleBlock.Style["border"] = "1px solid rgba(239, 68, 68, 0.2)";
-
-                        if (selected.IsReplacementPending)
-                        {
-                            btnReplaceCard.Enabled = false;
-                            btnReplaceCard.Text = "Replacement Requested (Pending)";
-                            btnReplaceCard.CssClass = "btn-verify-custom";
-                            btnReplaceCard.Style["background"] = "rgba(156, 163, 175, 0.1)";
-                            btnReplaceCard.Style["color"] = "rgba(156, 163, 175, 0.6)";
-                            btnReplaceCard.Style["border"] = "1px solid rgba(156, 163, 175, 0.2)";
-
-                            txtOldPin.Enabled = false;
-                            txtNewPin.Enabled = false;
-                            txtConfirmPin.Enabled = false;
-                            btnUpdatePin.Enabled = false;
-                            btnUpdatePin.CssClass = "btn-auth-submit";
-                            btnUpdatePin.Style["opacity"] = "0.5";
-                            btnUpdatePin.Style["cursor"] = "not-allowed";
-                            btnUpdatePin.Text = "PIN Update Disabled (Replacement Pending)";
-                        }
-                        else
-                        {
-                            btnReplaceCard.Enabled = true;
-                            btnReplaceCard.Text = "Replace Card";
-                            btnReplaceCard.CssClass = "btn-auth-submit";
-                            btnReplaceCard.Style["background"] = "rgba(245, 158, 11, 0.1)";
-                            btnReplaceCard.Style["color"] = "var(--accent-warning)";
-                            btnReplaceCard.Style["border"] = "1px solid rgba(245, 158, 11, 0.2)";
-
-                            txtOldPin.Enabled = true;
-                            txtNewPin.Enabled = true;
-                            txtConfirmPin.Enabled = true;
-                            btnUpdatePin.Enabled = true;
-                            btnUpdatePin.CssClass = "btn-auth-submit";
-                            btnUpdatePin.Style["opacity"] = "1";
-                            btnUpdatePin.Style["cursor"] = "pointer";
-                            btnUpdatePin.Text = "Update Card PIN";
-                        }
-                    }
-                    else if (selected.Status == "Replaced")
+                    // Card Controls State
+                    if (selected.Status == "Replaced")
                     {
                         btnToggleBlock.Enabled = false;
                         btnToggleBlock.Text = "Card Replaced";
-                        btnToggleBlock.CssClass = "btn-verify-custom";
-                        btnToggleBlock.Style["background"] = "rgba(156, 163, 175, 0.1)";
-                        btnToggleBlock.Style["color"] = "rgba(156, 163, 175, 0.6)";
-                        btnToggleBlock.Style["border"] = "1px solid rgba(156, 163, 175, 0.2)";
+                        btnToggleBlock.CssClass = "btn-auth-submit btn-secondary-disabled";
+                        btnToggleBlock.Style["opacity"] = "0.5";
+                        btnToggleBlock.Style["cursor"] = "not-allowed";
 
                         btnReplaceCard.Enabled = false;
-                        btnReplaceCard.Text = "Card Replaced";
-                        btnReplaceCard.CssClass = "btn-verify-custom";
-                        btnReplaceCard.Style["background"] = "rgba(156, 163, 175, 0.1)";
-                        btnReplaceCard.Style["color"] = "rgba(156, 163, 175, 0.6)";
-                        btnReplaceCard.Style["border"] = "1px solid rgba(156, 163, 175, 0.2)";
+                        btnReplaceCard.Text = "Replacement Inactive";
+                        btnReplaceCard.Style["opacity"] = "0.5";
+                        btnReplaceCard.Style["cursor"] = "not-allowed";
 
-                        txtOldPin.Enabled = false;
-                        txtNewPin.Enabled = false;
-                        txtConfirmPin.Enabled = false;
                         btnUpdatePin.Enabled = false;
-                        btnUpdatePin.CssClass = "btn-auth-submit";
                         btnUpdatePin.Style["opacity"] = "0.5";
                         btnUpdatePin.Style["cursor"] = "not-allowed";
-                        btnUpdatePin.Text = "PIN Update Disabled (Card Replaced)";
                     }
-                    else // Blocked
+                    else if (selected.IsReplacementPending)
                     {
+                        btnToggleBlock.Enabled = true;
+                        btnToggleBlock.Text = selected.Status == "Blocked" ? "Unblock Card" : "Block Card";
+                        btnToggleBlock.CssClass = selected.Status == "Blocked" ? "btn-auth-submit btn-unblock-style" : "btn-auth-submit";
+                        btnToggleBlock.Style.Remove("opacity");
+                        btnToggleBlock.Style["cursor"] = "pointer";
+
+                        btnReplaceCard.Enabled = false;
+                        btnReplaceCard.Text = "Replacement In Progress";
+                        btnReplaceCard.Style["opacity"] = "0.6";
+                        btnReplaceCard.Style["cursor"] = "not-allowed";
+
+                        btnUpdatePin.Enabled = false;
+                        btnUpdatePin.Style["opacity"] = "0.5";
+                        btnUpdatePin.Style["cursor"] = "not-allowed";
+                    }
+                    else
+                    {
+                        btnToggleBlock.Enabled = true;
+                        btnToggleBlock.Text = selected.Status == "Blocked" ? "Unblock Card" : "Block Card";
+                        btnToggleBlock.CssClass = selected.Status == "Blocked" ? "btn-auth-submit btn-unblock-style" : "btn-auth-submit";
+                        btnToggleBlock.Style.Remove("opacity");
+                        btnToggleBlock.Style["cursor"] = "pointer";
+
                         btnReplaceCard.Enabled = true;
                         btnReplaceCard.Text = "Replace Card";
-                        btnReplaceCard.CssClass = "btn-auth-submit";
-                        btnReplaceCard.Style["background"] = "rgba(245, 158, 11, 0.1)";
-                        btnReplaceCard.Style["color"] = "var(--accent-warning)";
-                        btnReplaceCard.Style["border"] = "1px solid rgba(245, 158, 11, 0.2)";
+                        btnReplaceCard.Style.Remove("opacity");
+                        btnReplaceCard.Style["cursor"] = "pointer";
 
-                        txtOldPin.Enabled = false;
-                        txtNewPin.Enabled = false;
-                        txtConfirmPin.Enabled = false;
-                        btnUpdatePin.Enabled = false;
-                        btnUpdatePin.CssClass = "btn-auth-submit";
-                        btnUpdatePin.Style["opacity"] = "0.5";
-                        btnUpdatePin.Style["cursor"] = "not-allowed";
-                        btnUpdatePin.Text = "PIN Update Disabled (Card Blocked)";
-
-                        if (selected.BlockedBy == "Admin")
-                        {
-                            btnToggleBlock.Enabled = true;
-                            btnToggleBlock.Text = "Request Unblock";
-                            btnToggleBlock.CssClass = "btn-verify-custom";
-                            btnToggleBlock.Style["background"] = "rgba(37, 99, 235, 0.1)";
-                            btnToggleBlock.Style["color"] = "var(--accent-primary)";
-                            btnToggleBlock.Style["border"] = "1px solid rgba(37, 99, 235, 0.2)";
-                        }
-                        else if (selected.BlockedBy == "AdminRequest")
-                        {
-                            btnToggleBlock.Enabled = false;
-                            btnToggleBlock.Text = "Unblock Requested (Pending)";
-                            btnToggleBlock.CssClass = "btn-verify-custom";
-                            btnToggleBlock.Style["background"] = "rgba(156, 163, 175, 0.1)";
-                            btnToggleBlock.Style["color"] = "rgba(156, 163, 175, 0.6)";
-                            btnToggleBlock.Style["border"] = "1px solid rgba(156, 163, 175, 0.2)";
-                        }
-                        else // Blocked by User
-                        {
-                            btnToggleBlock.Enabled = true;
-                            btnToggleBlock.Text = "Activate Card";
-                            btnToggleBlock.CssClass = "btn-verify-custom";
-                            btnToggleBlock.Style["background"] = "rgba(16, 185, 129, 0.1)";
-                            btnToggleBlock.Style["color"] = "var(--accent-success)";
-                            btnToggleBlock.Style["border"] = "1px solid rgba(16, 185, 129, 0.2)";
-                        }
+                        btnUpdatePin.Enabled = true;
+                        btnUpdatePin.Style.Remove("opacity");
+                        btnUpdatePin.Style["cursor"] = "pointer";
                     }
                 }
             }
 
-            // Always synchronize state dashboards
-            UpdateStateDashboard(displayList);
+            // Refresh Credit Hub state
+            LoadCreditFacilityState();
         }
 
-        private void UpdateStateDashboard(List<CardDisplayItem> cards)
+        private void LoadCreditFacilityState()
         {
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
-            // 1. Debit Card Center state check (max 3 virtual debit cards per account)
-            int activeDebitCount = cards.Count(c => c.CardType == "Debit Card" && c.Status == "Active");
-            if (phHeaderGetDebitCard != null) phHeaderGetDebitCard.Visible = (activeDebitCount < 3);
-
-            // 2. Fetch Credit Facility info
             var facRes = ApiClient.GetAsync<CreditFacilityDto>($"cards/facility/active/{customerId}", token).GetAwaiter().GetResult();
-            var ccAppRes = ApiClient.GetAsync<CreditCardApplicationDto>($"cards/credit-card/pending/{customerId}", token).GetAwaiter().GetResult();
+            bool hasActiveFacility = facRes.Success && facRes.Data != null && facRes.Data.Status == "Approved";
 
-            pnlCreditFacilityReview.Visible = false;
-            pnlCreditFacilityActive.Visible = false;
-            pnlCCRequestControls.Visible = false;
-            pnlCCRequestPending.Visible = false;
-            pnlCCLimitReached.Visible = false;
-            if (phHeaderApplyCreditFacility != null) phHeaderApplyCreditFacility.Visible = false;
-
-            if (facRes.Success && facRes.Data != null)
+            if (hasActiveFacility)
             {
-                if (facRes.Data.Status == "Pending")
+                var fac = facRes.Data;
+                Session["ActiveFacilityId"] = fac.FacilityId;
+                phHeaderApplyCreditFacility.Visible = false;
+                pnlCreditFacilityReview.Visible = false;
+                pnlCreditFacilityActive.Visible = true;
+
+                litHubTotalLimit.Text = $"\u20B9{fac.TotalLimit:N2}";
+                litHubAvailableLimit.Text = $"\u20B9{fac.AvailableLimit:N2}";
+                litHubOutstanding.Text = $"\u20B9{fac.OutstandingBalance:N2}";
+
+                // Count active credit cards
+                var cardsRes = ApiClient.GetAsync<List<CardDisplayDto>>($"cards/customer/{customerId}", token).GetAwaiter().GetResult();
+                int creditCardCount = 0;
+                if (cardsRes.Success && cardsRes.Data != null)
                 {
-                    pnlCreditFacilityReview.Visible = true;
-                    litReviewLimit.Text = $"\u20B9{facRes.Data.TotalLimit:N2}";
-                    if (phHeaderApplyCreditFacility != null) phHeaderApplyCreditFacility.Visible = false;
+                    creditCardCount = cardsRes.Data.Count(c => c.CardType == "Credit" && c.Status != "Replaced");
                 }
-                else if (facRes.Data.Status == "Active")
+
+                // Check pending credit card application
+                var pendingCardRes = ApiClient.GetAsync<CreditCardApplicationDto>($"cards/credit-card/pending/{customerId}", token).GetAwaiter().GetResult();
+                bool hasPendingCreditCardApp = pendingCardRes.Success && pendingCardRes.Data != null;
+
+                if (creditCardCount >= 5)
                 {
-                    pnlCreditFacilityActive.Visible = true;
-                    litHubTotalLimit.Text = $"\u20B9{facRes.Data.TotalLimit:N2}";
-                    litHubAvailableLimit.Text = $"\u20B9{facRes.Data.AvailableLimit:N2}";
-                    litHubOutstanding.Text = $"\u20B9{facRes.Data.OutstandingBalance:N2}";
-                    litModalOutstanding.Text = $"\u20B9{facRes.Data.OutstandingBalance:N2}";
-                    hdnModalOutstanding.Value = facRes.Data.OutstandingBalance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
-                    Session["ActiveFacilityId"] = facRes.Data.FacilityId;
-
-                    int activeCcCount = cards.Count(c => c.CardType == "Credit Card" && c.Status == "Active");
-
-                    if (activeCcCount >= 5)
-                    {
-                        pnlCCLimitReached.Visible = true;
-                    }
-                    else if (ccAppRes.Success && ccAppRes.Data != null && ccAppRes.Data.Status == "Pending")
-                    {
-                        pnlCCRequestPending.Visible = true;
-                    }
-                    else
-                    {
-                        pnlCCRequestControls.Visible = true;
-                    }
-
-                    if (phHeaderApplyCreditFacility != null) phHeaderApplyCreditFacility.Visible = false;
-                    BindPayBillSourceDropdown();
+                    pnlCCRequestControls.Visible = false;
+                    pnlCCRequestPending.Visible = false;
+                    pnlCCLimitReached.Visible = true;
                 }
-                else // Rejected or others
+                else if (hasPendingCreditCardApp)
                 {
-                    if (phHeaderApplyCreditFacility != null) phHeaderApplyCreditFacility.Visible = true;
+                    pnlCCRequestControls.Visible = false;
+                    pnlCCRequestPending.Visible = true;
+                    pnlCCLimitReached.Visible = false;
+                }
+                else
+                {
+                    pnlCCRequestControls.Visible = true;
+                    pnlCCRequestPending.Visible = false;
+                    pnlCCLimitReached.Visible = false;
                 }
             }
             else
             {
-                if (phHeaderApplyCreditFacility != null) phHeaderApplyCreditFacility.Visible = true;
+                Session["ActiveFacilityId"] = null;
+                pnlCreditFacilityActive.Visible = false;
+
+                var reviewRes = ApiClient.GetAsync<CreditFacilityDto>($"cards/facility/active/{customerId}", token).GetAwaiter().GetResult();
+                if (reviewRes.Success && reviewRes.Data != null && reviewRes.Data.Status == "Pending")
+                {
+                    phHeaderApplyCreditFacility.Visible = false;
+                    pnlCreditFacilityReview.Visible = true;
+                    litReviewLimit.Text = $"\u20B9{reviewRes.Data.TotalLimit:N2}";
+                }
+                else
+                {
+                    phHeaderApplyCreditFacility.Visible = true;
+                    pnlCreditFacilityReview.Visible = false;
+                }
             }
         }
 
-        private void BindPayBillSourceDropdown()
+        #region Modal Toggle Handlers
+        protected void btnOpenDebitModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            txtDebitHolderName.Text = "";
+            txtDebitPin.Text = "";
+            txtConfirmDebitPin.Text = "";
+            pnlDebitCardModal.Visible = true;
+            updCardsWorkspace.Update();
+        }
+
+        protected void btnCancelDebitModal_Click(object sender, EventArgs e)
+        {
+            pnlDebitCardModal.Visible = false;
+            updCardsWorkspace.Update();
+        }
+
+        protected void btnOpenFacilityModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            txtFacilityLimit.Text = "";
+            txtFacilityIncome.Text = "";
+            txtFacilitySource.Text = "";
+            txtFacilityPurpose.Text = "";
+            pnlCreditFacilityModal.Visible = true;
+            updCardsWorkspace.Update();
+        }
+
+        protected void btnCancelFacilityModal_Click(object sender, EventArgs e)
+        {
+            pnlCreditFacilityModal.Visible = false;
+            updCardsWorkspace.Update();
+        }
+
+        protected void btnOpenPayBillModal_Click(object sender, EventArgs e)
+        {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            txtPayBillAmount.Text = "";
+            LoadPayBillSourceAccounts();
+            pnlPayBillModal.Visible = true;
+            updCardsWorkspace.Update();
+        }
+
+        protected void btnCancelPayBillModal_Click(object sender, EventArgs e)
+        {
+            pnlPayBillModal.Visible = false;
+            updCardsWorkspace.Update();
+        }
+
+        protected void lnkToggleReveal_Click(object sender, EventArgs e)
+        {
+            ViewState["IsCardRevealed"] = !(ViewState["IsCardRevealed"] != null && (bool)ViewState["IsCardRevealed"]);
+            LoadCardsList();
+            updCardsWorkspace.Update();
+        }
+
+        private void LoadPayBillSourceAccounts()
         {
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
-            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var facRes = ApiClient.GetAsync<CreditFacilityDto>($"cards/facility/active/{customerId}", token).GetAwaiter().GetResult();
+            decimal outstanding = (facRes.Success && facRes.Data != null) ? facRes.Data.OutstandingBalance : 0m;
+            litModalOutstanding.Text = $"\u20B9{outstanding:N2}";
 
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
             ddlPayBillSource.Items.Clear();
-            var balancesDict = new Dictionary<string, decimal>();
+            ddlPayBillSource.Items.Add(new ListItem("Select Source Deposit Account", "0"));
 
             if (accountsRes.Success && accountsRes.Data != null)
             {
                 foreach (var acc in accountsRes.Data)
                 {
-                    if (acc.Status == "Active" && acc.AccountType != "FD")
+                    if (acc.Status == "Active" && acc.AccountType != "FixedDeposit")
                     {
-                        string text = $"{acc.AccountType} Account ({acc.AccountNumber}) - Bal: \u20B9{acc.Balance:N2}";
-                        ddlPayBillSource.Items.Add(new ListItem(text, acc.AccountId.ToString()));
-                        balancesDict[acc.AccountId.ToString()] = acc.Balance;
+                        ddlPayBillSource.Items.Add(new ListItem($"{acc.AccountType} - {acc.AccountNumber} (\u20B9{acc.Balance:N2})", acc.AccountId.ToString()));
                     }
                 }
             }
-
-            hdnAccountBalancesJson.Value = Newtonsoft.Json.JsonConvert.SerializeObject(balancesDict);
         }
+        #endregion
 
         protected void rptCards_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             if (e.CommandName == "SelectCard")
             {
-                Session["SelectedCardId"] = e.CommandArgument.ToString();
+                pnlSuccess.Visible = false;
+                pnlError.Visible = false;
                 if (pnlPinSuccess != null) pnlPinSuccess.Visible = false;
                 if (lblOldPinError != null) { lblOldPinError.Visible = false; lblOldPinError.Text = ""; }
-                txtOldPin.Text = "";
-                txtNewPin.Text = "";
-                txtConfirmPin.Text = "";
-                txtOldPin.Attributes.Remove("value");
-                txtNewPin.Attributes.Remove("value");
-                txtConfirmPin.Attributes.Remove("value");
+
+                string cardId = e.CommandArgument.ToString();
+                Session["SelectedCardId"] = cardId;
                 LoadCardsList();
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                updCardsWorkspace.Update();
             }
         }
 
@@ -455,40 +447,33 @@ namespace banking_frontend.Customer
             var detailsRes = ApiClient.GetAsync<CardDetailsModel>($"cards/{cardId}", token).GetAwaiter().GetResult();
             if (detailsRes.Success && detailsRes.Data != null)
             {
-                object payload;
-                string successMsg;
+                if (detailsRes.Data.Status == "Replaced")
+                {
+                    ShowErrorMessage("Replaced cards cannot be modified.");
+                    return;
+                }
 
-                if (detailsRes.Data.Status == "Active")
+                if (detailsRes.Data.Status == "Blocked" && detailsRes.Data.BlockedBy == "Admin")
                 {
-                    payload = new { Status = "Blocked", BlockedBy = "User" };
-                    successMsg = "Card successfully blocked!";
+                    ShowErrorMessage("This card was locked by the bank administrator for security reasons. Please contact support to unblock.");
+                    return;
                 }
-                else // Blocked
-                {
-                    if (detailsRes.Data.BlockedBy == "Admin")
-                    {
-                        payload = new { Status = "Blocked", BlockedBy = "AdminRequest" };
-                        successMsg = "Unblock request submitted to the administrator.";
-                    }
-                    else
-                    {
-                        payload = new { Status = "Active", BlockedBy = (string)null };
-                        successMsg = "Card successfully activated!";
-                    }
-                }
+
+                string newStatus = detailsRes.Data.Status == "Blocked" ? "Active" : "Blocked";
+                var payload = new { Status = newStatus };
 
                 var response = ApiClient.PutAsync<object, object>($"cards/{cardId}/status", payload, token).GetAwaiter().GetResult();
                 if (response.Success)
                 {
-                    ShowSuccessMessage(successMsg);
                     LoadCardsList();
+                    ShowSuccessMessage($"Card has been successfully {(newStatus == "Active" ? "unblocked and activated" : "blocked")}.");
                 }
                 else
                 {
                     ShowErrorMessage(response.Message ?? "Failed to update card status.");
                 }
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
             }
+            updCardsWorkspace.Update();
         }
 
         protected void btnReplaceCard_Click(object sender, EventArgs e)
@@ -514,7 +499,7 @@ namespace banking_frontend.Customer
             {
                 ShowErrorMessage(response.Message ?? "Failed to initiate replacement.");
             }
-            if (updCardsWorkspace != null) updCardsWorkspace.Update();
+            updCardsWorkspace.Update();
         }
 
         protected void btnUpdatePin_Click(object sender, EventArgs e)
@@ -534,7 +519,7 @@ namespace banking_frontend.Customer
             Page.Validate("PinGroup");
             if (!Page.IsValid)
             {
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -542,7 +527,7 @@ namespace banking_frontend.Customer
             if (string.IsNullOrEmpty(selectedCardIdStr))
             {
                 if (lblOldPinError != null) { lblOldPinError.Text = "Please select a card from your card list first."; lblOldPinError.Visible = true; }
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -556,32 +541,32 @@ namespace banking_frontend.Customer
                 if (detailsRes.Data.Status != "Active")
                 {
                     if (lblOldPinError != null) { lblOldPinError.Text = $"Cannot update PIN for this card. Card status is '{detailsRes.Data.Status}'."; lblOldPinError.Visible = true; }
-                    if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                    updCardsWorkspace.Update();
                     return;
                 }
                 if (detailsRes.Data.IsReplacementPending)
                 {
                     if (lblOldPinError != null) { lblOldPinError.Text = "Cannot update PIN while card replacement is pending."; lblOldPinError.Visible = true; }
-                    if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                    updCardsWorkspace.Update();
                     return;
                 }
             }
 
             if (string.IsNullOrEmpty(oldPin) || string.IsNullOrEmpty(newPin) || string.IsNullOrEmpty(confirmPin))
             {
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (newPin != confirmPin)
             {
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (oldPin.Length != 4 || !oldPin.All(char.IsDigit) || newPin.Length != 4 || !newPin.All(char.IsDigit))
             {
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -605,7 +590,6 @@ namespace banking_frontend.Customer
                 txtNewPin.Attributes.Remove("value");
                 txtConfirmPin.Attributes.Remove("value");
                 LoadCardsList();
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
             }
             else
             {
@@ -615,8 +599,8 @@ namespace banking_frontend.Customer
                     lblOldPinError.Text = HttpUtility.HtmlEncode(response.Message ?? "Invalid current PIN.");
                     lblOldPinError.Visible = true;
                 }
-                if (updCardsWorkspace != null) updCardsWorkspace.Update();
             }
+            updCardsWorkspace.Update();
         }
 
         protected void btnPayBill_Click(object sender, EventArgs e)
@@ -630,12 +614,16 @@ namespace banking_frontend.Customer
             if (string.IsNullOrEmpty(sourceAccIdStr) || sourceAccIdStr == "0")
             {
                 ShowErrorMessage("Please select a source deposit account to pay the bill.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (string.IsNullOrEmpty(amountStr) || !decimal.TryParse(amountStr, out decimal amount) || amount <= 0)
             {
                 ShowErrorMessage("Please enter a valid positive payment amount greater than \u20B90.00.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -652,18 +640,24 @@ namespace banking_frontend.Customer
             if (sourceAcc == null)
             {
                 ShowErrorMessage("Selected source deposit account could not be found.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (sourceAcc.Status != "Active")
             {
                 ShowErrorMessage($"Source deposit account is not active (Status: {sourceAcc.Status}). Payment blocked.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (sourceAcc.Balance < amount)
             {
                 ShowErrorMessage($"Insufficient funds in selected source account. Available Balance: \u20B9{sourceAcc.Balance:N2}.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -675,12 +669,16 @@ namespace banking_frontend.Customer
             if (outstanding <= 0)
             {
                 ShowErrorMessage("You currently have no outstanding credit balance to pay.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (amount > outstanding)
             {
                 ShowErrorMessage($"Payment amount exceeds current outstanding balance of \u20B9{outstanding:N2}.");
+                pnlPayBillModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -701,6 +699,8 @@ namespace banking_frontend.Customer
                 if (string.IsNullOrEmpty(selectedCardIdStr))
                 {
                     ShowErrorMessage("No active credit facility or selected credit card found to pay bill.");
+                    pnlPayBillModal.Visible = true;
+                    updCardsWorkspace.Update();
                     return;
                 }
                 int cardId = Convert.ToInt32(selectedCardIdStr);
@@ -711,21 +711,24 @@ namespace banking_frontend.Customer
             {
                 ShowSuccessMessage($"Credit bill payment of \u20B9{amount:N2} was successful! Outstanding balance and available limit updated.");
                 txtPayBillAmount.Text = "";
+                pnlPayBillModal.Visible = false;
                 LoadCardsList();
             }
             else
             {
                 ShowErrorMessage(response.Message ?? "Failed to process bill payment.");
+                pnlPayBillModal.Visible = true;
             }
+            updCardsWorkspace.Update();
         }
-
 
         protected void btnIssueDebit_Click(object sender, EventArgs e)
         {
             Page.Validate("DebitIssueGroup");
             if (!Page.IsValid)
             {
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -739,28 +742,32 @@ namespace banking_frontend.Customer
             if (string.IsNullOrEmpty(holderName))
             {
                 ShowErrorMessage("Cardholder name is required.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (string.IsNullOrEmpty(pin) || pin.Length != 4 || !pin.All(char.IsDigit))
             {
                 ShowErrorMessage("PIN must be exactly 4 digits.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (string.IsNullOrEmpty(confirmPin) || confirmPin.Length != 4 || !confirmPin.All(char.IsDigit))
             {
                 ShowErrorMessage("Confirm PIN must be exactly 4 digits.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (pin != confirmPin)
             {
                 ShowErrorMessage("PIN and Confirm PIN do not match.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -768,7 +775,8 @@ namespace banking_frontend.Customer
             if (string.IsNullOrEmpty(activeIdStr))
             {
                 ShowErrorMessage("Please select an active account first.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
             int activeAccountId = Convert.ToInt32(activeIdStr);
@@ -793,15 +801,16 @@ namespace banking_frontend.Customer
                 txtDebitHolderName.Text = "";
                 txtDebitPin.Text = "";
                 txtConfirmDebitPin.Text = "";
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseDebitModalScript", "if (typeof closeDebitCardModal === 'function') { closeDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'none'; }", true);
+                pnlDebitCardModal.Visible = false;
                 LoadCardsList();
             }
             else
             {
                 ShowErrorMessage(response.Message ?? "Failed to issue virtual debit card.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenDebitModalScript", "if (typeof openDebitCardModal === 'function') { openDebitCardModal(); } else { var m = document.getElementById('pnlDebitCardModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlDebitCardModal.Visible = true;
                 LoadCardsList();
             }
+            updCardsWorkspace.Update();
         }
 
         protected void btnSubmitFacility_Click(object sender, EventArgs e)
@@ -809,7 +818,8 @@ namespace banking_frontend.Customer
             Page.Validate("FacilityGroup");
             if (!Page.IsValid)
             {
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -825,35 +835,40 @@ namespace banking_frontend.Customer
             if (string.IsNullOrEmpty(limitStr) || !decimal.TryParse(limitStr, out decimal limit) || limit <= 0)
             {
                 ShowErrorMessage("Please enter a valid positive requested credit limit.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (limit < 100m || limit > 500000m)
             {
                 ShowErrorMessage("Requested credit facility limit must be between \u20B9100.00 and \u20B9500,000.00.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (string.IsNullOrEmpty(incomeStr) || !decimal.TryParse(incomeStr, out decimal income) || income <= 0)
             {
                 ShowErrorMessage("Please enter a valid positive monthly income.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (string.IsNullOrEmpty(source))
             {
                 ShowErrorMessage("Income source is required.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
             if (string.IsNullOrEmpty(purpose))
             {
                 ShowErrorMessage("Borrowing purpose is required.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
+                updCardsWorkspace.Update();
                 return;
             }
 
@@ -874,22 +889,20 @@ namespace banking_frontend.Customer
             if (response.Success)
             {
                 ShowSuccessMessage("Credit Facility application submitted successfully! Our underwriting team will review it.");
-
-                // Clear fields
                 txtFacilityLimit.Text = "";
                 txtFacilityIncome.Text = "";
                 txtFacilitySource.Text = "";
                 txtFacilityPurpose.Text = "";
-
-                ScriptManager.RegisterStartupScript(this, GetType(), "CloseFacilityModalScript", "if (typeof closeCreditFacilityModal === 'function') { closeCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'none'; }", true);
+                pnlCreditFacilityModal.Visible = false;
                 LoadCardsList();
             }
             else
             {
                 ShowErrorMessage(response.Message ?? "Failed to submit credit facility application.");
-                ScriptManager.RegisterStartupScript(this, GetType(), "ReopenFacilityModalScript", "if (typeof openCreditFacilityModal === 'function') { openCreditFacilityModal(); } else { var m = document.getElementById('pnlCreditFacilityModal'); if (m) m.style.display = 'flex'; }", true);
+                pnlCreditFacilityModal.Visible = true;
                 LoadCardsList();
             }
+            updCardsWorkspace.Update();
         }
 
         protected void btnRequestCreditCard_Click(object sender, EventArgs e)
@@ -910,6 +923,7 @@ namespace banking_frontend.Customer
             {
                 ShowErrorMessage(response.Message ?? "Failed to request Credit Card.");
             }
+            updCardsWorkspace.Update();
         }
 
         private string GetUnmaskedCardNumber(int cardId, string masked)

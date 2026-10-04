@@ -17,9 +17,13 @@ public class FDService
 
     public async Task<FDResult> CreateFDAsync(int customerId, int fundingAccountId, int branchId, decimal principalAmount, decimal interestRate, int tenureMonths, bool autoRenewal = false)
     {
-        if (principalAmount < 1000)
+        if (principalAmount < 1000m)
         {
-            return new FDResult(false, "Minimum deposit for a Fixed Deposit is 1,000 units.");
+            return new FDResult(false, "Minimum deposit for a Fixed Deposit is \u20B91,000.00.");
+        }
+        if (principalAmount > 10000000m)
+        {
+            return new FDResult(false, "Maximum deposit cap for a Fixed Deposit is \u20B910,000,000.00 (\u20B91 Crore).");
         }
 
         using var conn = _db.CreateConnection() as SqlConnection;

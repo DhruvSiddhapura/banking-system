@@ -17,6 +17,15 @@ public class LoanService
 
     public async Task<LoanResult> ApplyLoanAsync(int customerId, int branchId, decimal loanAmount, decimal interestRate, int tenureMonths, int disbursementAccountId)
     {
+        if (loanAmount < 10000m)
+        {
+            return new LoanResult(false, "Minimum loan application amount is \u20B910,000.00.");
+        }
+        if (loanAmount > 5000000m)
+        {
+            return new LoanResult(false, "Maximum loan application cap is \u20B95,000,000.00 (\u20B950 Lakhs).");
+        }
+
         using var conn = _db.CreateConnection() as SqlConnection;
         await conn!.OpenAsync();
 

@@ -525,7 +525,12 @@ namespace banking_frontend.Customer
             }
             else if (principal < 1000m)
             {
-                cvFDPrincipal.ErrorMessage = "Minimum principal investment cap is \u20B91,000.00.";
+                cvFDPrincipal.ErrorMessage = "Minimum principal investment is \u20B91,000.00.";
+                cvFDPrincipal.IsValid = false;
+            }
+            else if (principal > 10000000m)
+            {
+                cvFDPrincipal.ErrorMessage = "Maximum principal investment cap is \u20B910,000,000.00 (\u20B91 Crore).";
                 cvFDPrincipal.IsValid = false;
             }
             else if (selectedAccount != null && cvFundingAccount.IsValid)

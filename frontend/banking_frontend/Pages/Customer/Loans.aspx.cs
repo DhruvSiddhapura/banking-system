@@ -607,7 +607,17 @@ namespace banking_frontend.Customer
             }
             else if (!decimal.TryParse(amountStr, out amount) || amount <= 0)
             {
-                cvApplyAmount.ErrorMessage = "Loan principal amount must be a valid positive numerical value greater than ₹0.00.";
+                cvApplyAmount.ErrorMessage = "Loan principal amount must be a valid positive numerical value greater than \u20B90.00.";
+                cvApplyAmount.IsValid = false;
+            }
+            else if (amount < 10000m)
+            {
+                cvApplyAmount.ErrorMessage = "Minimum loan principal application amount is \u20B910,000.00.";
+                cvApplyAmount.IsValid = false;
+            }
+            else if (amount > 5000000m)
+            {
+                cvApplyAmount.ErrorMessage = "Maximum loan principal application cap is \u20B95,000,000.00 (\u20B950 Lakhs).";
                 cvApplyAmount.IsValid = false;
             }
 
