@@ -46,7 +46,7 @@ namespace banking_frontend.Auth
             // Step 3 parameters
             string accountType = ddlAccountType.SelectedValue;
             string depositStr = txtInitialDeposit.Text;
-            string currency = ddlCurrency.SelectedValue;
+            string currency = "INR";
             string panNumber = txtPAN.Text.Trim();
             string aadhaarNumber = txtAadhaar.Text.Trim();
             string drivingLicenceNumber = txtDrivingLicence.Text.Trim();
@@ -138,51 +138,8 @@ namespace banking_frontend.Auth
             Session["RegisterOTP"] = otpCode;
 
             // Send Verification Email
-            string subject = "Apex Banking - Complete Your Account Registration";
-            string body = $@"
-                <div style='font-family: sans-serif; padding: 25px; background: #0f172a; color: #f8fafc; border-radius: 12px; max-width: 600px; margin: auto; border: 1px solid #1e293b;'>
-                    <h2 style='color: #2563eb; text-align: center; margin-bottom: 20px; font-weight: 700; letter-spacing: 1px;'>APEX DIGITAL BANKING</h2>
-                    <p style='font-size: 15px; line-height: 1.5;'>Hello <strong>{firstName} {lastName}</strong>,</p>
-                    <p style='font-size: 15px; line-height: 1.5;'>Thank you for submitting your account application. To complete your digital registration, please verify your email address using the 6-digit One-Time Password (OTP) below:</p>
-                    
-                    <div style='background: rgba(37, 99, 235, 0.1); border: 2px solid rgba(37, 99, 235, 0.25); padding: 15px; border-radius: 10px; font-size: 28px; font-weight: 700; text-align: center; color: #3b82f6; letter-spacing: 8px; margin: 25px auto; max-width: 250px;'>
-                        {otpCode}
-                    </div>
-
-                    <div style='background: #1e293b; padding: 15px; border-radius: 8px; margin: 20px 0;'>
-                        <h3 style='color: #f8fafc; margin-top: 0; margin-bottom: 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;'>Application Summary:</h3>
-                        <table style='width: 100%; font-size: 13px; color: #cbd5e1; border-collapse: collapse;'>
-                            <tr>
-                                <td style='padding: 4px 0; font-weight: 600;'>Username:</td>
-                                <td style='padding: 4px 0; text-align: right;'>{username}</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 4px 0; font-weight: 600;'>Full Name:</td>
-                                <td style='padding: 4px 0; text-align: right;'>{firstName} {lastName}</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 4px 0; font-weight: 600;'>Email:</td>
-                                <td style='padding: 4px 0; text-align: right;'>{email}</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 4px 0; font-weight: 600;'>Account Type:</td>
-                                <td style='padding: 4px 0; text-align: right;'>{accountType}</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 4px 0; font-weight: 600;'>Initial Deposit:</td>
-                                <td style='padding: 4px 0; text-align: right; color: #10b981; font-weight: 600;'>{initialDeposit:C2} ({currency})</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 4px 0; font-weight: 600;'>Phone:</td>
-                                <td style='padding: 4px 0; text-align: right;'>{phone}</td>
-                            </tr>
-                        </table>
-                    </div>
-
-                    <p style='font-size: 12px; color: #94a3b8;'>This verification code is valid for 5 minutes. If you did not initiate this request, please contact our support team immediately.</p>
-                    <hr style='border: none; border-top: 1px solid #334155; margin: 25px 0;' />
-                    <p style='font-size: 11px; text-align: center; color: #64748b;'>Apex Banking Inc. &bull; Secure Digital Vault Platform</p>
-                </div>";
+            string subject = "Apex Bank - Registration OTP";
+            string body = $@"<div style='font-family: Arial, sans-serif; font-size: 16px; color: #111827; padding: 10px;'><strong>Apex Bank:</strong> Your OTP for registration is <strong style='color: #2563eb;'>{otpCode}</strong>.</div>";
 
             bool emailSent = EmailSender.SendEmail(email, subject, body);
 

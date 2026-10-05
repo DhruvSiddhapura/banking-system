@@ -27,10 +27,30 @@ namespace banking_frontend.Helpers
 
                 using (var mail = new MailMessage())
                 {
-                    mail.From = new MailAddress(username, "Apex Digital Banking");
-                    mail.To.Add(toEmail);
+                    mail.From = new MailAddress(username.Trim(), "Apex Bank", System.Text.Encoding.UTF8);
+                    mail.Sender = new MailAddress(username.Trim(), "Apex Bank", System.Text.Encoding.UTF8);
+                    mail.ReplyToList.Add(new MailAddress(username.Trim(), "Apex Bank", System.Text.Encoding.UTF8));
+                    mail.To.Add(new MailAddress(toEmail.Trim()));
                     mail.Subject = subject;
-                    mail.Body = body;
+                    mail.SubjectEncoding = System.Text.Encoding.UTF8;
+                    mail.BodyEncoding = System.Text.Encoding.UTF8;
+                    mail.HeadersEncoding = System.Text.Encoding.UTF8;
+                    mail.Priority = MailPriority.High;
+                    mail.Headers.Add("X-Priority", "1");
+                    mail.Headers.Add("X-MSMail-Priority", "High");
+                    mail.Headers.Add("Importance", "High");
+
+                    // Create plain text fallback by stripping HTML tags
+                    string plainTextBody = System.Text.RegularExpressions.Regex.Replace(body, "<.*?>", string.Empty)
+                        .Replace("&bull;", "*")
+                        .Replace("&nbsp;", " ")
+                        .Trim();
+
+                    var plainView = AlternateView.CreateAlternateViewFromString(plainTextBody, System.Text.Encoding.UTF8, "text/plain");
+                    var htmlView = AlternateView.CreateAlternateViewFromString(body, System.Text.Encoding.UTF8, "text/html");
+
+                    mail.AlternateViews.Add(plainView);
+                    mail.AlternateViews.Add(htmlView);
                     mail.IsBodyHtml = true;
 
                     using (var smtp = new SmtpClient(host, port))
@@ -39,7 +59,7 @@ namespace banking_frontend.Helpers
                         smtp.EnableSsl = enableSsl;
                         smtp.UseDefaultCredentials = false;
                         smtp.Credentials = new NetworkCredential(username.Trim(), password.Trim());
-                        smtp.Timeout = 10000; // 10 seconds timeout
+                        smtp.Timeout = 15000; // 15 seconds timeout
                         smtp.Send(mail);
                     }
                 }
@@ -53,8 +73,8 @@ namespace banking_frontend.Helpers
                 LogEmail(toEmail, subject, body, $"SMTP ERROR: {ex.Message}\nStackTrace: {ex.StackTrace}");
                 System.Diagnostics.Debug.WriteLine($"SMTP sending note: {ex.Message}");
 
-                // Return true so network/DNS/offline restrictions never block the password recovery OTP verification flow
-                return true;
+                // Return false when SMTP fails so caller can notify or fall back appropriately
+                return false;
             }
         }
 

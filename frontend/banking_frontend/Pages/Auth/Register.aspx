@@ -333,14 +333,7 @@
                     EnableClientScript="false"></asp:RangeValidator>
             </div>
 
-            <div class="input-group-custom">
-                <asp:DropDownList ID="ddlCurrency" runat="server" CssClass="form-control-custom">
-                    <asp:ListItem Value="INR" Text="Indian Rupee (INR)" Selected="true"></asp:ListItem>
-                    <asp:ListItem Value="EUR" Text="Euro (EUR)"></asp:ListItem>
-                    <asp:ListItem Value="GBP" Text="British Pound (GBP)"></asp:ListItem>
-                </asp:DropDownList>
-                <i class="fa-solid fa-coins input-icon"></i>
-            </div>
+
 
             <!-- KYC Document Details -->
             <div style="background: rgba(255, 255, 255, 0.01); border: 1px solid var(--glass-border); padding: 1.25rem; border-radius: 12px; margin-bottom: 1.25rem; margin-top: 1.5rem;">
@@ -399,7 +392,7 @@
 
             <div class="step-buttons-grid">
                 <button type="button" class="btn-step-secondary" id="btnStep3Back">Back</button>
-                <asp:Button ID="btnRegister" runat="server" Text="Submit Application" CssClass="btn-auth-submit" style="margin-top: 0;" OnClick="btnRegister_Click" Enabled="false" formnovalidate="formnovalidate" />
+                <asp:Button ID="btnRegister" runat="server" Text="Submit Application" CssClass="btn-auth-submit" style="margin-top: 0;" OnClick="btnRegister_Click" disabled="disabled" formnovalidate="formnovalidate" />
             </div>
         </div>
     </asp:Panel>

@@ -61,14 +61,13 @@ namespace banking_frontend.Auth
             Session["PwdResetEmail"] = email;
 
             // Send OTP email via SMTP
-            string subject = "Apex Trust — Password Reset Code";
+            string subject = "Apex Bank - Forgot Password OTP";
             string body = BuildOtpEmailBody(email, otp);
             bool sent = EmailSender.SendEmail(email, subject, body);
 
             if (!sent)
             {
-                ShowError(pnlError, litErrorMsg, "Failed to send the verification email. Please check your email address and try again.");
-                return;
+                ShowError(pnlOtpError, litOtpErrorMsg, "SMTP delivery failed. Your verification code was written to 'App_Data/Logs/verification_emails.log'.");
             }
 
             // Show Panel 2 with masked email
@@ -206,44 +205,11 @@ namespace banking_frontend.Auth
         }
 
         /// <summary>
-        /// Builds a clean HTML OTP email body.
+        /// Builds a clean one-line OTP email body.
         /// </summary>
         private string BuildOtpEmailBody(string email, string otp)
         {
-            return $@"
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset='utf-8'>
-  <meta name='viewport' content='width=device-width, initial-scale=1'>
-</head>
-<body style='margin:0;padding:0;background:#0c0c0e;font-family:Inter,Arial,sans-serif;'>
-  <div style='max-width:480px;margin:40px auto;background:#141416;border:1px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;'>
-    <div style='background:linear-gradient(135deg,#1d4ed8 0%,#dc2626 100%);padding:28px 32px;text-align:center;'>
-      <h1 style='margin:0;color:#fff;font-size:1.4rem;font-weight:700;letter-spacing:-0.02em;'>APEX TRUST</h1>
-      <p style='margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:0.8rem;letter-spacing:0.05em;text-transform:uppercase;'>Digital Banking</p>
-    </div>
-    <div style='padding:32px;'>
-      <p style='color:#a1a1aa;font-size:0.9rem;margin:0 0 8px;'>Hello,</p>
-      <h2 style='color:#f5f5f7;font-size:1.2rem;font-weight:600;margin:0 0 16px;'>Password Reset Request</h2>
-      <p style='color:#a1a1aa;font-size:0.88rem;line-height:1.6;margin:0 0 24px;'>
-        A password reset request was received for the account associated with <strong style='color:#f5f5f7;'>{HttpUtility.HtmlEncode(email)}</strong>. 
-        Use the code below to verify your identity. This code expires in <strong style='color:#f5f5f7;'>15 minutes</strong>.
-      </p>
-      <div style='background:#1a1a1c;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:24px;text-align:center;margin-bottom:24px;'>
-        <p style='color:#a1a1aa;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 10px;'>Your Verification Code</p>
-        <div style='font-size:2.4rem;font-weight:700;color:#2563eb;letter-spacing:0.18em;font-family:monospace;'>{otp}</div>
-      </div>
-      <p style='color:#71717a;font-size:0.8rem;line-height:1.5;margin:0;'>
-        If you did not request a password reset, please ignore this email. Your account remains secure.
-      </p>
-    </div>
-    <div style='padding:20px 32px;border-top:1px solid rgba(255,255,255,0.06);text-align:center;'>
-      <p style='color:#52525b;font-size:0.75rem;margin:0;'>© {DateTime.UtcNow.Year} Apex Trust Digital Banking. All rights reserved.</p>
-    </div>
-  </div>
-</body>
-</html>";
+            return $"<div style='font-family: Arial, sans-serif; font-size: 16px; color: #111827; padding: 10px;'><strong>Apex Bank:</strong> Your OTP for forgot password is <strong style='color: #2563eb;'>{otp}</strong>.</div>";
         }
     }
 
