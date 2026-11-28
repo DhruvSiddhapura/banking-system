@@ -319,7 +319,7 @@
                         <div class="form-group-custom" style="margin-bottom: 0;">
                             <label style="font-size: 0.95rem; color: var(--text-primary); display: block; margin-bottom: 0.6rem; font-weight: 600;">Amount (&#8377;)</label>
                             <div class="input-group-custom">
-                                <i class="fa-solid fa-dollar-sign input-icon"></i>
+                                <i class="fa-solid input-icon">&#x20B9;</i>
                                 <asp:TextBox ID="txtOpAmount" runat="server" CssClass="form-control-custom" placeholder="e.g. 500"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvOpAmount" runat="server" ControlToValidate="txtOpAmount" ErrorMessage="Amount is required." Display="Dynamic" CssClass="error-message" EnableClientScript="false" ValidationGroup="QuickOpGroup" />

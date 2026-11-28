@@ -277,7 +277,7 @@
                     </asp:LinkButton>
 
                     <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-hand-holding-dollar" style="color: var(--accent-primary); font-size: 1.35rem;"></i>
+                        <i class="fa-solid fa-hand-holding-rupee" style="color: var(--accent-primary); font-size: 1.35rem;"></i>
                         <span>Apply for New Loan Facility</span>
                     </h3>
                     <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Instantly request secondary consumer loan agreements connected directly to your credit rating.</p>
@@ -303,7 +303,7 @@
                         <div class="form-group-custom" style="margin-bottom:0;">
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Required Principal Amount (&#x20B9;)</label>
                             <div class="input-group-custom">
-                                <i class="fa-solid fa-dollar-sign input-icon"></i>
+                                <i class="fa-solid input-icon">&#x20B9;</i>
                                 <asp:TextBox ID="txtApplyAmount" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;10,000 - Max &#x20B9;50,00,000" Text="10000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtApplyAmount_TextChanged" autocomplete="off"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvApplyAmount" runat="server" 

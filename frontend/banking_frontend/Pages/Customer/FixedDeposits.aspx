@@ -292,7 +292,7 @@
                         <div class="form-group-custom" style="margin-bottom:0;">
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px; font-weight:600; text-transform:uppercase;">Investment Principal (&#x20B9;)</label>
                             <div class="input-group-custom">
-                                <i class="fa-solid fa-dollar-sign input-icon"></i>
+                                <i class="fa-solid input-icon">&#x20B9;</i>
                                 <asp:TextBox ID="txtFDPrincipal" runat="server" CssClass="form-control-custom" placeholder="Min &#x20B9;1,000 - Max &#x20B9;1,00,00,000" ClientIDMode="Static" AutoPostBack="true" OnTextChanged="txtFDPrincipal_TextChanged" autocomplete="off"></asp:TextBox>
                             </div>
                             <asp:RequiredFieldValidator ID="rfvFDPrincipal" runat="server" 

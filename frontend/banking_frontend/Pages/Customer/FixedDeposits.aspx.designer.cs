@@ -24,6 +24,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.UpdatePanel updFDWorkspace;
 
         /// <summary>
+        /// btnOpenCreateFDModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnOpenCreateFDModal;
+
+        /// <summary>
         /// pnlSuccess control.
         /// </summary>
         /// <remarks>
@@ -67,6 +76,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlEmptyState;
+
+        /// <summary>
+        /// btnOpenCreateFDModalEmpty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnOpenCreateFDModalEmpty;
 
         /// <summary>
         /// pnlFDWorkspace control.
@@ -330,6 +348,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.GridView gvFDHistory;
 
         /// <summary>
+        /// updCreateFDModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.UpdatePanel updCreateFDModal;
+
+        /// <summary>
         /// pnlCreateFDModal control.
         /// </summary>
         /// <remarks>
@@ -339,13 +366,13 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Panel pnlCreateFDModal;
 
         /// <summary>
-        /// updCreateFDModal control.
+        /// btnCloseCreateFDModal control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.UpdatePanel updCreateFDModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseCreateFDModal;
 
         /// <summary>
         /// ddlFundingAccount control.
@@ -447,6 +474,24 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvTerms;
 
         /// <summary>
+        /// litLiveRate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litLiveRate;
+
+        /// <summary>
+        /// litLiveMaturity control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litLiveMaturity;
+
+        /// <summary>
         /// cvFDGeneralError control.
         /// </summary>
         /// <remarks>
@@ -456,34 +501,13 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvFDGeneralError;
 
         /// <summary>
-        /// btnOpenCreateFDModal control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Button btnOpenCreateFDModal;
-
-        /// <summary>
-        /// btnOpenCreateFDModalEmpty control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Button btnOpenCreateFDModalEmpty;
-
-        /// <summary>
-        /// btnCloseCreateFDModal control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.LinkButton btnCloseCreateFDModal;
-
-        /// <summary>
         /// btnCancelCreateFDModal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCancelCreateFDModal;
-
-        /// <summary>
-        /// litLiveRate control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Literal litLiveRate;
-
-        /// <summary>
-        /// litLiveMaturity control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Literal litLiveMaturity;
 
         /// <summary>
         /// btnCreateFD control.
@@ -497,61 +521,109 @@ namespace banking_frontend.Customer
         /// <summary>
         /// updCloseFDModal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.UpdatePanel updCloseFDModal;
 
         /// <summary>
         /// pnlCloseFDModal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlCloseFDModal;
 
         /// <summary>
         /// btnCloseCloseFDModal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.LinkButton btnCloseCloseFDModal;
 
         /// <summary>
         /// litCloseModalHeading control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litCloseModalHeading;
 
         /// <summary>
         /// litCloseModalFDId control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litCloseModalFDId;
 
         /// <summary>
         /// litCloseModalPrincipal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litCloseModalPrincipal;
 
         /// <summary>
         /// litCloseModalPayout control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litCloseModalPayout;
 
         /// <summary>
         /// ddlCloseDestinationAccount control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::banking_frontend.Controls.DropDown ddlCloseDestinationAccount;
 
         /// <summary>
         /// cvCloseDestinationAccount control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.CustomValidator cvCloseDestinationAccount;
 
         /// <summary>
         /// cvCloseFDGeneralError control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.CustomValidator cvCloseFDGeneralError;
 
         /// <summary>
         /// btnCancelCloseFDModal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCancelCloseFDModal;
 
         /// <summary>
         /// btnConfirmCloseFD control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnConfirmCloseFD;
     }
 }

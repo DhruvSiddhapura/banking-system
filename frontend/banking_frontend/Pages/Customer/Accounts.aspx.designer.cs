@@ -24,15 +24,6 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.UpdatePanel updAccountsWorkspace;
 
         /// <summary>
-        /// updOpenAccountModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.UpdatePanel updOpenAccountModal;
-
-        /// <summary>
         /// btnShowOpenAccountModal control.
         /// </summary>
         /// <remarks>
@@ -483,6 +474,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.TextBox txtOpAmount;
 
         /// <summary>
+        /// rfvOpAmount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvOpAmount;
+
+        /// <summary>
         /// rvOpAmount control.
         /// </summary>
         /// <remarks>
@@ -537,6 +537,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Button btnRenameAccount;
 
         /// <summary>
+        /// rfvRenameNickname control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvRenameNickname;
+
+        /// <summary>
         /// btnViewLedger control.
         /// </summary>
         /// <remarks>
@@ -544,15 +553,6 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnViewLedger;
-
-        /// <summary>
-        /// btnDownloadDetails control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnDownloadDetails;
 
         /// <summary>
         /// btnDownloadAccStatement control.
@@ -589,6 +589,87 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblDangerZoneError;
+
+        /// <summary>
+        /// pnlNomineeModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlNomineeModal;
+
+        /// <summary>
+        /// btnCloseNomineeModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseNomineeModal;
+
+        /// <summary>
+        /// txtNomineeName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtNomineeName;
+
+        /// <summary>
+        /// rfvNomineeName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvNomineeName;
+
+        /// <summary>
+        /// revNomineeName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revNomineeName;
+
+        /// <summary>
+        /// ddlNomRelation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::banking_frontend.Controls.DropDown ddlNomRelation;
+
+        /// <summary>
+        /// chkPrimaryNominee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CheckBox chkPrimaryNominee;
+
+        /// <summary>
+        /// btnCancelNominee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnCancelNominee;
+
+        /// <summary>
+        /// btnSubmitNominee control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnSubmitNominee;
 
         /// <summary>
         /// pnlOpenAccountModal control.
@@ -670,68 +751,5 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnOpenNewAccount;
-
-        /// <summary>
-        /// pnlNomineeModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlNomineeModal;
-
-        /// <summary>
-        /// btnCloseNomineeModal control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnCloseNomineeModal;
-
-        /// <summary>
-        /// txtNomineeName control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtNomineeName;
-
-        /// <summary>
-        /// ddlNomRelation control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::banking_frontend.Controls.DropDown ddlNomRelation;
-
-        /// <summary>
-        /// chkPrimaryNominee control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkPrimaryNominee;
-
-        /// <summary>
-        /// btnCancelNominee control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCancelNominee;
-
-        /// <summary>
-        /// btnSubmitNominee control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnSubmitNominee;
     }
 }

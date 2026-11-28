@@ -303,6 +303,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Literal litRejectedMsg;
 
         /// <summary>
+        /// updPayEmiModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.UpdatePanel updPayEmiModal;
+
+        /// <summary>
         /// pnlPayEmiModal control.
         /// </summary>
         /// <remarks>
@@ -312,13 +321,13 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Panel pnlPayEmiModal;
 
         /// <summary>
-        /// updPayEmiModal control.
+        /// btnClosePayEmiModal control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.UpdatePanel updPayEmiModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnClosePayEmiModal;
 
         /// <summary>
         /// ddlFundingAccount control.
@@ -384,6 +393,15 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvPayEmiGeneralError;
 
         /// <summary>
+        /// btnCancelPayEmiModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnCancelPayEmiModal;
+
+        /// <summary>
         /// btnPayEMI control.
         /// </summary>
         /// <remarks>
@@ -391,6 +409,15 @@ namespace banking_frontend.Customer
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnPayEMI;
+
+        /// <summary>
+        /// updApplyLoanModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.UpdatePanel updApplyLoanModal;
 
         /// <summary>
         /// pnlApplyLoanModal control.
@@ -402,13 +429,13 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.Panel pnlApplyLoanModal;
 
         /// <summary>
-        /// updApplyLoanModal control.
+        /// btnCloseApplyLoanModal control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.UpdatePanel updApplyLoanModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseApplyLoanModal;
 
         /// <summary>
         /// ddlApplyType control.
@@ -501,6 +528,24 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvApplyDisbursementAccount;
 
         /// <summary>
+        /// litLiveLoanRate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litLiveLoanRate;
+
+        /// <summary>
+        /// litLiveLoanEMI control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litLiveLoanEMI;
+
+        /// <summary>
         /// cvApplyGeneralError control.
         /// </summary>
         /// <remarks>
@@ -510,33 +555,12 @@ namespace banking_frontend.Customer
         protected global::System.Web.UI.WebControls.CustomValidator cvApplyGeneralError;
 
         /// <summary>
-        /// btnClosePayEmiModal control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.LinkButton btnClosePayEmiModal;
-
-        /// <summary>
-        /// btnCancelPayEmiModal control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Button btnCancelPayEmiModal;
-
-        /// <summary>
-        /// btnCloseApplyLoanModal control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.LinkButton btnCloseApplyLoanModal;
-
-        /// <summary>
-        /// litLiveLoanRate control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Literal litLiveLoanRate;
-
-        /// <summary>
-        /// litLiveLoanEMI control.
-        /// </summary>
-        protected global::System.Web.UI.WebControls.Literal litLiveLoanEMI;
-
-        /// <summary>
         /// btnCancelApplyLoanModal control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCancelApplyLoanModal;
 
         /// <summary>
