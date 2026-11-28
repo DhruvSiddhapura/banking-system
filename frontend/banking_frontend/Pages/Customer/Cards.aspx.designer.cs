@@ -13,6 +13,7 @@ namespace banking_frontend.Customer
 
     public partial class Cards
     {
+        protected global::System.Web.UI.UpdatePanel updHeaderActions;
         protected global::System.Web.UI.WebControls.PlaceHolder phHeaderGetDebitCard;
         protected global::System.Web.UI.WebControls.LinkButton btnOpenDebitModal;
         protected global::System.Web.UI.WebControls.PlaceHolder phHeaderApplyCreditFacility;
@@ -89,6 +90,9 @@ namespace banking_frontend.Customer
 
         protected global::System.Web.UI.WebControls.Panel pnlDebitCardModal;
         protected global::System.Web.UI.WebControls.LinkButton btnCloseDebitX;
+        protected global::System.Web.UI.WebControls.Panel pnlDebitModalError;
+        protected global::System.Web.UI.WebControls.Literal litDebitModalError;
+        protected global::banking_frontend.Controls.DropDown ddlDebitAccount;
         protected global::System.Web.UI.WebControls.TextBox txtDebitHolderName;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDebitHolderName;
         protected global::System.Web.UI.WebControls.TextBox txtDebitPin;
@@ -103,6 +107,8 @@ namespace banking_frontend.Customer
 
         protected global::System.Web.UI.WebControls.Panel pnlCreditFacilityModal;
         protected global::System.Web.UI.WebControls.LinkButton btnCloseFacilityX;
+        protected global::System.Web.UI.WebControls.Panel pnlFacilityModalError;
+        protected global::System.Web.UI.WebControls.Literal litFacilityModalError;
         protected global::System.Web.UI.WebControls.TextBox txtFacilityLimit;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilityLimit;
         protected global::System.Web.UI.WebControls.RangeValidator rvFacilityLimit;
@@ -119,6 +125,8 @@ namespace banking_frontend.Customer
 
         protected global::System.Web.UI.WebControls.Panel pnlPayBillModal;
         protected global::System.Web.UI.WebControls.LinkButton btnClosePayBillX;
+        protected global::System.Web.UI.WebControls.Panel pnlPayBillModalError;
+        protected global::System.Web.UI.WebControls.Literal litPayBillModalError;
         protected global::System.Web.UI.WebControls.Literal litModalOutstanding;
         protected global::banking_frontend.Controls.DropDown ddlPayBillSource;
         protected global::System.Web.UI.WebControls.TextBox txtPayBillAmount;

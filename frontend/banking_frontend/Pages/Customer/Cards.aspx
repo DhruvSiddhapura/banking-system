@@ -12,19 +12,23 @@
             <h1 style="font-size: 2rem; background: linear-gradient(135deg, var(--text-primary) 60%, var(--text-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.25rem;">Card Management</h1>
             <p style="color: var(--text-secondary); font-size: 0.95rem;">Configure and secure your debit and virtual cards.</p>
         </div>
-        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-            <asp:PlaceHolder ID="phHeaderGetDebitCard" runat="server">
-                <asp:LinkButton ID="btnOpenDebitModal" runat="server" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;" OnClick="btnOpenDebitModal_Click" CausesValidation="false">
-                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Get Debit Card
-                </asp:LinkButton>
-            </asp:PlaceHolder>
-            <asp:PlaceHolder ID="phHeaderApplyCreditFacility" runat="server">
-                <asp:LinkButton ID="btnOpenFacilityModal" runat="server" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, #d97706, #b45309); border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;" OnClick="btnOpenFacilityModal_Click" CausesValidation="false">
-                    <i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Apply for Credit Facility
-                </asp:LinkButton>
-            </asp:PlaceHolder>
-            <span class="counter-pill" style="border-color: rgba(37,99,235,0.2);"><i class="fa-solid fa-credit-card" style="color: var(--accent-primary); margin-right: 6px;"></i>Card Security Active</span>
-        </div>
+        <asp:UpdatePanel ID="updHeaderActions" runat="server" UpdateMode="Conditional">
+            <ContentTemplate>
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <asp:PlaceHolder ID="phHeaderGetDebitCard" runat="server">
+                        <asp:LinkButton ID="btnOpenDebitModal" runat="server" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover)); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;" OnClick="btnOpenDebitModal_Click" CausesValidation="false">
+                            <i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Get Debit Card
+                        </asp:LinkButton>
+                    </asp:PlaceHolder>
+                    <asp:PlaceHolder ID="phHeaderApplyCreditFacility" runat="server">
+                        <asp:LinkButton ID="btnOpenFacilityModal" runat="server" CssClass="btn-auth-submit" style="padding: 8px 18px; font-size: 0.88rem; width: auto; min-width: auto; height: 38px; margin: 0; background: linear-gradient(135deg, #d97706, #b45309); border: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;" OnClick="btnOpenFacilityModal_Click" CausesValidation="false">
+                            <i class="fa-solid fa-plus" style="margin-right: 6px;"></i>Apply for Credit Facility
+                        </asp:LinkButton>
+                    </asp:PlaceHolder>
+                    <span class="counter-pill" style="border-color: rgba(37,99,235,0.2);"><i class="fa-solid fa-credit-card" style="color: var(--accent-primary); margin-right: 6px;"></i>Card Security Active</span>
+                </div>
+            </ContentTemplate>
+        </asp:UpdatePanel>
     </div>
 
     <!-- Warnings for FD Accounts -->
@@ -356,7 +360,19 @@
                         
                         <div style="border-bottom: 4px solid rgba(37, 99, 235, 0.25); padding-bottom: 0.6rem; margin-bottom: 1.5rem;"></div>
 
+                        <asp:Panel ID="pnlDebitModalError" runat="server" Visible="false" CssClass="alert-custom alert-custom-danger" style="margin-bottom: 1.25rem;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span><asp:Literal ID="litDebitModalError" runat="server"></asp:Literal></span>
+                        </asp:Panel>
+
                         <div style="display:flex; flex-direction:column; gap:1.25rem; margin-bottom:1.5rem;">
+                            <div class="form-group-custom" style="margin-bottom: 0;">
+                                <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Linked Deposit Account</label>
+                                <div class="input-group-custom">
+                                    <i class="fa-solid fa-wallet input-icon"></i>
+                                    <uc:DropDown ID="ddlDebitAccount" runat="server" />
+                                </div>
+                            </div>
                             <div class="form-group-custom" style="margin-bottom: 0;">
                                 <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Cardholder Name</label>
                                 <div class="input-group-custom">
@@ -449,6 +465,11 @@
                         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Unlock virtual credit cards with a shared limit by applying for a credit facility. Get evaluated up to &#8377;500,000 credit limit based on your profile.</p>
                         
                         <div style="border-bottom: 4px solid rgba(217, 119, 6, 0.35); padding-bottom: 0.6rem; margin-bottom: 1.5rem;"></div>
+
+                        <asp:Panel ID="pnlFacilityModalError" runat="server" Visible="false" CssClass="alert-custom alert-custom-danger" style="margin-bottom: 1.25rem;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span><asp:Literal ID="litFacilityModalError" runat="server"></asp:Literal></span>
+                        </asp:Panel>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem;">
                             <div class="form-group-custom" style="margin-bottom:0;">
@@ -563,6 +584,11 @@
                         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">Pay off your outstanding credit facility balance instantly from one of your active bank accounts.</p>
                         
                         <div style="border-bottom: 4px solid rgba(37, 99, 235, 0.35); padding-bottom: 0.6rem; margin-bottom: 1.25rem;"></div>
+
+                        <asp:Panel ID="pnlPayBillModalError" runat="server" Visible="false" CssClass="alert-custom alert-custom-danger" style="margin-bottom: 1.25rem;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span><asp:Literal ID="litPayBillModalError" runat="server"></asp:Literal></span>
+                        </asp:Panel>
 
                         <!-- Current Total Outstanding Highlight Card -->
                         <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); padding: 0.75rem 1.25rem; border-radius: 10px; margin-bottom: 1.25rem;">

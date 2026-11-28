@@ -149,8 +149,11 @@ public class AdminService
         int pendingLoans = (int)(await cmdPendingLoans.ExecuteScalarAsync() ?? 0);
 
         var cmdPendingCards = new SqlCommand(
-            "SELECT COUNT(1) FROM Cards c WHERE c.Status = 'Active' AND c.CardType = 'Debit' AND CAST(c.IssuedDate AS DATE) = CAST(SYSUTCDATETIME() AS DATE) " +
-            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('ApproveCard', 'RejectCard', 'UnblockCard', 'ReplaceCard') AND al.EntityId = CAST(c.CardId AS VARCHAR(50)))", conn);
+            "SELECT " +
+            "(SELECT COUNT(1) FROM Cards c WHERE c.Status = 'Active' AND c.CardType = 'Debit' AND CAST(c.IssuedDate AS DATE) = CAST(SYSUTCDATETIME() AS DATE) " +
+            "AND NOT EXISTS (SELECT 1 FROM AuditLogs al WHERE al.Module = 'Cards' AND al.Action IN ('ApproveCard', 'RejectCard', 'UnblockCard', 'ReplaceCard') AND al.EntityId = CAST(c.CardId AS VARCHAR(50)))) + " +
+            "(SELECT COUNT(1) FROM CreditFacilities WHERE Status = 'Pending') + " +
+            "(SELECT COUNT(1) FROM CreditCardApplications WHERE Status = 'Pending')", conn);
         int pendingCards = (int)(await cmdPendingCards.ExecuteScalarAsync() ?? 0);
 
         var cmdCardReplacements = new SqlCommand(

@@ -267,7 +267,9 @@ namespace banking_frontend.Customer
             string token = Session["Token"].ToString();
 
             var facRes = ApiClient.GetAsync<CreditFacilityDto>($"cards/facility/active/{customerId}", token).GetAwaiter().GetResult();
-            bool hasActiveFacility = facRes.Success && facRes.Data != null && facRes.Data.Status == "Approved";
+            string facStatus = facRes.Success && facRes.Data != null ? facRes.Data.Status : null;
+            bool hasActiveFacility = string.Equals(facStatus, "Active", StringComparison.OrdinalIgnoreCase) ||
+                                     string.Equals(facStatus, "Approved", StringComparison.OrdinalIgnoreCase);
 
             if (hasActiveFacility)
             {
@@ -291,7 +293,8 @@ namespace banking_frontend.Customer
 
                 // Check pending credit card application
                 var pendingCardRes = ApiClient.GetAsync<CreditCardApplicationDto>($"cards/credit-card/pending/{customerId}", token).GetAwaiter().GetResult();
-                bool hasPendingCreditCardApp = pendingCardRes.Success && pendingCardRes.Data != null;
+                bool hasPendingCreditCardApp = pendingCardRes.Success && pendingCardRes.Data != null &&
+                                               string.Equals(pendingCardRes.Data.Status, "Pending", StringComparison.OrdinalIgnoreCase);
 
                 if (creditCardCount >= 5)
                 {
@@ -317,18 +320,22 @@ namespace banking_frontend.Customer
                 Session["ActiveFacilityId"] = null;
                 pnlCreditFacilityActive.Visible = false;
 
-                var reviewRes = ApiClient.GetAsync<CreditFacilityDto>($"cards/facility/active/{customerId}", token).GetAwaiter().GetResult();
-                if (reviewRes.Success && reviewRes.Data != null && reviewRes.Data.Status == "Pending")
+                if (string.Equals(facStatus, "Pending", StringComparison.OrdinalIgnoreCase))
                 {
                     phHeaderApplyCreditFacility.Visible = false;
                     pnlCreditFacilityReview.Visible = true;
-                    litReviewLimit.Text = $"\u20B9{reviewRes.Data.TotalLimit:N2}";
+                    litReviewLimit.Text = $"\u20B9{facRes.Data.TotalLimit:N2}";
                 }
                 else
                 {
                     phHeaderApplyCreditFacility.Visible = true;
                     pnlCreditFacilityReview.Visible = false;
                 }
+            }
+
+            if (updHeaderActions != null)
+            {
+                updHeaderActions.Update();
             }
         }
 
@@ -337,15 +344,22 @@ namespace banking_frontend.Customer
         {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+            ClearModalError(pnlDebitModalError, litDebitModalError);
             txtDebitHolderName.Text = "";
             txtDebitPin.Text = "";
             txtConfirmDebitPin.Text = "";
+            txtDebitPin.Attributes.Remove("value");
+            txtConfirmDebitPin.Attributes.Remove("value");
+            LoadDebitTargetAccounts();
             pnlDebitCardModal.Visible = true;
             updCardsWorkspace.Update();
         }
 
         protected void btnCancelDebitModal_Click(object sender, EventArgs e)
         {
+            ClearModalError(pnlDebitModalError, litDebitModalError);
+            txtDebitPin.Attributes.Remove("value");
+            txtConfirmDebitPin.Attributes.Remove("value");
             pnlDebitCardModal.Visible = false;
             updCardsWorkspace.Update();
         }
@@ -354,6 +368,7 @@ namespace banking_frontend.Customer
         {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+            ClearModalError(pnlFacilityModalError, litFacilityModalError);
             txtFacilityLimit.Text = "";
             txtFacilityIncome.Text = "";
             txtFacilitySource.Text = "";
@@ -364,6 +379,7 @@ namespace banking_frontend.Customer
 
         protected void btnCancelFacilityModal_Click(object sender, EventArgs e)
         {
+            ClearModalError(pnlFacilityModalError, litFacilityModalError);
             pnlCreditFacilityModal.Visible = false;
             updCardsWorkspace.Update();
         }
@@ -372,6 +388,7 @@ namespace banking_frontend.Customer
         {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+            ClearModalError(pnlPayBillModalError, litPayBillModalError);
             txtPayBillAmount.Text = "";
             LoadPayBillSourceAccounts();
             pnlPayBillModal.Visible = true;
@@ -380,8 +397,79 @@ namespace banking_frontend.Customer
 
         protected void btnCancelPayBillModal_Click(object sender, EventArgs e)
         {
+            ClearModalError(pnlPayBillModalError, litPayBillModalError);
             pnlPayBillModal.Visible = false;
             updCardsWorkspace.Update();
+        }
+
+        private void LoadDebitTargetAccounts()
+        {
+            int customerId = Convert.ToInt32(Session["CustomerId"]);
+            string token = Session["Token"].ToString();
+            string activeIdStr = Session["ActiveAccountId"]?.ToString();
+
+            var accountsRes = ApiClient.GetAsync<List<AccountDto>>($"accounts/customer/{customerId}", token).GetAwaiter().GetResult();
+            var cardsRes = ApiClient.GetAsync<List<CardDisplayDto>>($"cards/customer/{customerId}", token).GetAwaiter().GetResult();
+
+            var accountsWithActiveDebit = new HashSet<int>();
+            if (cardsRes.Success && cardsRes.Data != null)
+            {
+                foreach (var c in cardsRes.Data)
+                {
+                    if (c.AccountId.HasValue && c.CardType == "Debit" && c.Status == "Active")
+                    {
+                        accountsWithActiveDebit.Add(c.AccountId.Value);
+                    }
+                }
+            }
+
+            ddlDebitAccount.Items.Clear();
+            string firstEligibleId = null;
+            bool activeIsEligible = false;
+
+            if (accountsRes.Success && accountsRes.Data != null)
+            {
+                foreach (var acc in accountsRes.Data)
+                {
+                    if (acc.Status == "Active" && acc.AccountType != "FixedDeposit" && acc.AccountType != "FD")
+                    {
+                        bool hasDebit = accountsWithActiveDebit.Contains(acc.AccountId);
+                        string label = hasDebit
+                            ? $"{acc.AccountType} - {acc.AccountNumber} (Active Debit Card Exists)"
+                            : $"{acc.AccountType} - {acc.AccountNumber} (\u20B9{acc.Balance:N2})";
+                        string val = acc.AccountId.ToString();
+                        ddlDebitAccount.Items.Add(new ListItem(label, val));
+
+                        if (!hasDebit)
+                        {
+                            if (firstEligibleId == null) firstEligibleId = val;
+                            if (val == activeIdStr) activeIsEligible = true;
+                        }
+                    }
+                }
+            }
+
+            if (ddlDebitAccount.Items.Count == 0)
+            {
+                ddlDebitAccount.Items.Add(new ListItem("No active Savings/Checking accounts found", "0"));
+                ShowModalError(pnlDebitModalError, litDebitModalError, "An active Savings or Checking account is required to generate a virtual debit card.");
+            }
+            else if (activeIsEligible && !string.IsNullOrEmpty(activeIdStr))
+            {
+                ddlDebitAccount.SelectedValue = activeIdStr;
+            }
+            else if (firstEligibleId != null)
+            {
+                ddlDebitAccount.SelectedValue = firstEligibleId;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(activeIdStr) && ddlDebitAccount.Items.FindByValue(activeIdStr) != null)
+                {
+                    ddlDebitAccount.SelectedValue = activeIdStr;
+                }
+                ShowModalError(pnlDebitModalError, litDebitModalError, "All of your active Savings/Checking accounts already have an active debit card (maximum 1 per account).");
+            }
         }
 
         protected void lnkToggleReveal_Click(object sender, EventArgs e)
@@ -607,23 +695,20 @@ namespace banking_frontend.Customer
         {
             pnlSuccess.Visible = false;
             pnlError.Visible = false;
+            ClearModalError(pnlPayBillModalError, litPayBillModalError);
 
             string sourceAccIdStr = ddlPayBillSource.SelectedValue;
             string amountStr = txtPayBillAmount.Text.Trim();
 
             if (string.IsNullOrEmpty(sourceAccIdStr) || sourceAccIdStr == "0")
             {
-                ShowErrorMessage("Please select a source deposit account to pay the bill.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, "Please select a source deposit account to pay the bill.");
                 return;
             }
 
             if (string.IsNullOrEmpty(amountStr) || !decimal.TryParse(amountStr, out decimal amount) || amount <= 0)
             {
-                ShowErrorMessage("Please enter a valid positive payment amount greater than \u20B90.00.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, "Please enter a valid positive payment amount greater than \u20B90.00.");
                 return;
             }
 
@@ -639,25 +724,19 @@ namespace banking_frontend.Customer
 
             if (sourceAcc == null)
             {
-                ShowErrorMessage("Selected source deposit account could not be found.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, "Selected source deposit account could not be found.");
                 return;
             }
 
             if (sourceAcc.Status != "Active")
             {
-                ShowErrorMessage($"Source deposit account is not active (Status: {sourceAcc.Status}). Payment blocked.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, $"Source deposit account is not active (Status: {sourceAcc.Status}). Payment blocked.");
                 return;
             }
 
             if (sourceAcc.Balance < amount)
             {
-                ShowErrorMessage($"Insufficient funds in selected source account. Available Balance: \u20B9{sourceAcc.Balance:N2}.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, $"Insufficient funds in selected source account. Available Balance: \u20B9{sourceAcc.Balance:N2}.");
                 return;
             }
 
@@ -668,17 +747,13 @@ namespace banking_frontend.Customer
 
             if (outstanding <= 0)
             {
-                ShowErrorMessage("You currently have no outstanding credit balance to pay.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, "You currently have no outstanding credit balance to pay.");
                 return;
             }
 
             if (amount > outstanding)
             {
-                ShowErrorMessage($"Payment amount exceeds current outstanding balance of \u20B9{outstanding:N2}.");
-                pnlPayBillModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, $"Payment amount exceeds current outstanding balance of \u20B9{outstanding:N2}.");
                 return;
             }
 
@@ -698,9 +773,7 @@ namespace banking_frontend.Customer
                 string selectedCardIdStr = Session["SelectedCardId"]?.ToString();
                 if (string.IsNullOrEmpty(selectedCardIdStr))
                 {
-                    ShowErrorMessage("No active credit facility or selected credit card found to pay bill.");
-                    pnlPayBillModal.Visible = true;
-                    updCardsWorkspace.Update();
+                    KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, "No active credit facility or selected credit card found to pay bill.");
                     return;
                 }
                 int cardId = Convert.ToInt32(selectedCardIdStr);
@@ -711,19 +784,30 @@ namespace banking_frontend.Customer
             {
                 ShowSuccessMessage($"Credit bill payment of \u20B9{amount:N2} was successful! Outstanding balance and available limit updated.");
                 txtPayBillAmount.Text = "";
+                ClearModalError(pnlPayBillModalError, litPayBillModalError);
                 pnlPayBillModal.Visible = false;
                 LoadCardsList();
+                updCardsWorkspace.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to process bill payment.");
-                pnlPayBillModal.Visible = true;
+                KeepModalWithError(pnlPayBillModal, pnlPayBillModalError, litPayBillModalError, response.Message ?? "Failed to process bill payment.");
             }
-            updCardsWorkspace.Update();
         }
 
         protected void btnIssueDebit_Click(object sender, EventArgs e)
         {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            ClearModalError(pnlDebitModalError, litDebitModalError);
+
+            string holderName = txtDebitHolderName.Text.Trim();
+            string pin = txtDebitPin.Text.Trim();
+            string confirmPin = txtConfirmDebitPin.Text.Trim();
+
+            if (!string.IsNullOrEmpty(pin)) txtDebitPin.Attributes["value"] = pin;
+            if (!string.IsNullOrEmpty(confirmPin)) txtConfirmDebitPin.Attributes["value"] = confirmPin;
+
             Page.Validate("DebitIssueGroup");
             if (!Page.IsValid)
             {
@@ -732,61 +816,48 @@ namespace banking_frontend.Customer
                 return;
             }
 
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
-
-            string holderName = txtDebitHolderName.Text.Trim();
-            string pin = txtDebitPin.Text.Trim();
-            string confirmPin = txtConfirmDebitPin.Text.Trim();
-
             if (string.IsNullOrEmpty(holderName))
             {
-                ShowErrorMessage("Cardholder name is required.");
-                pnlDebitCardModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlDebitCardModal, pnlDebitModalError, litDebitModalError, "Cardholder name is required.");
                 return;
             }
 
             if (string.IsNullOrEmpty(pin) || pin.Length != 4 || !pin.All(char.IsDigit))
             {
-                ShowErrorMessage("PIN must be exactly 4 digits.");
-                pnlDebitCardModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlDebitCardModal, pnlDebitModalError, litDebitModalError, "PIN must be exactly 4 digits.");
                 return;
             }
 
             if (string.IsNullOrEmpty(confirmPin) || confirmPin.Length != 4 || !confirmPin.All(char.IsDigit))
             {
-                ShowErrorMessage("Confirm PIN must be exactly 4 digits.");
-                pnlDebitCardModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlDebitCardModal, pnlDebitModalError, litDebitModalError, "Confirm PIN must be exactly 4 digits.");
                 return;
             }
 
             if (pin != confirmPin)
             {
-                ShowErrorMessage("PIN and Confirm PIN do not match.");
-                pnlDebitCardModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlDebitCardModal, pnlDebitModalError, litDebitModalError, "PIN and Confirm PIN do not match.");
                 return;
             }
 
-            string activeIdStr = Session["ActiveAccountId"]?.ToString();
-            if (string.IsNullOrEmpty(activeIdStr))
+            string selectedAccountStr = ddlDebitAccount.SelectedValue;
+            if (string.IsNullOrEmpty(selectedAccountStr) || selectedAccountStr == "0")
             {
-                ShowErrorMessage("Please select an active account first.");
-                pnlDebitCardModal.Visible = true;
-                updCardsWorkspace.Update();
+                selectedAccountStr = Session["ActiveAccountId"]?.ToString();
+            }
+
+            if (string.IsNullOrEmpty(selectedAccountStr) || !int.TryParse(selectedAccountStr, out int targetAccountId) || targetAccountId <= 0)
+            {
+                KeepModalWithError(pnlDebitCardModal, pnlDebitModalError, litDebitModalError, "Please select an active Savings or Checking account first.");
                 return;
             }
-            int activeAccountId = Convert.ToInt32(activeIdStr);
 
             int customerId = Convert.ToInt32(Session["CustomerId"]);
             string token = Session["Token"].ToString();
 
             var payload = new
             {
-                AccountId = activeAccountId,
+                AccountId = targetAccountId,
                 CustomerId = customerId,
                 CardHolderName = holderName,
                 Pin = pin,
@@ -797,24 +868,29 @@ namespace banking_frontend.Customer
             var response = ApiClient.PostAsync<object, object>("cards/issue", payload, token).GetAwaiter().GetResult();
             if (response.Success)
             {
-                ShowSuccessMessage("Virtual Debit Card generated instantly! Check the selector deck above.");
+                ShowSuccessMessage("Virtual Debit Card generated instantly! Check the selector deck below.");
                 txtDebitHolderName.Text = "";
                 txtDebitPin.Text = "";
                 txtConfirmDebitPin.Text = "";
+                txtDebitPin.Attributes.Remove("value");
+                txtConfirmDebitPin.Attributes.Remove("value");
+                ClearModalError(pnlDebitModalError, litDebitModalError);
                 pnlDebitCardModal.Visible = false;
                 LoadCardsList();
+                updCardsWorkspace.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to issue virtual debit card.");
-                pnlDebitCardModal.Visible = true;
-                LoadCardsList();
+                KeepModalWithError(pnlDebitCardModal, pnlDebitModalError, litDebitModalError, response.Message ?? "Failed to issue virtual debit card.");
             }
-            updCardsWorkspace.Update();
         }
 
         protected void btnSubmitFacility_Click(object sender, EventArgs e)
         {
+            pnlSuccess.Visible = false;
+            pnlError.Visible = false;
+            ClearModalError(pnlFacilityModalError, litFacilityModalError);
+
             Page.Validate("FacilityGroup");
             if (!Page.IsValid)
             {
@@ -822,9 +898,6 @@ namespace banking_frontend.Customer
                 updCardsWorkspace.Update();
                 return;
             }
-
-            pnlSuccess.Visible = false;
-            pnlError.Visible = false;
 
             string limitStr = txtFacilityLimit.Text.Trim();
             string employment = ddlFacilityEmployment.SelectedValue;
@@ -834,41 +907,31 @@ namespace banking_frontend.Customer
 
             if (string.IsNullOrEmpty(limitStr) || !decimal.TryParse(limitStr, out decimal limit) || limit <= 0)
             {
-                ShowErrorMessage("Please enter a valid positive requested credit limit.");
-                pnlCreditFacilityModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlCreditFacilityModal, pnlFacilityModalError, litFacilityModalError, "Please enter a valid positive requested credit limit.");
                 return;
             }
 
             if (limit < 100m || limit > 500000m)
             {
-                ShowErrorMessage("Requested credit facility limit must be between \u20B9100.00 and \u20B9500,000.00.");
-                pnlCreditFacilityModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlCreditFacilityModal, pnlFacilityModalError, litFacilityModalError, "Requested credit facility limit must be between \u20B9100.00 and \u20B9500,000.00.");
                 return;
             }
 
             if (string.IsNullOrEmpty(incomeStr) || !decimal.TryParse(incomeStr, out decimal income) || income <= 0)
             {
-                ShowErrorMessage("Please enter a valid positive monthly income.");
-                pnlCreditFacilityModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlCreditFacilityModal, pnlFacilityModalError, litFacilityModalError, "Please enter a valid positive monthly income.");
                 return;
             }
 
             if (string.IsNullOrEmpty(source))
             {
-                ShowErrorMessage("Income source is required.");
-                pnlCreditFacilityModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlCreditFacilityModal, pnlFacilityModalError, litFacilityModalError, "Income source is required.");
                 return;
             }
 
             if (string.IsNullOrEmpty(purpose))
             {
-                ShowErrorMessage("Borrowing purpose is required.");
-                pnlCreditFacilityModal.Visible = true;
-                updCardsWorkspace.Update();
+                KeepModalWithError(pnlCreditFacilityModal, pnlFacilityModalError, litFacilityModalError, "Borrowing purpose is required.");
                 return;
             }
 
@@ -893,16 +956,15 @@ namespace banking_frontend.Customer
                 txtFacilityIncome.Text = "";
                 txtFacilitySource.Text = "";
                 txtFacilityPurpose.Text = "";
+                ClearModalError(pnlFacilityModalError, litFacilityModalError);
                 pnlCreditFacilityModal.Visible = false;
                 LoadCardsList();
+                updCardsWorkspace.Update();
             }
             else
             {
-                ShowErrorMessage(response.Message ?? "Failed to submit credit facility application.");
-                pnlCreditFacilityModal.Visible = true;
-                LoadCardsList();
+                KeepModalWithError(pnlCreditFacilityModal, pnlFacilityModalError, litFacilityModalError, response.Message ?? "Failed to submit credit facility application.");
             }
-            updCardsWorkspace.Update();
         }
 
         protected void btnRequestCreditCard_Click(object sender, EventArgs e)
@@ -973,6 +1035,25 @@ namespace banking_frontend.Customer
         {
             pnlSuccess.Visible = true;
             litSuccessMsg.Text = HttpUtility.HtmlEncode(msg);
+        }
+
+        private void ShowModalError(Panel errorPanel, Literal errorLiteral, string msg)
+        {
+            if (errorLiteral != null) errorLiteral.Text = HttpUtility.HtmlEncode(msg);
+            if (errorPanel != null) errorPanel.Visible = true;
+        }
+
+        private void ClearModalError(Panel errorPanel, Literal errorLiteral)
+        {
+            if (errorLiteral != null) errorLiteral.Text = "";
+            if (errorPanel != null) errorPanel.Visible = false;
+        }
+
+        private void KeepModalWithError(Panel modalPanel, Panel errorPanel, Literal errorLiteral, string msg)
+        {
+            ShowModalError(errorPanel, errorLiteral, msg);
+            if (modalPanel != null) modalPanel.Visible = true;
+            updCardsWorkspace.Update();
         }
     }
 

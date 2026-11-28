@@ -75,7 +75,7 @@ namespace banking_frontend.Admin
             // Set tile counters
             litCountKyc.Text = allRequests.Count(x => x.RequestType == "KYC").ToString();
             litCountLoans.Text = allRequests.Count(x => x.RequestType == "Loan").ToString();
-            litCountCards.Text = allRequests.Count(x => x.RequestType == "Card").ToString();
+            litCountCards.Text = allRequests.Count(x => x.RequestType == "Card" || x.RequestType == "Credit Card" || x.RequestType == "Credit Facility").ToString();
             litCountReplace.Text = allRequests.Count(x => x.RequestType == "Card Replacement").ToString();
             litCountUnblock.Text = allRequests.Count(x => x.RequestType == "Card Unblock").ToString();
             litCountUnfreeze.Text = allRequests.Count(x => x.RequestType == "Account Unfreeze").ToString();
@@ -371,7 +371,7 @@ namespace banking_frontend.Admin
             ResetTabButtonsActiveCss();
             if (category == "KYC") btnTabKYC.CssClass = "tab-btn active-tab";
             else if (category == "Loan") btnTabLoans.CssClass = "tab-btn active-tab";
-            else if (category == "Card" || category == "Card Replacement" || category == "Card Unblock") btnTabCards.CssClass = "tab-btn active-tab";
+            else if (category == "Card" || category == "Card Replacement" || category == "Card Unblock" || category == "Credit Card" || category == "Credit Facility") btnTabCards.CssClass = "tab-btn active-tab";
             else if (category == "Account Unfreeze" || category == "Account Closure") btnTabAccounts.CssClass = "tab-btn active-tab";
 
             LoadPendingRequestsList();
