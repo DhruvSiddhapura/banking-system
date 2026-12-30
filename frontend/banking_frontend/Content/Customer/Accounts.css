@@ -1,0 +1,275 @@
+.accounts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+.account-card-custom {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s;
+    min-height: 200px;
+}
+.account-card-custom.active-card {
+    border: 4px solid var(--accent-primary);
+    box-shadow: none;
+}
+.account-card-custom:hover {
+    transform: translateY(-3px);
+    border-color: rgba(37, 99, 235, 0.2);
+}
+.account-card-custom.closed-card {
+    opacity: 0.52;
+    filter: grayscale(0.75);
+    background: rgba(15, 23, 42, 0.5);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+.account-card-custom.closed-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: rgba(255, 255, 255, 0.05);
+}
+.account-card-custom.frozen-card {
+    border-color: rgba(245, 158, 11, 0.4);
+}
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+}
+.account-type-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.badge-savings {
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--accent-primary);
+}
+.badge-current {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent-warning);
+}
+.badge-fd {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-success);
+}
+.badge-frozen {
+    background: rgba(245, 158, 11, 0.18);
+    color: var(--accent-warning);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.badge-closed {
+    background: rgba(239, 68, 68, 0.18);
+    color: var(--accent-danger);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+.btn-activate-account {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+.btn-activate-account:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #ffffff !important;
+}
+.active-label-tag {
+    font-size: 0.8rem;
+    color: var(--accent-success);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.05);
+    border: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+/* Portfolio Row Summary styles */
+.portfolio-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 1.25rem 2rem;
+    border-radius: 14px;
+    margin: 1.5rem 0 2rem 0;
+    box-shadow: var(--shadow-sm);
+}
+.portfolio-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.portfolio-metric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.portfolio-metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* Header pill counter badges */
+.counter-badges-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+.counter-pill {
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+/* Unified details container */
+.selected-account-details-container {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 2.25rem;
+    margin-top: 2.5rem;
+    box-shadow: var(--shadow-md);
+}
+.details-grid-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+.details-section-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 4px solid #1e293b;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+[data-theme="light"] .details-section-box {
+    border: 4px solid #e2e8f0;
+}
+.details-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
+    border-bottom: 4px solid rgba(37, 99, 235, 0.25);
+    padding-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.details-section-title i {
+    font-size: 1.35rem;
+}
+.details-section-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem 1rem;
+    padding: 0.25rem 0;
+}
+.details-grid-item {
+    display: flex;
+    flex-direction: column;
+}
+.details-grid-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+.details-grid-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    transition: color 0.2s;
+}
+.details-grid-value.val-blue {
+    color: var(--accent-primary);
+}
+.details-grid-value.val-green {
+    color: var(--accent-success);
+}
+.details-grid-value.val-gold {
+    color: var(--accent-gold);
+}
+.details-grid-value.val-warning {
+    color: #f59e0b;
+}
+.details-grid-value.val-danger {
+    color: var(--accent-danger);
+}
+.details-grid-value.val-mono {
+    font-family: monospace;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+}
+@media(max-width: 1024px) {
+    .details-section-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media(max-width: 600px) {
+    .details-section-grid {
+        grid-template-columns: 1fr;
+    }
+    .details-grid-label {
+        font-size: 0.7rem;
+    }
+    .details-grid-value, .details-grid-value.val-mono {
+        font-size: 1.15rem;
+    }
+}
+
+.custom-select-text {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: left;
+    flex: 1;
+    margin-right: 8px;
+}
+
+.open-account-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 2.5rem;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: visible;
+}

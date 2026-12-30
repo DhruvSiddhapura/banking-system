@@ -755,7 +755,7 @@ select.form-control-custom {
     border: 1px solid var(--glass-border);
     border-radius: 10px;
     box-shadow: var(--shadow-lg);
-    z-index: 100;
+    z-index: 1050;
     max-height: 220px;
     overflow-y: auto;
     display: none;
@@ -763,7 +763,7 @@ select.form-control-custom {
     backdrop-filter: blur(16px);
 }
 .custom-select-wrapper.open .custom-select-options-list {
-    display: block;
+    display: block !important;
 }
 .custom-select-option-item {
     padding: 10px 14px;
@@ -783,15 +783,26 @@ select.form-control-custom {
 }
 
 /* --- RESPONSIVE ADJUSTMENTS --- */
+.mobile-menu-btn {
+    display: none;
+}
+
 @media screen and (max-width: 1024px) {
+    .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
     .sidebar {
         transform: translateX(-100%);
+        z-index: 999;
     }
     .content-wrapper {
         margin-left: 0;
     }
     .sidebar.open {
         transform: translateX(0);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
     }
 }
 
@@ -803,4 +814,18 @@ input::-webkit-inner-spin-button {
 }
 input[type=number] {
     -moz-appearance: textfield !important;
+}
+
+/* ASP.NET Server-Side Validation Error Styling */
+.error-message {
+    color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.08);
+    border-left: 3px solid #dc2626;
+    font-size: 0.82rem;
+    padding: 6px 10px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+    font-weight: 500;
+    display: block;
+    line-height: 1.3;
 }

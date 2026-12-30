@@ -18,14 +18,7 @@
 </div>
 
 <script type="text/javascript">
-    document.addEventListener("DOMContentLoaded", function () {
+    if (typeof initCustomDropdown === 'function') {
         initCustomDropdown("<%= this.ClientID %>");
-    });
-    
-    // For UpdatePanels or postbacks, re-initialize
-    if (window.Sys && window.Sys.WebForms) {
-        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function() {
-            initCustomDropdown("<%= this.ClientID %>");
-        });
     }
 </script>

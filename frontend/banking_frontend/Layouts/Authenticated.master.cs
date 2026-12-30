@@ -109,8 +109,8 @@ namespace banking_frontend.Layouts
                     {
                         long exp = Convert.ToInt64(dict["exp"]);
                         DateTime expTime = DateTimeOffset.FromUnixTimeSeconds(exp).UtcDateTime;
-                        // Expired if expiring within the next 2 minutes
-                        return expTime < DateTime.UtcNow.AddMinutes(2);
+                        // Expired if token has actually passed its expiry time
+                        return expTime < DateTime.UtcNow;
                     }
                 }
             }
@@ -166,6 +166,9 @@ namespace banking_frontend.Layouts
             {
                 foreach (var acc in accountsRes.Data)
                 {
+                    // Exclude closed accounts from the navbar account selector
+                    if (acc.Status == "Closed") continue;
+
                     string text = $"{acc.AccountNumber} - {acc.AccountType} (\u20B9{acc.Balance:N2})";
                     string val = acc.AccountId.ToString();
                     ddlActiveAccount.Items.Add(new ListItem(text, val));

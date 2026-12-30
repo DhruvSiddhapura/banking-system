@@ -13,7 +13,9 @@
                 <div class="brand-icon-wrapper">
                     <i class="fa-solid fa-building-columns"></i>
                 </div>
-                <span class="brand-title">APEX TRUST</span>
+                <%--<span class="brand-title">APEX TRUST</span>--%>
+                <a href="Home.aspx" class="brand-title">APEX TRUST</a>
+
             </div>
         </header>
 
